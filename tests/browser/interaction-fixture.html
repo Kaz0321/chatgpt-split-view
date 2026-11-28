@@ -1,0 +1,83 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>Interaction contract fixture</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#222;background:#fff;font:16px sans-serif}aside{position:fixed;inset:0 auto 0 0;width:260px;background:#f4f5f6;padding:12px;overflow:auto}nav a,nav>button{display:block;padding:8px}main{margin-left:270px;padding:20px}header{height:65px;display:flex;gap:8px}button,input{font:inherit;padding:8px}header button{max-width:280px}#native-menu{position:fixed;top:70px;right:10px;background:white;border:1px solid black;z-index:999;padding:12px;max-width:250px}#native-menu button{display:block}#dialog-layer{position:fixed;inset:0;background:#0004;z-index:1000;display:grid;place-items:center}[role=dialog]{background:white;padding:24px;width:320px}[hidden]{display:none!important}.composer{border:1px solid #888;padding:12px}#prompt-textarea{min-height:70px}article{padding:10px;border-bottom:1px solid #aaa}.project-card{padding:20px;border:1px solid #999}section[role=group]{display:flex;align-items:center}section[role=group]>a{flex:1}#native-save-result{min-height:24px}
+</style></head><body><aside data-testid="sidebar" id="app-shell-sidebar"><nav aria-label="チャット履歴" id="site-nav"></nav></aside>
+<main id="site-main"></main><script>
+// Behavioral model of site UI. No extension APIs or production network calls.
+// title-menu shape is documented in the historical title-rename audit; other
+// variants are explicit compatibility contracts, not a current-site capture.
+let model,renderSequence=0;
+const main=document.querySelector('#site-main'),nav=document.querySelector('#site-nav');
+const fetchState=async()=>model=await(await fetch('/__site__/state')).json();
+const post=async(action,value)=>{const r=await fetch('/__site__/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});if(!r.ok)throw Error('Synthetic server rejected save');return r.json();};
+const element=(tag,attrs={},text='')=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);e.textContent=text;return e;};
+function closeMenu(){document.querySelector('#native-menu')?.remove();}
+function openMenu(trigger,id,kind='chat',index=1){
+ closeMenu();const menu=element('div',{id:'native-menu',role:'menu','aria-labelledby':trigger.id,'data-owner-chat':id});
+ if(kind==='message'){
+  const b=element('button',{role:'menuitem',id:'native-branch'},'新しいチャットに分岐');menu.append(b);
+  b.onclick=async()=>{const child=await post('branch',{id,messageIndex:index});closeMenu();const url='/c/'+child.id;if(model.contract.branch==='new-window')window.open(url,'_blank');else await navigate(url);};
+ }else{
+  const rename=element('button',{role:'menuitem',id:'native-rename'},'名前を変更');menu.append(rename);rename.onclick=()=>{closeMenu();renameDialog(id);};
+  const inert=element('button',{role:'menuitem'},'共有（模擬）');menu.append(inert);
+ }
+ document.body.append(menu);menu.firstChild.focus();
+}
+function bindMenu(button,id){
+ const show=()=>openMenu(button,id);
+ if(model.contract.menu==='pointer')button.onpointerdown=e=>{if(e.button===0){e.preventDefault();show();}};
+ else button.onclick=show;
+ button.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}};
+}
+function renameDialog(id){
+ const layer=element('div',{id:'dialog-layer'}),dialog=element('div',{role:'dialog','aria-labelledby':'rename-heading'});
+ dialog.append(element('h2',{id:'rename-heading'},model.contract.renameHeading||'チャット名を変更'));
+ const form=element('form'),input=element('input',{type:'text','aria-label':'チャットのタイトル',id:'rename-input'});input.value=model.chats[id].title;
+ const save=element('button',{type:'submit'},'保存'),cancel=element('button',{type:'button'},'キャンセル');form.append(input,save,cancel);dialog.append(form);layer.append(dialog);document.body.append(layer);input.focus();
+ cancel.onclick=()=>layer.remove();form.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{await post('rename',{id,title:input.value});layer.remove();await fetchState();const title=model.chats[id].title,link=document.getElementById('history-'+id);link.textContent=title;if(link.parentElement.getAttribute('role')==='group')link.parentElement.setAttribute('aria-label',title);if(document.querySelector('#route-title')?.dataset.chatId===id){document.querySelector('#route-title').textContent=title;document.querySelector('#header-menu').textContent=title;document.title=title;}}catch{save.disabled=false;dialog.append(element('p',{role:'alert'},'保存できませんでした'));}};
+}
+function link(label,href,id){const a=element('a',{href,...(id?{id}:{})},label);return a;}
+async function navigate(url){history.pushState({},'',url);closeMenu();await render();}
+async function render(){
+ const sequence=++renderSequence;await fetchState();if(sequence!==renderSequence)return;
+ const chatId=location.pathname.match(/\/c\/([^/]+)$/)?.[1],chat=model.chats[chatId],projectId=location.pathname.match(/\/g\/(g-p-[^/]+)\/project$/)?.[1];
+ nav.replaceChildren();
+ for(const c of Object.values(model.chats)){
+  const row=element('section',model.contract.rename==='group'?{role:'group','aria-label':c.title,...(chatId===c.id?{'aria-current':'page'}:{})}:{'data-history-row':c.id});
+  row.append(link(c.title,'/c/'+c.id,'history-'+c.id));
+  const trigger=element('button',{id:'row-menu-'+c.id,'aria-haspopup':'menu','aria-label':'Conversation options'},'…');bindMenu(trigger,c.id);row.append(trigger);nav.append(row);
+ }
+ for(const p of Object.values(model.projects)){
+  nav.append(link(p.title,'/g/'+p.id+'/project','project-'+p.id));
+  const route=element('button',{id:'project-spa-'+p.id},p.title+' ホーム');route.onclick=()=>navigate('/g/'+p.id+'/project');nav.append(route);
+ }
+ nav.append(link('Dots','/dots','dots-open'));
+ main.replaceChildren();
+ const header=element('header',{'data-app-shell-titlebar':'true','data-app-shell-header-layout':'thread-edge-scroll'});main.append(header);
+ if(chat){
+  const label=model.contract.menu==='title'?{}:{'aria-label':'Conversation options'};
+  const trigger=element('button',{id:'header-menu','aria-haspopup':'menu',...label},chat.title);bindMenu(trigger,chat.id);header.append(trigger);
+  main.append(element('h1',{id:'route-title','data-chat-id':chat.id},chat.title));document.title=chat.title;
+  const transcript=element('section',{id:'transcript','data-chatgpt-conversation-selection-target':chat.id,'data-thread-find-target':'conversation','aria-label':'会話'});
+  if(chat.parentId){
+   // Structure recorded in the earlier Japanese branch-identity audit. The site,
+   // not the extension, supplies parent identity from the persisted child record.
+   const origin=element('div',{'data-talvt-turn-state':'complete'}),footer=element('div');
+   const parent=model.contract.branchEvidence==='wrong-parent'?'fixture002':chat.parentId;
+   const source=link(model.chats[parent].title,'/c/'+parent);source.setAttribute('dir','auto');source.setAttribute('data-discover','true');
+   const icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#codex-icon-arrow-branch-light-16');icon.append(use);
+   footer.append(source,document.createTextNode('からの続き'),icon);origin.append(footer);transcript.append(origin);
+  }
+  chat.messages.forEach((message,index)=>{const article=element('article',{'data-message-index':index,'data-message-author-role':index%2?'assistant':'user'});article.append(element('p',{},message));const more=element('button',{id:'message-menu-'+index,'aria-label':'メッセージの操作','aria-haspopup':'menu'},'…');more.onclick=()=>openMenu(more,chat.id,'message',index);article.append(more);transcript.append(article);});main.append(transcript);
+  const composer=element('div',{class:'composer'}),editor=element('div',{id:'prompt-textarea',class:'ProseMirror',role:'textbox','aria-label':'ChatGPT に聞く',contenteditable:'true'});composer.append(editor);main.append(composer);
+ }else if(projectId&&model.projects[projectId]){
+  const project=model.projects[projectId];main.append(element('h1',{id:'route-title','data-project-id':project.id},project.title));main.append(element('div',{class:'project-card',id:'project-resources'},project.files.join(', ')));main.append(link('プロジェクト内の会話','/g/'+project.id+'/c/fixture001','project-chat'));
+ }else if(location.pathname==='/dots'){
+  main.append(element('h1',{id:'route-title','data-dot-id':'dot001'},model.dots.dot001.title));main.append(element('p',{id:'dot-content'},model.dots.dot001.body));
+ }else{main.append(element('h1',{id:'route-title'},'新しいチャット'));const editor=element('div',{id:'prompt-textarea',contenteditable:'true',role:'textbox'});main.append(editor);}
+ main.dataset.ready='true';
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(a.getAttribute('href'));});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();document.querySelector('#dialog-layer')?.remove();}});
+window.addEventListener('popstate',render);render();
+</script></body></html>

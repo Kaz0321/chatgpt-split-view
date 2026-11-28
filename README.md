@@ -4,7 +4,9 @@ ChatGPTの複数の会話を横に並べて使うChrome拡張です。会話を�
 
 **バージョン: 1.0.19** · [更新履歴](docs/changelog.md) · [リリース検証状況](docs/release-1.0.0.md)
 
-[既知の失敗3件の再現条件と詳細](docs/qa-known-failures.md) · [公開用の再現証拠](qa/evidence/known-gaps.json)
+[保存・復元の既知3件の再現条件と詳細](docs/qa-known-failures.md) · [公開用の再現証拠](qa/evidence/known-gaps.json)
+
+[テスト密度・過去修正の追跡監査](docs/test-density-audit.md) · [利用者報告の未解決台帳](qa/reported-issues.json)。テスト件数や履歴への包含だけで、実操作が正常とは判定しません。
 
 開発・検証: [段階的テストと全件台帳](docs/staged-testing.md) · [既存修正の統合照合](docs/integration-audit.md) · [メモリ計測と後続調査](docs/memory-investigation-backlog.md)。`npm run qa:run`で模擬ブラウザー・既存回帰・既知未達を集計します。未実施の実サイト受入れや既知未達が残る間は、製品の合格・配布可とは扱いません。
 

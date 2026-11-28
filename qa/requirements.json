@@ -2,21 +2,222 @@
   "schemaVersion": 1,
   "policy": "Native ChatGPT UI must remain usable with no extension, installed/disabled, and split enabled. Synthetic results never count as live ChatGPT acceptance. Every critical gate must PASS for a product release.",
   "requirements": [
-    {"id":"REQ-NATIVE","description":"標準の検索・検索結果・メニュー・プロジェクト・入力・元画面を拡張が隠さず操作可能に保つ","nodeFiles":["native-menu.test.cjs","workspace-regression.test.cjs","ui.test.cjs","content-layout.test.cjs"],"browserPrefix":"NATIVE-","liveIds":["LIVE-NATIVE"]},
-    {"id":"REQ-DRAFT","description":"投稿済み文を入力欄へ戻さず、未送信・不明文を失わず、他列と混ぜず、候補が増殖しない","nodeFiles":["drafts.test.cjs","recovery.test.cjs","restart-process.test.cjs","appmode.test.cjs"],"browserPrefix":"DRAFT-","additionalGate":"known-gaps","liveIds":["LIVE-SENT","LIVE-UNSENT","LIVE-AMBIGUOUS","LIVE-OLD-GROUP"]},
-    {"id":"REQ-GROUP","description":"名前付きグループ、旧グループ、重複抑止、既存の生きた入力・添付を保持","nodeFiles":["group-roundtrip.test.cjs","deduplication.test.cjs","persistence.test.cjs"],"liveIds":["LIVE-OLD-GROUP","LIVE-UPGRADE"]},
-    {"id":"REQ-PANES","description":"追加、移動、折りたたみ、遅延復元、閉じる・元に戻す、列幅、分離・再統合","nodeFiles":["reorder.test.cjs","lazy-restored.test.cjs","lifecycle.test.cjs","windows.test.cjs","file-drag.test.cjs"],"liveIds":["LIVE-PANES"]},
-    {"id":"REQ-IDENTITY","description":"プロジェクト内チャット、会話タイトル、分岐URL、同一会話判定と履歴の所有関係","nodeFiles":["core.test.cjs","title-sync.test.cjs","title-rename.test.cjs","workspace-regression.test.cjs"],"liveIds":["LIVE-IDENTITY"]},
-    {"id":"REQ-EXTENSION","description":"拡張の起動、設定、ポップアップ、保存、権限境界、配布物の整合性","nodeFiles":["background.test.cjs","options.test.cjs","popup.test.cjs","persistence.test.cjs","v05.test.cjs"],"liveIds":["LIVE-UPGRADE"]}
+    {
+      "id": "REQ-NATIVE",
+      "description": "標準の検索・検索結果・メニュー・プロジェクト・入力・元画面を拡張が隠さず操作可能に保つ",
+      "nodeFiles": [
+        "native-menu.test.cjs",
+        "workspace-regression.test.cjs",
+        "ui.test.cjs",
+        "content-layout.test.cjs"
+      ],
+      "browserPrefix": "NATIVE-",
+      "liveIds": [
+        "LIVE-NATIVE"
+      ],
+      "browserPrefixes": [
+        "NATIVE-",
+        "MENU-"
+      ]
+    },
+    {
+      "id": "REQ-DRAFT",
+      "description": "投稿済み文を入力欄へ戻さず、未送信・不明文を失わず、他列と混ぜず、候補が増殖しない",
+      "nodeFiles": [
+        "drafts.test.cjs",
+        "recovery.test.cjs",
+        "restart-process.test.cjs",
+        "appmode.test.cjs"
+      ],
+      "browserPrefix": "DRAFT-",
+      "additionalGate": "known-gaps",
+      "liveIds": [
+        "LIVE-SENT",
+        "LIVE-UNSENT",
+        "LIVE-AMBIGUOUS",
+        "LIVE-OLD-GROUP"
+      ]
+    },
+    {
+      "id": "REQ-GROUP",
+      "description": "名前付きグループ、旧グループ、重複抑止、既存の生きた入力・添付を保持",
+      "nodeFiles": [
+        "group-roundtrip.test.cjs",
+        "deduplication.test.cjs",
+        "persistence.test.cjs"
+      ],
+      "liveIds": [
+        "LIVE-OLD-GROUP",
+        "LIVE-UPGRADE"
+      ],
+      "browserPrefixes": [
+        "PROJECT-"
+      ]
+    },
+    {
+      "id": "REQ-PANES",
+      "description": "追加、移動、折りたたみ、遅延復元、閉じる・元に戻す、列幅、分離・再統合",
+      "nodeFiles": [
+        "reorder.test.cjs",
+        "lazy-restored.test.cjs",
+        "lifecycle.test.cjs",
+        "windows.test.cjs",
+        "file-drag.test.cjs"
+      ],
+      "liveIds": [
+        "LIVE-PANES"
+      ]
+    },
+    {
+      "id": "REQ-IDENTITY",
+      "description": "プロジェクト内チャット、会話タイトル、分岐URL、同一会話判定と履歴の所有関係",
+      "nodeFiles": [
+        "core.test.cjs",
+        "title-sync.test.cjs",
+        "title-rename.test.cjs",
+        "workspace-regression.test.cjs"
+      ],
+      "liveIds": [
+        "LIVE-IDENTITY"
+      ],
+      "browserPrefixes": [
+        "BRANCH-",
+        "TITLE-"
+      ]
+    },
+    {
+      "id": "REQ-EXTENSION",
+      "description": "拡張の起動、設定、ポップアップ、保存、権限境界、配布物の整合性",
+      "nodeFiles": [
+        "background.test.cjs",
+        "options.test.cjs",
+        "popup.test.cjs",
+        "persistence.test.cjs",
+        "v05.test.cjs"
+      ],
+      "liveIds": [
+        "LIVE-UPGRADE"
+      ]
+    },
+    {
+      "id": "REQ-DOTS",
+      "description": "Dots入口を独立したタブで開き、会話を置換せず、同じページを重複させない",
+      "nodeFiles": [],
+      "browserPrefixes": [
+        "DOTS-"
+      ],
+      "liveIds": [
+        "LIVE-DOTS"
+      ]
+    },
+    {
+      "id": "REQ-BRANCH",
+      "description": "本体の分岐操作で実際に作られた子会話IDとメッセージ範囲を表示し、元会話・入力を保持する",
+      "nodeFiles": [
+        "appmode.test.cjs",
+        "core.test.cjs"
+      ],
+      "browserPrefixes": [
+        "BRANCH-"
+      ],
+      "liveIds": [
+        "LIVE-BRANCH"
+      ]
+    },
+    {
+      "id": "REQ-TITLE",
+      "description": "列名変更が正しい本体会話へ保存され、再読込でも一致し、他会話や未送信文を変えない",
+      "nodeFiles": [
+        "title-rename.test.cjs",
+        "title-sync.test.cjs"
+      ],
+      "browserPrefixes": [
+        "TITLE-"
+      ],
+      "liveIds": [
+        "LIVE-TITLE"
+      ]
+    },
+    {
+      "id": "REQ-PROJECT-HOME",
+      "description": "左ペインのプロジェクトホームが対象ID・資材を表示し、再訪・折りたたみ・再起動後にも操作可能",
+      "nodeFiles": [
+        "native-menu.test.cjs",
+        "appmode.test.cjs"
+      ],
+      "browserPrefixes": [
+        "PROJECT-"
+      ],
+      "liveIds": [
+        "LIVE-PROJECT-HOME"
+      ]
+    },
+    {
+      "id": "REQ-CONVERSATION-MENU",
+      "description": "列の3点メニューでその会話のメニューが表示され、操作・取消後も入力を保持する",
+      "nodeFiles": [
+        "native-menu.test.cjs"
+      ],
+      "browserPrefixes": [
+        "MENU-"
+      ],
+      "liveIds": [
+        "LIVE-CONVERSATION-MENU"
+      ]
+    }
   ],
   "liveCases": [
-    {"id":"LIVE-NATIVE","steps":"拡張なしを基準に、無効・分割有効で検索の開閉、キーボード、結果選択、空結果、プロフィール、プロジェクト、元画面への復帰を確認。ダイアログの視認・クリック・フォーカスを確認。"},
-    {"id":"LIVE-SENT","steps":"アプリモードで架空文を投稿直後に閉じ、専用Chromeの完全終了・同一プロファイル起動を2回。投稿済み文が入力欄に戻らない。"},
-    {"id":"LIVE-UNSENT","steps":"未送信の架空文を入力して閉じる。完全終了・起動2回後も取得可能で、自動送信されない。"},
-    {"id":"LIVE-AMBIGUOUS","steps":"送信成否不明の状態を作り、手動回収を確認。起動2回・復元反復で候補数が増えない。再現できなければNOT_RUN。"},
-    {"id":"LIVE-OLD-GROUP","steps":"旧版で同文の別列を含むグループ保存→一方のみ送信→旧グループを復元。2回の完全終了・起動・再復元で投稿済み文の再挿入なし、未送信保持、候補の増殖なし。"},
-    {"id":"LIVE-UPGRADE","steps":"旧版データを同じ専用プロファイル・拡張ID・読込先で候補へ更新し、グループ・入力の保持と権限・版を確認。"},
-    {"id":"LIVE-PANES","steps":"列追加・移動・折りたたみ・閉じる/Undo・分離/再統合・幅変更を試験用データで確認。入力・添付を破壊しない。"},
-    {"id":"LIVE-IDENTITY","steps":"試験用プロジェクト内の新規チャット、タイトル変更、ネイティブ分岐、URL確定前後、同一会話の重複防止を確認。"}
+    {
+      "id": "LIVE-NATIVE",
+      "steps": "拡張なしを基準に、無効・分割有効で検索の開閉、キーボード、結果選択、空結果、プロフィール、プロジェクト、元画面への復帰を確認。ダイアログの視認・クリック・フォーカスを確認。"
+    },
+    {
+      "id": "LIVE-SENT",
+      "steps": "アプリモードで架空文を投稿直後に閉じ、専用Chromeの完全終了・同一プロファイル起動を2回。投稿済み文が入力欄に戻らない。"
+    },
+    {
+      "id": "LIVE-UNSENT",
+      "steps": "未送信の架空文を入力して閉じる。完全終了・起動2回後も取得可能で、自動送信されない。"
+    },
+    {
+      "id": "LIVE-AMBIGUOUS",
+      "steps": "送信成否不明の状態を作り、手動回収を確認。起動2回・復元反復で候補数が増えない。再現できなければNOT_RUN。"
+    },
+    {
+      "id": "LIVE-OLD-GROUP",
+      "steps": "旧版で同文の別列を含むグループ保存→一方のみ送信→旧グループを復元。2回の完全終了・起動・再復元で投稿済み文の再挿入なし、未送信保持、候補の増殖なし。"
+    },
+    {
+      "id": "LIVE-UPGRADE",
+      "steps": "旧版データを同じ専用プロファイル・拡張ID・読込先で候補へ更新し、グループ・入力の保持と権限・版を確認。"
+    },
+    {
+      "id": "LIVE-PANES",
+      "steps": "列追加・移動・折りたたみ・閉じる/Undo・分離/再統合・幅変更を試験用データで確認。入力・添付を破壊しない。"
+    },
+    {
+      "id": "LIVE-IDENTITY",
+      "steps": "試験用プロジェクト内の新規チャット、タイトル変更、ネイティブ分岐、URL確定前後、同一会話の重複防止を確認。"
+    },
+    {
+      "id": "LIVE-DOTS",
+      "steps": "専用アカウントの実Dots入口をクリックしDotsの独立列、表示内容、重複防止、元チャット保持を確認。入口以外の個別dot操作は別途。"
+    },
+    {
+      "id": "LIVE-BRANCH",
+      "steps": "合成会話の指定メッセージから本体メニューで分岐。サイト側の子会話ID・元会話ID・履歴範囲・元入力保持を照合。元会話コピーや準備列だけを成功としない。"
+    },
+    {
+      "id": "LIVE-TITLE",
+      "steps": "保存済みの試験会話の列タイトルを変更。本体履歴と再表示後の名前、正しい会話ID、別会話不変、入力保持を確認。"
+    },
+    {
+      "id": "LIVE-PROJECT-HOME",
+      "steps": "試験プロジェクト2つを左ペインから往復。ホームのID・見出し・資材を照合。元画面切替、折りたたみ、再起動後も表示を確認。"
+    },
+    {
+      "id": "LIVE-CONVERSATION-MENU",
+      "steps": "通常・プロジェクト会話で列の3点メニューを開き、対象会話のメニューと操作可能性を確認。取消後も未送信入力を保持。"
+    }
   ]
 }

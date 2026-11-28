@@ -1,0 +1,3162 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-11-28T06-01-25-429Z",
+  "testSuiteHash": "d885b5573a47c45dbfb1308f084727c2dce136ce93f8f25fa4709667c05b0414",
+  "scope": "Published changelog sections plus discovered unmerged feature branch. Git inclusion is not functional acceptance. No browser installation/version claim.",
+  "main": "75e1a50c442d21d292dc46501f8ad2b3148ddef7",
+  "head": "a74a35887e7bf220a4c7bcc6fac5383ea86eeeae",
+  "snapshotProof": {
+    "sourceTip": "388dfb9eabcf7bd19c550165dfe8ca501b9d0423",
+    "publication": "269385eb99e78c12f2f3f48dfc92d47eacecf067",
+    "paths": [
+      "extension",
+      "tests",
+      "scripts",
+      "package.json"
+    ],
+    "differences": "",
+    "equivalent": true,
+    "publicationInHead": true
+  },
+  "items": [
+    {
+      "id": "HIST-001",
+      "version": "1.0.19",
+      "feature": "下書き再挿入・手動回収",
+      "commits": [
+        {
+          "sha": "646c4da8e40be0920370cc447922f25ec38ea9e5",
+          "subject": "Prevent stale draft replay and expose manual backup recovery in v1.0.19",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": false
+        }
+      ],
+      "nodeFiles": [
+        "drafts.test.cjs",
+        "recovery.test.cjs",
+        "restart-process.test.cjs"
+      ],
+      "browserPrefixes": [
+        "DRAFT-",
+        "GAP-"
+      ],
+      "remaining": "既知の保存境界3件が失敗",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "DRAFT-001",
+        "DRAFT-002",
+        "DRAFT-003"
+      ],
+      "counts": {
+        "PASS": 50,
+        "FAIL": 3
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-3ad274eaab91",
+        "NODE-631eebda5313",
+        "NODE-c4dea8a02adf",
+        "NODE-f0855f8f5a03",
+        "NODE-675685cc7e76",
+        "NODE-65c8cb891dd0",
+        "NODE-28b3d07d332c",
+        "NODE-2ad0268f119b",
+        "NODE-aaa96f886abf",
+        "NODE-3262746d8d67",
+        "NODE-665051f02ff9",
+        "NODE-0329d700e641",
+        "NODE-73ca12f68f71",
+        "NODE-549f7f7fb171",
+        "NODE-b9d896a0c994",
+        "NODE-7affd15ea230",
+        "NODE-faa6987d012e",
+        "NODE-4bf9501dd671",
+        "NODE-51471389ce96",
+        "NODE-a230aa83f5ba",
+        "NODE-761e92a3c29a",
+        "NODE-5d58d0d6db18",
+        "NODE-7c70eefccb31",
+        "NODE-f0e8df6b04cf",
+        "NODE-fc780605a484",
+        "NODE-25c95def22e5",
+        "NODE-1d8ce4554166",
+        "NODE-6153052f3820",
+        "NODE-763392cddb80",
+        "NODE-1b8d790bcc16",
+        "NODE-a85974629174",
+        "NODE-356c0011ed9a",
+        "NODE-09446e5320ed",
+        "NODE-6f93ae4c643d",
+        "NODE-42489f752c0b",
+        "NODE-94af26ea4fa8",
+        "NODE-7574e40a621d",
+        "NODE-5a643b59ccad",
+        "NODE-60caa12b6c21",
+        "NODE-f86ffaa3ef21",
+        "NODE-a0badc2900de",
+        "NODE-6e8d608888e2",
+        "NODE-86c51cc8a4e7",
+        "GAP-001",
+        "GAP-002",
+        "GAP-003",
+        "GAP-004",
+        "GAP-005",
+        "GAP-006",
+        "GAP-007",
+        "DRAFT-001",
+        "DRAFT-002",
+        "DRAFT-003"
+      ]
+    },
+    {
+      "id": "HIST-002",
+      "version": "1.0.18",
+      "feature": "本体ダイアログ・検索・プロジェクトホーム",
+      "commits": [
+        {
+          "sha": "c88f4358561283e2142ea1722191b363399742be",
+          "subject": "Restore native project and dialog access without replacing live panes",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": false
+        },
+        {
+          "sha": "21f5348331cd9c282e8bc004f3fcc03b7f44564e",
+          "subject": "Use synthetic branch fixtures and record candidate activation blocker",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": false
+        }
+      ],
+      "nodeFiles": [
+        "native-menu.test.cjs"
+      ],
+      "browserPrefixes": [
+        "NATIVE-",
+        "PROJECT-"
+      ],
+      "remaining": "プロジェクトホーム消失のユーザー報告は未解決",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "PROJECT-BASE-001",
+        "PROJECT-SPLIT-001",
+        "PROJECT-BASE-002",
+        "PROJECT-SPLIT-002",
+        "PROJECT-SPLIT-003",
+        "PROJECT-SPLIT-004",
+        "PROJECT-SPLIT-005",
+        "NATIVE-001",
+        "NATIVE-002",
+        "NATIVE-003",
+        "NATIVE-004",
+        "NATIVE-005"
+      ],
+      "counts": {
+        "PASS": 44,
+        "FAIL": 1
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-8cf461609c69",
+        "NODE-8ff69f342bcb",
+        "NODE-c7ff69d85213",
+        "NODE-8b9104661480",
+        "NODE-9dfda525c2d1",
+        "NODE-ca43405812b1",
+        "NODE-9339dc3dc770",
+        "NODE-566b42043923",
+        "NODE-c795d5843f99",
+        "NODE-314dab2a4d8f",
+        "NODE-e87620409abd",
+        "NODE-d86b5e606478",
+        "NODE-f60f9baecded",
+        "NODE-3d1a4a1fc07b",
+        "NODE-e7dcfddd8bad",
+        "NODE-cb8cec8f9674",
+        "NODE-8e22d8ed5797",
+        "NODE-90d02e39f793",
+        "NODE-039eb72d3505",
+        "NODE-00517d508243",
+        "NODE-2be93fbb7f27",
+        "NODE-42e8a27cfa14",
+        "NODE-498095a99537",
+        "NODE-e114f8978f5a",
+        "NODE-5d92ac16db01",
+        "NODE-db7ed006e7be",
+        "NODE-698b45fe9754",
+        "NODE-bdb8e185c18e",
+        "NODE-8e2b4faf6013",
+        "NODE-e180f0061294",
+        "NODE-dc0752e42dc0",
+        "NODE-148368d14d5e",
+        "NODE-350c00054059",
+        "PROJECT-BASE-001",
+        "PROJECT-SPLIT-001",
+        "PROJECT-BASE-002",
+        "PROJECT-SPLIT-002",
+        "PROJECT-SPLIT-003",
+        "PROJECT-SPLIT-004",
+        "PROJECT-SPLIT-005",
+        "NATIVE-001",
+        "NATIVE-002",
+        "NATIVE-003",
+        "NATIVE-004",
+        "NATIVE-005"
+      ]
+    },
+    {
+      "id": "HIST-003",
+      "version": "1.0.17",
+      "feature": "折りたたみ復元の遅延読込",
+      "commits": [
+        {
+          "sha": "715e1fb81401674ae4e94ef320520d9653c8b607",
+          "subject": "Defer safe folded conversation frames during workspace restore",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": false
+        }
+      ],
+      "nodeFiles": [
+        "lazy-restored.test.cjs",
+        "lifecycle.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "実サイトのメモリ効果は未検証",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 18
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-55de473a8cdd",
+        "NODE-9a2d16179da7",
+        "NODE-48b9e58e956b",
+        "NODE-35a4f14f6d75",
+        "NODE-34518c33fef7",
+        "NODE-5b7409ce02bf",
+        "NODE-ed3deb9ad806",
+        "NODE-490479833de7",
+        "NODE-fd9c1ffc3316",
+        "NODE-7b1b5fae9117",
+        "NODE-c4986b6d6046",
+        "NODE-1486dd9e6a44",
+        "NODE-90e42b9d38b9",
+        "NODE-2284573e2325",
+        "NODE-9868fe279920",
+        "NODE-82f7c8e25cb0",
+        "NODE-3df5064036f3",
+        "NODE-dff24702364a"
+      ]
+    },
+    {
+      "id": "HIST-004",
+      "version": "1.0.16",
+      "feature": "分岐URL・元会話の照合",
+      "commits": [
+        {
+          "sha": "5895b827ad105b54bd02804b3800fef190919f65",
+          "subject": "Verify native branch identity before adopting split-pane URL",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": false
+        },
+        {
+          "sha": "e6da833d4fc53cda1d6fdd8faf123f509e093c01",
+          "subject": "Document Japanese native branch verification scope",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": false
+        }
+      ],
+      "nodeFiles": [
+        "appmode.test.cjs",
+        "core.test.cjs"
+      ],
+      "browserPrefixes": [
+        "BRANCH-"
+      ],
+      "remaining": "本体クリックから完了までの検査を今回追加",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "BRANCH-BASE-001",
+        "BRANCH-SPLIT-001",
+        "BRANCH-SPLIT-002",
+        "BRANCH-SPLIT-003"
+      ],
+      "counts": {
+        "PASS": 110,
+        "FAIL": 1
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-e9a1e1e73e1a",
+        "NODE-914f54bd1fdc",
+        "NODE-a476588799e3",
+        "NODE-a06a12edbd30",
+        "NODE-8520aa667d7b",
+        "NODE-150044f1ca7d",
+        "NODE-98682950e0ac",
+        "NODE-68a03bfc9495",
+        "NODE-de54bae9c574",
+        "NODE-f4689bffa568",
+        "NODE-af10071c6d4b",
+        "NODE-146c10f0220d",
+        "NODE-10ac02545653",
+        "NODE-fbfa8646bdaa",
+        "NODE-a23a3dd310bb",
+        "NODE-987d1df4c211",
+        "NODE-29058521f8da",
+        "NODE-e5390f0064f2",
+        "NODE-e6a00fdd480f",
+        "NODE-8093f03e8bfe",
+        "NODE-f0c570535492",
+        "NODE-923d20b9cb31",
+        "NODE-39693c6212f8",
+        "NODE-4732ff762359",
+        "NODE-bc3778f84ec7",
+        "NODE-6588c8f4b3bd",
+        "NODE-eb31352c6803",
+        "NODE-942c99cc3e87",
+        "NODE-06b6876fc4b6",
+        "NODE-e2bc10b74fb1",
+        "NODE-a5058eb9b749",
+        "NODE-a282ea421f55",
+        "NODE-d519b9bb9283",
+        "NODE-e5dfb86d82f2",
+        "NODE-34d3bea0fc14",
+        "NODE-78c72672e116",
+        "NODE-45aa68efa017",
+        "NODE-a9c0eb509d56",
+        "NODE-716e793768d2",
+        "NODE-a66fd8f5e53e",
+        "NODE-8d4c99659a4e",
+        "NODE-ec45711d7c21",
+        "NODE-d6a30b6c1244",
+        "NODE-e8b3fd359f27",
+        "NODE-95c2fcf5937f",
+        "NODE-e68fdd3aa4a9",
+        "NODE-09ac380322a0",
+        "NODE-a373f5580bd1",
+        "NODE-69d32ec34603",
+        "NODE-9785c419839d",
+        "NODE-e9392fa9b5d1",
+        "NODE-55aafb0adb11",
+        "NODE-c6e451a4c9a7",
+        "NODE-e18e01bd6759",
+        "NODE-3f74bffa6f76",
+        "NODE-e8d81d745a35",
+        "NODE-b58f49db3578",
+        "NODE-2db36f153408",
+        "NODE-8c4fab1429d9",
+        "NODE-3c2df9f9bb8a",
+        "NODE-4139f01e54a2",
+        "NODE-19b87bd1a09e",
+        "NODE-f631db6e2e78",
+        "NODE-040a75f9506d",
+        "NODE-dcc19a5a089e",
+        "NODE-9b25e0be4e0b",
+        "NODE-60ad5912a0eb",
+        "NODE-b9928dfb5277",
+        "NODE-39af8617382c",
+        "NODE-808d07aeeb49",
+        "NODE-0560c5f7f7bb",
+        "NODE-e44640b15386",
+        "NODE-46169f5df14b",
+        "NODE-444fad613d36",
+        "NODE-ab1d012162fa",
+        "NODE-c3a8d57d1222",
+        "NODE-87d2f7df7361",
+        "NODE-078c095f8f98",
+        "NODE-d736030be8ba",
+        "NODE-e70d2eb99039",
+        "NODE-c37de5bcfc07",
+        "NODE-4b33d283fd68",
+        "NODE-ce2faa537caf",
+        "NODE-d86b742cb642",
+        "NODE-90efdc8a321a",
+        "NODE-ab290a4cb7a2",
+        "NODE-0bfae2d8898d",
+        "NODE-9b7a3aec09d1",
+        "NODE-5859e0f1842d",
+        "NODE-ca7b0579b645",
+        "NODE-319aa39a9de6",
+        "NODE-3b73ea6ab35b",
+        "NODE-e643d7a6263b",
+        "NODE-e88cb51ddf4e",
+        "NODE-4ba93d62c0ee",
+        "NODE-d5a83841fa81",
+        "NODE-1ddb465338e5",
+        "NODE-04bb720e984f",
+        "NODE-bce309ab73bb",
+        "NODE-0ee95efdabec",
+        "NODE-c27f97b91ae1",
+        "NODE-134ca971d3dc",
+        "NODE-2cc3e1a3ef9d",
+        "NODE-e3e96c5a49c1",
+        "NODE-1c1dbbaf5544",
+        "NODE-2c8147b07ac6",
+        "NODE-b23ed9e4f339",
+        "BRANCH-BASE-001",
+        "BRANCH-SPLIT-001",
+        "BRANCH-SPLIT-002",
+        "BRANCH-SPLIT-003"
+      ]
+    },
+    {
+      "id": "HIST-005",
+      "version": "1.0.15",
+      "feature": "列から本体会話名変更",
+      "commits": [
+        {
+          "sha": "abe4a57a6560badafd82f85db45a266189e4aad8",
+          "subject": "Rename ChatGPT conversations from split-view titles",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": false
+        }
+      ],
+      "nodeFiles": [
+        "title-rename.test.cjs",
+        "title-sync.test.cjs"
+      ],
+      "browserPrefixes": [
+        "TITLE-"
+      ],
+      "remaining": "保存側ID・名前の確認を今回追加",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "TITLE-BASE-001",
+        "TITLE-SPLIT-001",
+        "TITLE-BASE-002",
+        "TITLE-SPLIT-002",
+        "TITLE-SPLIT-003",
+        "TITLE-IFRAME-001"
+      ],
+      "counts": {
+        "PASS": 30,
+        "FAIL": 1
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-f820754dbf20",
+        "NODE-fd3943253d4b",
+        "NODE-35c3abfe5ee2",
+        "NODE-c3edc7b2e5a0",
+        "NODE-f8e71f1f42f7",
+        "NODE-3f571bb7fa7b",
+        "NODE-8d817520cd75",
+        "NODE-4b1e4c35f24b",
+        "NODE-3074f654e953",
+        "NODE-d27383e49d93",
+        "NODE-3f063c902191",
+        "NODE-24d768f97e81",
+        "NODE-b7fde302e967",
+        "NODE-5fe9f31a2476",
+        "NODE-b5820db4b2b2",
+        "NODE-b2b20d6d4a99",
+        "NODE-3cd218efde7b",
+        "NODE-87f795bdc746",
+        "NODE-04fe229b79f5",
+        "NODE-1c3a8db55790",
+        "NODE-e2fef9af0f0b",
+        "NODE-b1e41c50bce6",
+        "NODE-e5c3c83ecbcb",
+        "NODE-c81ce5cd4617",
+        "NODE-190afdafc90a",
+        "TITLE-BASE-001",
+        "TITLE-SPLIT-001",
+        "TITLE-BASE-002",
+        "TITLE-SPLIT-002",
+        "TITLE-SPLIT-003",
+        "TITLE-IFRAME-001"
+      ]
+    },
+    {
+      "id": "HIST-006",
+      "version": "1.0.14",
+      "feature": "プロジェクト内の独立した新規入力",
+      "commits": [
+        {
+          "sha": "260c8c2b727a204999bd457cd550c9db3ad2f2dc",
+          "subject": "Open project new chats in independent split view tabs",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": false
+        }
+      ],
+      "nodeFiles": [
+        "appmode.test.cjs",
+        "core.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "ホーム表示と新規入力は別要件",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 107
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-e9a1e1e73e1a",
+        "NODE-914f54bd1fdc",
+        "NODE-a476588799e3",
+        "NODE-a06a12edbd30",
+        "NODE-8520aa667d7b",
+        "NODE-150044f1ca7d",
+        "NODE-98682950e0ac",
+        "NODE-68a03bfc9495",
+        "NODE-de54bae9c574",
+        "NODE-f4689bffa568",
+        "NODE-af10071c6d4b",
+        "NODE-146c10f0220d",
+        "NODE-10ac02545653",
+        "NODE-fbfa8646bdaa",
+        "NODE-a23a3dd310bb",
+        "NODE-987d1df4c211",
+        "NODE-29058521f8da",
+        "NODE-e5390f0064f2",
+        "NODE-e6a00fdd480f",
+        "NODE-8093f03e8bfe",
+        "NODE-f0c570535492",
+        "NODE-923d20b9cb31",
+        "NODE-39693c6212f8",
+        "NODE-4732ff762359",
+        "NODE-bc3778f84ec7",
+        "NODE-6588c8f4b3bd",
+        "NODE-eb31352c6803",
+        "NODE-942c99cc3e87",
+        "NODE-06b6876fc4b6",
+        "NODE-e2bc10b74fb1",
+        "NODE-a5058eb9b749",
+        "NODE-a282ea421f55",
+        "NODE-d519b9bb9283",
+        "NODE-e5dfb86d82f2",
+        "NODE-34d3bea0fc14",
+        "NODE-78c72672e116",
+        "NODE-45aa68efa017",
+        "NODE-a9c0eb509d56",
+        "NODE-716e793768d2",
+        "NODE-a66fd8f5e53e",
+        "NODE-8d4c99659a4e",
+        "NODE-ec45711d7c21",
+        "NODE-d6a30b6c1244",
+        "NODE-e8b3fd359f27",
+        "NODE-95c2fcf5937f",
+        "NODE-e68fdd3aa4a9",
+        "NODE-09ac380322a0",
+        "NODE-a373f5580bd1",
+        "NODE-69d32ec34603",
+        "NODE-9785c419839d",
+        "NODE-e9392fa9b5d1",
+        "NODE-55aafb0adb11",
+        "NODE-c6e451a4c9a7",
+        "NODE-e18e01bd6759",
+        "NODE-3f74bffa6f76",
+        "NODE-e8d81d745a35",
+        "NODE-b58f49db3578",
+        "NODE-2db36f153408",
+        "NODE-8c4fab1429d9",
+        "NODE-3c2df9f9bb8a",
+        "NODE-4139f01e54a2",
+        "NODE-19b87bd1a09e",
+        "NODE-f631db6e2e78",
+        "NODE-040a75f9506d",
+        "NODE-dcc19a5a089e",
+        "NODE-9b25e0be4e0b",
+        "NODE-60ad5912a0eb",
+        "NODE-b9928dfb5277",
+        "NODE-39af8617382c",
+        "NODE-808d07aeeb49",
+        "NODE-0560c5f7f7bb",
+        "NODE-e44640b15386",
+        "NODE-46169f5df14b",
+        "NODE-444fad613d36",
+        "NODE-ab1d012162fa",
+        "NODE-c3a8d57d1222",
+        "NODE-87d2f7df7361",
+        "NODE-078c095f8f98",
+        "NODE-d736030be8ba",
+        "NODE-e70d2eb99039",
+        "NODE-c37de5bcfc07",
+        "NODE-4b33d283fd68",
+        "NODE-ce2faa537caf",
+        "NODE-d86b742cb642",
+        "NODE-90efdc8a321a",
+        "NODE-ab290a4cb7a2",
+        "NODE-0bfae2d8898d",
+        "NODE-9b7a3aec09d1",
+        "NODE-5859e0f1842d",
+        "NODE-ca7b0579b645",
+        "NODE-319aa39a9de6",
+        "NODE-3b73ea6ab35b",
+        "NODE-e643d7a6263b",
+        "NODE-e88cb51ddf4e",
+        "NODE-4ba93d62c0ee",
+        "NODE-d5a83841fa81",
+        "NODE-1ddb465338e5",
+        "NODE-04bb720e984f",
+        "NODE-bce309ab73bb",
+        "NODE-0ee95efdabec",
+        "NODE-c27f97b91ae1",
+        "NODE-134ca971d3dc",
+        "NODE-2cc3e1a3ef9d",
+        "NODE-e3e96c5a49c1",
+        "NODE-1c1dbbaf5544",
+        "NODE-2c8147b07ac6",
+        "NODE-b23ed9e4f339"
+      ]
+    },
+    {
+      "id": "HIST-007",
+      "version": "1.0.13",
+      "feature": "仮分岐URLの再読込防止",
+      "commits": [
+        {
+          "sha": "388dfb9eabcf7bd19c550165dfe8ca501b9d0423",
+          "subject": "Prevent reopening provisional branch URLs and normalize their identity",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": true
+        },
+        {
+          "sha": "269385eb99e78c12f2f3f48dfc92d47eacecf067",
+          "subject": "Publish v1.0.13 branch",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": false
+        }
+      ],
+      "nodeFiles": [
+        "core.test.cjs",
+        "appmode.test.cjs"
+      ],
+      "browserPrefixes": [
+        "BRANCH-"
+      ],
+      "remaining": "仮URLの再起動復元は保証外",
+      "inclusion": "INCLUDED_VIA_SNAPSHOT",
+      "browserCaseIds": [
+        "BRANCH-BASE-001",
+        "BRANCH-SPLIT-001",
+        "BRANCH-SPLIT-002",
+        "BRANCH-SPLIT-003"
+      ],
+      "counts": {
+        "PASS": 110,
+        "FAIL": 1
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-e9a1e1e73e1a",
+        "NODE-914f54bd1fdc",
+        "NODE-a476588799e3",
+        "NODE-a06a12edbd30",
+        "NODE-8520aa667d7b",
+        "NODE-150044f1ca7d",
+        "NODE-98682950e0ac",
+        "NODE-68a03bfc9495",
+        "NODE-de54bae9c574",
+        "NODE-f4689bffa568",
+        "NODE-af10071c6d4b",
+        "NODE-146c10f0220d",
+        "NODE-10ac02545653",
+        "NODE-fbfa8646bdaa",
+        "NODE-a23a3dd310bb",
+        "NODE-987d1df4c211",
+        "NODE-29058521f8da",
+        "NODE-e5390f0064f2",
+        "NODE-e6a00fdd480f",
+        "NODE-8093f03e8bfe",
+        "NODE-f0c570535492",
+        "NODE-923d20b9cb31",
+        "NODE-39693c6212f8",
+        "NODE-4732ff762359",
+        "NODE-bc3778f84ec7",
+        "NODE-6588c8f4b3bd",
+        "NODE-eb31352c6803",
+        "NODE-942c99cc3e87",
+        "NODE-06b6876fc4b6",
+        "NODE-e2bc10b74fb1",
+        "NODE-a5058eb9b749",
+        "NODE-a282ea421f55",
+        "NODE-d519b9bb9283",
+        "NODE-e5dfb86d82f2",
+        "NODE-34d3bea0fc14",
+        "NODE-78c72672e116",
+        "NODE-45aa68efa017",
+        "NODE-a9c0eb509d56",
+        "NODE-716e793768d2",
+        "NODE-a66fd8f5e53e",
+        "NODE-8d4c99659a4e",
+        "NODE-ec45711d7c21",
+        "NODE-d6a30b6c1244",
+        "NODE-e8b3fd359f27",
+        "NODE-95c2fcf5937f",
+        "NODE-e68fdd3aa4a9",
+        "NODE-09ac380322a0",
+        "NODE-a373f5580bd1",
+        "NODE-69d32ec34603",
+        "NODE-9785c419839d",
+        "NODE-e9392fa9b5d1",
+        "NODE-55aafb0adb11",
+        "NODE-c6e451a4c9a7",
+        "NODE-e18e01bd6759",
+        "NODE-3f74bffa6f76",
+        "NODE-e8d81d745a35",
+        "NODE-b58f49db3578",
+        "NODE-2db36f153408",
+        "NODE-8c4fab1429d9",
+        "NODE-3c2df9f9bb8a",
+        "NODE-4139f01e54a2",
+        "NODE-19b87bd1a09e",
+        "NODE-f631db6e2e78",
+        "NODE-040a75f9506d",
+        "NODE-dcc19a5a089e",
+        "NODE-9b25e0be4e0b",
+        "NODE-60ad5912a0eb",
+        "NODE-b9928dfb5277",
+        "NODE-39af8617382c",
+        "NODE-808d07aeeb49",
+        "NODE-0560c5f7f7bb",
+        "NODE-e44640b15386",
+        "NODE-46169f5df14b",
+        "NODE-444fad613d36",
+        "NODE-ab1d012162fa",
+        "NODE-c3a8d57d1222",
+        "NODE-87d2f7df7361",
+        "NODE-078c095f8f98",
+        "NODE-d736030be8ba",
+        "NODE-e70d2eb99039",
+        "NODE-c37de5bcfc07",
+        "NODE-4b33d283fd68",
+        "NODE-ce2faa537caf",
+        "NODE-d86b742cb642",
+        "NODE-90efdc8a321a",
+        "NODE-ab290a4cb7a2",
+        "NODE-0bfae2d8898d",
+        "NODE-9b7a3aec09d1",
+        "NODE-5859e0f1842d",
+        "NODE-ca7b0579b645",
+        "NODE-319aa39a9de6",
+        "NODE-3b73ea6ab35b",
+        "NODE-e643d7a6263b",
+        "NODE-e88cb51ddf4e",
+        "NODE-4ba93d62c0ee",
+        "NODE-d5a83841fa81",
+        "NODE-1ddb465338e5",
+        "NODE-04bb720e984f",
+        "NODE-bce309ab73bb",
+        "NODE-0ee95efdabec",
+        "NODE-c27f97b91ae1",
+        "NODE-134ca971d3dc",
+        "NODE-2cc3e1a3ef9d",
+        "NODE-e3e96c5a49c1",
+        "NODE-1c1dbbaf5544",
+        "NODE-2c8147b07ac6",
+        "NODE-b23ed9e4f339",
+        "BRANCH-BASE-001",
+        "BRANCH-SPLIT-001",
+        "BRANCH-SPLIT-002",
+        "BRANCH-SPLIT-003"
+      ]
+    },
+    {
+      "id": "HIST-008",
+      "version": "1.0.12",
+      "feature": "元列を保つ分岐準備",
+      "commits": [
+        {
+          "sha": "64c7981e91de74b0680d49a583568d9e7d04b21b",
+          "subject": "Prepare conversation branches beside original panes without replacing live documents",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": true
+        },
+        {
+          "sha": "dde5952a2e1fb188ec32f54a05a6af18d4f59ffd",
+          "subject": "Validate live branch sources and support observed provisional branch URLs",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "appmode.test.cjs"
+      ],
+      "browserPrefixes": [
+        "BRANCH-"
+      ],
+      "remaining": "準備列を分岐完了として数えない",
+      "inclusion": "INCLUDED_VIA_SNAPSHOT",
+      "browserCaseIds": [
+        "BRANCH-BASE-001",
+        "BRANCH-SPLIT-001",
+        "BRANCH-SPLIT-002",
+        "BRANCH-SPLIT-003"
+      ],
+      "counts": {
+        "PASS": 100,
+        "FAIL": 1
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-e9a1e1e73e1a",
+        "NODE-914f54bd1fdc",
+        "NODE-a476588799e3",
+        "NODE-a06a12edbd30",
+        "NODE-8520aa667d7b",
+        "NODE-150044f1ca7d",
+        "NODE-98682950e0ac",
+        "NODE-68a03bfc9495",
+        "NODE-de54bae9c574",
+        "NODE-f4689bffa568",
+        "NODE-af10071c6d4b",
+        "NODE-146c10f0220d",
+        "NODE-10ac02545653",
+        "NODE-fbfa8646bdaa",
+        "NODE-a23a3dd310bb",
+        "NODE-987d1df4c211",
+        "NODE-29058521f8da",
+        "NODE-e5390f0064f2",
+        "NODE-e6a00fdd480f",
+        "NODE-8093f03e8bfe",
+        "NODE-f0c570535492",
+        "NODE-923d20b9cb31",
+        "NODE-39693c6212f8",
+        "NODE-4732ff762359",
+        "NODE-bc3778f84ec7",
+        "NODE-6588c8f4b3bd",
+        "NODE-eb31352c6803",
+        "NODE-942c99cc3e87",
+        "NODE-06b6876fc4b6",
+        "NODE-e2bc10b74fb1",
+        "NODE-a5058eb9b749",
+        "NODE-a282ea421f55",
+        "NODE-d519b9bb9283",
+        "NODE-e5dfb86d82f2",
+        "NODE-34d3bea0fc14",
+        "NODE-78c72672e116",
+        "NODE-45aa68efa017",
+        "NODE-a9c0eb509d56",
+        "NODE-716e793768d2",
+        "NODE-a66fd8f5e53e",
+        "NODE-8d4c99659a4e",
+        "NODE-ec45711d7c21",
+        "NODE-d6a30b6c1244",
+        "NODE-e8b3fd359f27",
+        "NODE-95c2fcf5937f",
+        "NODE-e68fdd3aa4a9",
+        "NODE-09ac380322a0",
+        "NODE-a373f5580bd1",
+        "NODE-69d32ec34603",
+        "NODE-9785c419839d",
+        "NODE-e9392fa9b5d1",
+        "NODE-55aafb0adb11",
+        "NODE-c6e451a4c9a7",
+        "NODE-e18e01bd6759",
+        "NODE-3f74bffa6f76",
+        "NODE-e8d81d745a35",
+        "NODE-b58f49db3578",
+        "NODE-2db36f153408",
+        "NODE-8c4fab1429d9",
+        "NODE-3c2df9f9bb8a",
+        "NODE-4139f01e54a2",
+        "NODE-19b87bd1a09e",
+        "NODE-f631db6e2e78",
+        "NODE-040a75f9506d",
+        "NODE-dcc19a5a089e",
+        "NODE-9b25e0be4e0b",
+        "NODE-60ad5912a0eb",
+        "NODE-b9928dfb5277",
+        "NODE-39af8617382c",
+        "NODE-808d07aeeb49",
+        "NODE-0560c5f7f7bb",
+        "NODE-e44640b15386",
+        "NODE-46169f5df14b",
+        "NODE-444fad613d36",
+        "NODE-ab1d012162fa",
+        "NODE-c3a8d57d1222",
+        "NODE-87d2f7df7361",
+        "NODE-078c095f8f98",
+        "NODE-d736030be8ba",
+        "NODE-e70d2eb99039",
+        "NODE-c37de5bcfc07",
+        "NODE-4b33d283fd68",
+        "NODE-ce2faa537caf",
+        "NODE-d86b742cb642",
+        "NODE-90efdc8a321a",
+        "NODE-ab290a4cb7a2",
+        "NODE-0bfae2d8898d",
+        "NODE-9b7a3aec09d1",
+        "NODE-5859e0f1842d",
+        "NODE-ca7b0579b645",
+        "NODE-319aa39a9de6",
+        "NODE-3b73ea6ab35b",
+        "NODE-e643d7a6263b",
+        "NODE-e88cb51ddf4e",
+        "NODE-4ba93d62c0ee",
+        "NODE-d5a83841fa81",
+        "NODE-1ddb465338e5",
+        "BRANCH-BASE-001",
+        "BRANCH-SPLIT-001",
+        "BRANCH-SPLIT-002",
+        "BRANCH-SPLIT-003"
+      ]
+    },
+    {
+      "id": "HIST-009",
+      "version": "1.0.11",
+      "feature": "本体履歴タイトルの自動同期",
+      "commits": [
+        {
+          "sha": "c912584d7f65a7678198896059b9f3dce3900b56",
+          "subject": "Sync native conversation titles while preserving local aliases",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": true
+        },
+        {
+          "sha": "e39fe3c13eff7a3dadd202c39076353c40b753ce",
+          "subject": "Accept observed renames back to prior titles and isolate history labels",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "title-sync.test.cjs"
+      ],
+      "browserPrefixes": [
+        "TITLE-"
+      ],
+      "remaining": "列から本体への逆方向改名と別要件",
+      "inclusion": "INCLUDED_VIA_SNAPSHOT",
+      "browserCaseIds": [
+        "TITLE-BASE-001",
+        "TITLE-SPLIT-001",
+        "TITLE-BASE-002",
+        "TITLE-SPLIT-002",
+        "TITLE-SPLIT-003",
+        "TITLE-IFRAME-001"
+      ],
+      "counts": {
+        "PASS": 11,
+        "FAIL": 1
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-1c3a8db55790",
+        "NODE-e2fef9af0f0b",
+        "NODE-b1e41c50bce6",
+        "NODE-e5c3c83ecbcb",
+        "NODE-c81ce5cd4617",
+        "NODE-190afdafc90a",
+        "TITLE-BASE-001",
+        "TITLE-SPLIT-001",
+        "TITLE-BASE-002",
+        "TITLE-SPLIT-002",
+        "TITLE-SPLIT-003",
+        "TITLE-IFRAME-001"
+      ]
+    },
+    {
+      "id": "HIST-010",
+      "version": "1.0.10",
+      "feature": "メイン表示の識別",
+      "commits": [
+        {
+          "sha": "626aa1262535a9fbea681c200a167ed7774a1ca0",
+          "subject": "Identify parent chat as main without conflating split panes (v1.0.10)",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "appmode.test.cjs",
+        "ui.test.cjs"
+      ],
+      "browserPrefixes": [
+        "NATIVE-005"
+      ],
+      "remaining": "実サイト受入れ未実施",
+      "inclusion": "INCLUDED_VIA_SNAPSHOT",
+      "browserCaseIds": [
+        "NATIVE-005"
+      ],
+      "counts": {
+        "PASS": 101
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-e9a1e1e73e1a",
+        "NODE-914f54bd1fdc",
+        "NODE-a476588799e3",
+        "NODE-a06a12edbd30",
+        "NODE-8520aa667d7b",
+        "NODE-150044f1ca7d",
+        "NODE-98682950e0ac",
+        "NODE-68a03bfc9495",
+        "NODE-de54bae9c574",
+        "NODE-f4689bffa568",
+        "NODE-af10071c6d4b",
+        "NODE-146c10f0220d",
+        "NODE-10ac02545653",
+        "NODE-fbfa8646bdaa",
+        "NODE-a23a3dd310bb",
+        "NODE-987d1df4c211",
+        "NODE-29058521f8da",
+        "NODE-e5390f0064f2",
+        "NODE-e6a00fdd480f",
+        "NODE-8093f03e8bfe",
+        "NODE-f0c570535492",
+        "NODE-923d20b9cb31",
+        "NODE-39693c6212f8",
+        "NODE-4732ff762359",
+        "NODE-bc3778f84ec7",
+        "NODE-6588c8f4b3bd",
+        "NODE-eb31352c6803",
+        "NODE-942c99cc3e87",
+        "NODE-06b6876fc4b6",
+        "NODE-e2bc10b74fb1",
+        "NODE-a5058eb9b749",
+        "NODE-a282ea421f55",
+        "NODE-d519b9bb9283",
+        "NODE-e5dfb86d82f2",
+        "NODE-34d3bea0fc14",
+        "NODE-78c72672e116",
+        "NODE-45aa68efa017",
+        "NODE-a9c0eb509d56",
+        "NODE-716e793768d2",
+        "NODE-a66fd8f5e53e",
+        "NODE-8d4c99659a4e",
+        "NODE-ec45711d7c21",
+        "NODE-d6a30b6c1244",
+        "NODE-e8b3fd359f27",
+        "NODE-95c2fcf5937f",
+        "NODE-e68fdd3aa4a9",
+        "NODE-09ac380322a0",
+        "NODE-a373f5580bd1",
+        "NODE-69d32ec34603",
+        "NODE-9785c419839d",
+        "NODE-e9392fa9b5d1",
+        "NODE-55aafb0adb11",
+        "NODE-c6e451a4c9a7",
+        "NODE-e18e01bd6759",
+        "NODE-3f74bffa6f76",
+        "NODE-e8d81d745a35",
+        "NODE-b58f49db3578",
+        "NODE-2db36f153408",
+        "NODE-8c4fab1429d9",
+        "NODE-3c2df9f9bb8a",
+        "NODE-4139f01e54a2",
+        "NODE-19b87bd1a09e",
+        "NODE-f631db6e2e78",
+        "NODE-040a75f9506d",
+        "NODE-dcc19a5a089e",
+        "NODE-9b25e0be4e0b",
+        "NODE-60ad5912a0eb",
+        "NODE-b9928dfb5277",
+        "NODE-39af8617382c",
+        "NODE-808d07aeeb49",
+        "NODE-0560c5f7f7bb",
+        "NODE-e44640b15386",
+        "NODE-46169f5df14b",
+        "NODE-444fad613d36",
+        "NODE-ab1d012162fa",
+        "NODE-c3a8d57d1222",
+        "NODE-87d2f7df7361",
+        "NODE-078c095f8f98",
+        "NODE-d736030be8ba",
+        "NODE-e70d2eb99039",
+        "NODE-c37de5bcfc07",
+        "NODE-4b33d283fd68",
+        "NODE-ce2faa537caf",
+        "NODE-d86b742cb642",
+        "NODE-90efdc8a321a",
+        "NODE-ab290a4cb7a2",
+        "NODE-0bfae2d8898d",
+        "NODE-9b7a3aec09d1",
+        "NODE-5859e0f1842d",
+        "NODE-ca7b0579b645",
+        "NODE-319aa39a9de6",
+        "NODE-3b73ea6ab35b",
+        "NODE-e643d7a6263b",
+        "NODE-e88cb51ddf4e",
+        "NODE-4ba93d62c0ee",
+        "NODE-d5a83841fa81",
+        "NODE-1ddb465338e5",
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8",
+        "NATIVE-005"
+      ]
+    },
+    {
+      "id": "HIST-011",
+      "version": "1.0.9",
+      "feature": "無効な添付DnD対策を撤回",
+      "commits": [
+        {
+          "sha": "6685bac4587fc414af9a61bc865fe3c80a26423b",
+          "subject": "Withdraw ineffective attachment drag cleanup after review (v1.0.9)",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "file-drag.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "添付DnD自体は未解決",
+      "inclusion": "INCLUDED_VIA_SNAPSHOT",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 1
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-319ba9cf07dd"
+      ]
+    },
+    {
+      "id": "HIST-012",
+      "version": "1.0.8",
+      "feature": "添付DnD補助と境界線",
+      "commits": [
+        {
+          "sha": "4a8f2702e9bd7f60b4ad4ff9cf741bf3e0568555",
+          "subject": "Balance file drag exit across pane documents and show sidebar boundary (v1.0.8)",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "file-drag.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "添付DnD補助は1.0.9で撤回、成功扱い不可",
+      "inclusion": "INCLUDED_VIA_SNAPSHOT",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 1
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-319ba9cf07dd"
+      ]
+    },
+    {
+      "id": "HIST-013",
+      "version": "1.0.7",
+      "feature": "折りたたみ列の並べ替え",
+      "commits": [
+        {
+          "sha": "906105f05bb4f15280407d880ad3d773ee3fb053",
+          "subject": "Allow dragging collapsed panes with six-dot handle (v1.0.7)",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "reorder.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "実ブラウザーでのドラッグ未収録",
+      "inclusion": "INCLUDED_VIA_SNAPSHOT",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 5
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-32731371aaa2",
+        "NODE-c7da20c31768",
+        "NODE-05f23023a9a5",
+        "NODE-03bd7946518f",
+        "NODE-edb05802c8c2"
+      ]
+    },
+    {
+      "id": "HIST-014",
+      "version": "1.0.6",
+      "feature": "全部縮小の配置",
+      "commits": [
+        {
+          "sha": "cdd5f9ce40cbe9499dc40e54b2bd08424ceb548c",
+          "subject": "Move collapse-all below new chat in left rail (v1.0.6)",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "ui.test.cjs",
+        "appmode.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "配置を含む実操作受入れ未実施",
+      "inclusion": "INCLUDED_VIA_SNAPSHOT",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 100
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-e9a1e1e73e1a",
+        "NODE-914f54bd1fdc",
+        "NODE-a476588799e3",
+        "NODE-a06a12edbd30",
+        "NODE-8520aa667d7b",
+        "NODE-150044f1ca7d",
+        "NODE-98682950e0ac",
+        "NODE-68a03bfc9495",
+        "NODE-de54bae9c574",
+        "NODE-f4689bffa568",
+        "NODE-af10071c6d4b",
+        "NODE-146c10f0220d",
+        "NODE-10ac02545653",
+        "NODE-fbfa8646bdaa",
+        "NODE-a23a3dd310bb",
+        "NODE-987d1df4c211",
+        "NODE-29058521f8da",
+        "NODE-e5390f0064f2",
+        "NODE-e6a00fdd480f",
+        "NODE-8093f03e8bfe",
+        "NODE-f0c570535492",
+        "NODE-923d20b9cb31",
+        "NODE-39693c6212f8",
+        "NODE-4732ff762359",
+        "NODE-bc3778f84ec7",
+        "NODE-6588c8f4b3bd",
+        "NODE-eb31352c6803",
+        "NODE-942c99cc3e87",
+        "NODE-06b6876fc4b6",
+        "NODE-e2bc10b74fb1",
+        "NODE-a5058eb9b749",
+        "NODE-a282ea421f55",
+        "NODE-d519b9bb9283",
+        "NODE-e5dfb86d82f2",
+        "NODE-34d3bea0fc14",
+        "NODE-78c72672e116",
+        "NODE-45aa68efa017",
+        "NODE-a9c0eb509d56",
+        "NODE-716e793768d2",
+        "NODE-a66fd8f5e53e",
+        "NODE-8d4c99659a4e",
+        "NODE-ec45711d7c21",
+        "NODE-d6a30b6c1244",
+        "NODE-e8b3fd359f27",
+        "NODE-95c2fcf5937f",
+        "NODE-e68fdd3aa4a9",
+        "NODE-09ac380322a0",
+        "NODE-a373f5580bd1",
+        "NODE-69d32ec34603",
+        "NODE-9785c419839d",
+        "NODE-e9392fa9b5d1",
+        "NODE-55aafb0adb11",
+        "NODE-c6e451a4c9a7",
+        "NODE-e18e01bd6759",
+        "NODE-3f74bffa6f76",
+        "NODE-e8d81d745a35",
+        "NODE-b58f49db3578",
+        "NODE-2db36f153408",
+        "NODE-8c4fab1429d9",
+        "NODE-3c2df9f9bb8a",
+        "NODE-4139f01e54a2",
+        "NODE-19b87bd1a09e",
+        "NODE-f631db6e2e78",
+        "NODE-040a75f9506d",
+        "NODE-dcc19a5a089e",
+        "NODE-9b25e0be4e0b",
+        "NODE-60ad5912a0eb",
+        "NODE-b9928dfb5277",
+        "NODE-39af8617382c",
+        "NODE-808d07aeeb49",
+        "NODE-0560c5f7f7bb",
+        "NODE-e44640b15386",
+        "NODE-46169f5df14b",
+        "NODE-444fad613d36",
+        "NODE-ab1d012162fa",
+        "NODE-c3a8d57d1222",
+        "NODE-87d2f7df7361",
+        "NODE-078c095f8f98",
+        "NODE-d736030be8ba",
+        "NODE-e70d2eb99039",
+        "NODE-c37de5bcfc07",
+        "NODE-4b33d283fd68",
+        "NODE-ce2faa537caf",
+        "NODE-d86b742cb642",
+        "NODE-90efdc8a321a",
+        "NODE-ab290a4cb7a2",
+        "NODE-0bfae2d8898d",
+        "NODE-9b7a3aec09d1",
+        "NODE-5859e0f1842d",
+        "NODE-ca7b0579b645",
+        "NODE-319aa39a9de6",
+        "NODE-3b73ea6ab35b",
+        "NODE-e643d7a6263b",
+        "NODE-e88cb51ddf4e",
+        "NODE-4ba93d62c0ee",
+        "NODE-d5a83841fa81",
+        "NODE-1ddb465338e5",
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8"
+      ]
+    },
+    {
+      "id": "HIST-015",
+      "version": "1.0.5",
+      "feature": "縮小タブ終了・全部縮小",
+      "commits": [
+        {
+          "sha": "d0e69dbe6bd9a59ee266d4cca497c91fd8dd7bc2",
+          "subject": "feat: close folded tabs and fold all panes in v1.0.5",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "lifecycle.test.cjs",
+        "ui.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "実ブラウザーの全操作連鎖未収録",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 11
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-c4986b6d6046",
+        "NODE-1486dd9e6a44",
+        "NODE-90e42b9d38b9",
+        "NODE-2284573e2325",
+        "NODE-9868fe279920",
+        "NODE-82f7c8e25cb0",
+        "NODE-3df5064036f3",
+        "NODE-dff24702364a",
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8"
+      ]
+    },
+    {
+      "id": "HIST-016",
+      "version": "1.0.4",
+      "feature": "右文書レビューパネル検出",
+      "commits": [
+        {
+          "sha": "49f048ed431c0644064d859de13681253fced3b0",
+          "subject": "fix: detect native right document review panels in v1.0.4",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "workspace-regression.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "本体文書パネルのfixture未収録",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 22
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-5d45f1c3efe0",
+        "NODE-d29885019254",
+        "NODE-8b9e0d4eb65a",
+        "NODE-9287fee6aef8",
+        "NODE-e55e216b93bd",
+        "NODE-d06f887bca4a",
+        "NODE-29e39cfdf587",
+        "NODE-486caa4bede5",
+        "NODE-2e91f6cbc612",
+        "NODE-4a45ce594b83",
+        "NODE-381d199e295b",
+        "NODE-a0ffcf46465c",
+        "NODE-a274a7505d32",
+        "NODE-6ca8dc4400da",
+        "NODE-aae77a410606",
+        "NODE-753778514931",
+        "NODE-13d487e1b0f6",
+        "NODE-5058023761b6",
+        "NODE-762cb81f4657",
+        "NODE-26878ff0e9c9",
+        "NODE-bdad860d4cc5",
+        "NODE-7a10a01a4cd7"
+      ]
+    },
+    {
+      "id": "HIST-017",
+      "version": "1.0.3",
+      "feature": "列の一時拡幅",
+      "commits": [
+        {
+          "sha": "372f2596264b81e43f192714e1c90cc2e687e83e",
+          "subject": "feat: temporarily widen individual split-panel panes in v1.0.3",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "workspace-regression.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "本体文書パネルのfixture未収録",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 22
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-5d45f1c3efe0",
+        "NODE-d29885019254",
+        "NODE-8b9e0d4eb65a",
+        "NODE-9287fee6aef8",
+        "NODE-e55e216b93bd",
+        "NODE-d06f887bca4a",
+        "NODE-29e39cfdf587",
+        "NODE-486caa4bede5",
+        "NODE-2e91f6cbc612",
+        "NODE-4a45ce594b83",
+        "NODE-381d199e295b",
+        "NODE-a0ffcf46465c",
+        "NODE-a274a7505d32",
+        "NODE-6ca8dc4400da",
+        "NODE-aae77a410606",
+        "NODE-753778514931",
+        "NODE-13d487e1b0f6",
+        "NODE-5058023761b6",
+        "NODE-762cb81f4657",
+        "NODE-26878ff0e9c9",
+        "NODE-bdad860d4cc5",
+        "NODE-7a10a01a4cd7"
+      ]
+    },
+    {
+      "id": "HIST-018",
+      "version": "1.0.2",
+      "feature": "本体左一覧のpeek・固定状態",
+      "commits": [
+        {
+          "sha": "d7acef79f0625fff8a9a774e289aef6830c64ca6",
+          "subject": "fix: follow native sidebar peek and collapse state in v1.0.2",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "workspace-regression.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "hover・非同期再生成のブラウザー検査不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 22
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-5d45f1c3efe0",
+        "NODE-d29885019254",
+        "NODE-8b9e0d4eb65a",
+        "NODE-9287fee6aef8",
+        "NODE-e55e216b93bd",
+        "NODE-d06f887bca4a",
+        "NODE-29e39cfdf587",
+        "NODE-486caa4bede5",
+        "NODE-2e91f6cbc612",
+        "NODE-4a45ce594b83",
+        "NODE-381d199e295b",
+        "NODE-a0ffcf46465c",
+        "NODE-a274a7505d32",
+        "NODE-6ca8dc4400da",
+        "NODE-aae77a410606",
+        "NODE-753778514931",
+        "NODE-13d487e1b0f6",
+        "NODE-5058023761b6",
+        "NODE-762cb81f4657",
+        "NODE-26878ff0e9c9",
+        "NODE-bdad860d4cc5",
+        "NODE-7a10a01a4cd7"
+      ]
+    },
+    {
+      "id": "HIST-019",
+      "version": "1.0.1",
+      "feature": "左一覧非表示からの復帰",
+      "commits": [
+        {
+          "sha": "475a8e3d8e1e7d082bfb9fb389ae4c8917060d76",
+          "subject": "Clear sidebar hiding rule before restoring missing native navigation",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        },
+        {
+          "sha": "9fc148a8d7038485da8b28f7f873de6a0319e1ed",
+          "subject": "Version sidebar restoration fix as 1.0.1",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "workspace-regression.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "本体DOM削除・再生成のブラウザー検査不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 22
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-5d45f1c3efe0",
+        "NODE-d29885019254",
+        "NODE-8b9e0d4eb65a",
+        "NODE-9287fee6aef8",
+        "NODE-e55e216b93bd",
+        "NODE-d06f887bca4a",
+        "NODE-29e39cfdf587",
+        "NODE-486caa4bede5",
+        "NODE-2e91f6cbc612",
+        "NODE-4a45ce594b83",
+        "NODE-381d199e295b",
+        "NODE-a0ffcf46465c",
+        "NODE-a274a7505d32",
+        "NODE-6ca8dc4400da",
+        "NODE-aae77a410606",
+        "NODE-753778514931",
+        "NODE-13d487e1b0f6",
+        "NODE-5058023761b6",
+        "NODE-762cb81f4657",
+        "NODE-26878ff0e9c9",
+        "NODE-bdad860d4cc5",
+        "NODE-7a10a01a4cd7"
+      ]
+    },
+    {
+      "id": "HIST-020",
+      "version": "1.0.0",
+      "feature": "初回リリース整備",
+      "commits": [
+        {
+          "sha": "e5b073bbfacd85e24db601a3476f80beb61d14b3",
+          "subject": "Prepare v1.0.0 documentation and release verification",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "ui.test.cjs",
+        "options.test.cjs",
+        "v05.test.cjs"
+      ],
+      "browserPrefixes": [
+        "MENU-"
+      ],
+      "remaining": "3点メニューの本体接続を今回検査",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "MENU-IFRAME-001",
+        "MENU-BASE-001",
+        "MENU-SPLIT-001",
+        "MENU-BASE-002",
+        "MENU-SPLIT-002",
+        "MENU-BASE-003",
+        "MENU-SPLIT-003"
+      ],
+      "counts": {
+        "PASS": 38,
+        "FAIL": 2
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-c6799b03c082",
+        "NODE-3be760ba6729",
+        "NODE-2299e20f564f",
+        "NODE-c865a059cd48",
+        "NODE-12bf11a2cef5",
+        "NODE-ec63eacc22ac",
+        "NODE-b9ec10a9a933",
+        "NODE-ddcd6bca45ec",
+        "NODE-d0b956b6eaa2",
+        "NODE-6d1937a7943f",
+        "NODE-1eb0ad430c97",
+        "NODE-89c548d54489",
+        "NODE-d6d51c578cdf",
+        "NODE-8669b306429b",
+        "NODE-3a757d034c2e",
+        "NODE-211189cc3bd2",
+        "NODE-ed3ea5939500",
+        "NODE-18eb026635cd",
+        "NODE-5d525d410ea3",
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8",
+        "NODE-b563cc624faf",
+        "NODE-4a7c14ca28b2",
+        "NODE-2f8463b5b62e",
+        "NODE-b02810b3218c",
+        "NODE-9f2f3897abe7",
+        "NODE-cd7d1abbad9e",
+        "NODE-cba10fee6c13",
+        "NODE-1826719df6ef",
+        "NODE-35f29c928222",
+        "NODE-b70163773844",
+        "NODE-80fdcbe9438c",
+        "MENU-IFRAME-001",
+        "MENU-BASE-001",
+        "MENU-SPLIT-001",
+        "MENU-BASE-002",
+        "MENU-SPLIT-002",
+        "MENU-BASE-003",
+        "MENU-SPLIT-003"
+      ]
+    },
+    {
+      "id": "HIST-021",
+      "version": "0.10.1",
+      "feature": "縮小ラベルの向き",
+      "commits": [
+        {
+          "sha": "d77587c7d7b9aa9c3063dd6ed21b8fa90222cab8",
+          "subject": "Fix inverted folded tab labels in v0.10.1",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "ui.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "日本語・英数字の視覚検査未実施",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 3
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8"
+      ]
+    },
+    {
+      "id": "HIST-022",
+      "version": "0.10.0",
+      "feature": "縦バー・オプション分離",
+      "commits": [
+        {
+          "sha": "7bac8acc59feb4c455d246a90201e3281d443245",
+          "subject": "Refine rail navigation and separate options in v0.10.0",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "ui.test.cjs",
+        "options.test.cjs",
+        "popup.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "popup/optionsのブラウザー操作未収録",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 36
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-c6799b03c082",
+        "NODE-3be760ba6729",
+        "NODE-2299e20f564f",
+        "NODE-c865a059cd48",
+        "NODE-12bf11a2cef5",
+        "NODE-ec63eacc22ac",
+        "NODE-b9ec10a9a933",
+        "NODE-ddcd6bca45ec",
+        "NODE-d0b956b6eaa2",
+        "NODE-6d1937a7943f",
+        "NODE-1eb0ad430c97",
+        "NODE-89c548d54489",
+        "NODE-d6d51c578cdf",
+        "NODE-8669b306429b",
+        "NODE-3a757d034c2e",
+        "NODE-211189cc3bd2",
+        "NODE-ed3ea5939500",
+        "NODE-18eb026635cd",
+        "NODE-5d525d410ea3",
+        "NODE-3c138ee9fcfb",
+        "NODE-6f98f4b652fa",
+        "NODE-a698146f7fe9",
+        "NODE-50c8585a422f",
+        "NODE-f986de2788af",
+        "NODE-64fa21160504",
+        "NODE-079bb0cdd99d",
+        "NODE-4753134c4e6f",
+        "NODE-55bb7eda99ba",
+        "NODE-182532d9b3fe",
+        "NODE-c72abf231eee",
+        "NODE-0990b43a8c80",
+        "NODE-f6fe517efea1",
+        "NODE-9279fc3c8d8b",
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8"
+      ]
+    },
+    {
+      "id": "HIST-023",
+      "version": "0.9.0",
+      "feature": "グループ保存・一覧整理",
+      "commits": [
+        {
+          "sha": "eb2d194e282e45bd3e44ba522634902efb33256f",
+          "subject": "Compact tab rows and add dated group save flow in v0.9.0",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        },
+        {
+          "sha": "7df4db0691398815e75d37f0850e338a72b3a68f",
+          "subject": "Organize left menu around tabs groups and collapsible display settings",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "group-roundtrip.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "名前付きグループのUI通し試験不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 2
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-5e195f6bf609",
+        "NODE-8b4e47d86580"
+      ]
+    },
+    {
+      "id": "HIST-024",
+      "version": "0.8.9",
+      "feature": "下書き・復元ガード",
+      "commits": [
+        {
+          "sha": "3c67747cdbbcda19f70ad6e7bc3866dcddb71ce4",
+          "subject": "feat: protect drafts and recover interrupted workspace operations (#14)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "drafts.test.cjs",
+        "recovery.test.cjs"
+      ],
+      "browserPrefixes": [
+        "DRAFT-",
+        "GAP-"
+      ],
+      "remaining": "既知の保存境界3件が失敗",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "DRAFT-001",
+        "DRAFT-002",
+        "DRAFT-003"
+      ],
+      "counts": {
+        "PASS": 47,
+        "FAIL": 3
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-3ad274eaab91",
+        "NODE-631eebda5313",
+        "NODE-c4dea8a02adf",
+        "NODE-f0855f8f5a03",
+        "NODE-675685cc7e76",
+        "NODE-65c8cb891dd0",
+        "NODE-28b3d07d332c",
+        "NODE-2ad0268f119b",
+        "NODE-aaa96f886abf",
+        "NODE-3262746d8d67",
+        "NODE-665051f02ff9",
+        "NODE-0329d700e641",
+        "NODE-73ca12f68f71",
+        "NODE-549f7f7fb171",
+        "NODE-b9d896a0c994",
+        "NODE-7affd15ea230",
+        "NODE-faa6987d012e",
+        "NODE-4bf9501dd671",
+        "NODE-51471389ce96",
+        "NODE-a230aa83f5ba",
+        "NODE-761e92a3c29a",
+        "NODE-5d58d0d6db18",
+        "NODE-7c70eefccb31",
+        "NODE-f0e8df6b04cf",
+        "NODE-fc780605a484",
+        "NODE-25c95def22e5",
+        "NODE-1d8ce4554166",
+        "NODE-6153052f3820",
+        "NODE-763392cddb80",
+        "NODE-1b8d790bcc16",
+        "NODE-a85974629174",
+        "NODE-356c0011ed9a",
+        "NODE-09446e5320ed",
+        "NODE-6f93ae4c643d",
+        "NODE-42489f752c0b",
+        "NODE-94af26ea4fa8",
+        "NODE-7574e40a621d",
+        "NODE-5a643b59ccad",
+        "NODE-60caa12b6c21",
+        "NODE-f86ffaa3ef21",
+        "GAP-001",
+        "GAP-002",
+        "GAP-003",
+        "GAP-004",
+        "GAP-005",
+        "GAP-006",
+        "GAP-007",
+        "DRAFT-001",
+        "DRAFT-002",
+        "DRAFT-003"
+      ]
+    },
+    {
+      "id": "HIST-025",
+      "version": "0.8.8",
+      "feature": "会話の重複防止",
+      "commits": [
+        {
+          "sha": "459f313dd91c52c6896d2abd1d3d6f86ea90f402",
+          "subject": "fix: reuse existing conversation panes across open and restore paths (#13)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "deduplication.test.cjs"
+      ],
+      "browserPrefixes": [
+        "PROJECT-SPLIT-004"
+      ],
+      "remaining": "プロジェクトホームの再選択は今回追加",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "PROJECT-SPLIT-004"
+      ],
+      "counts": {
+        "PASS": 16,
+        "FAIL": 1
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-b37b4123b125",
+        "NODE-ae144dde5210",
+        "NODE-9cc35c54af59",
+        "NODE-f735e87c6a07",
+        "NODE-77ba27e6cf80",
+        "NODE-d9890176739a",
+        "NODE-0a9c8133b14f",
+        "NODE-53401b41d93d",
+        "NODE-8a30468858da",
+        "NODE-4a4e1d14c8a7",
+        "NODE-7547a9b633a9",
+        "NODE-8606bd5b4fb6",
+        "NODE-9848980afddd",
+        "NODE-211c87659026",
+        "NODE-3638d1593118",
+        "NODE-35aa71ce7114",
+        "PROJECT-SPLIT-004"
+      ]
+    },
+    {
+      "id": "HIST-026",
+      "version": "0.8.7",
+      "feature": "子画面の残余ナビ背景除去",
+      "commits": [
+        {
+          "sha": "fcf3d2784cb70f0e78b59d2838e35804e38832ef",
+          "subject": "fix: remove residual embedded rail background and shadow (#12)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "content-layout.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "視覚回帰は未収録",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 22
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-fc983a9acfd5",
+        "NODE-96d55f5565ed",
+        "NODE-64a0e88c0cfd",
+        "NODE-56f2456ec4ce",
+        "NODE-a7f63d94b206",
+        "NODE-1a87da431791",
+        "NODE-cc77d3855543",
+        "NODE-270af2b597fc",
+        "NODE-af64e27cf63b",
+        "NODE-b65073f0ed63",
+        "NODE-577a48a9aeaf",
+        "NODE-58594fca19f0",
+        "NODE-6454bfe0b946",
+        "NODE-75af76ef5cff",
+        "NODE-7f2c87ce707f",
+        "NODE-bf3330215127",
+        "NODE-856dc95ac644",
+        "NODE-f77de6382873",
+        "NODE-bb6f59f02bca",
+        "NODE-6bbfdfbdd40e",
+        "NODE-1f08f073f209",
+        "NODE-f635facb0fed"
+      ]
+    },
+    {
+      "id": "HIST-027",
+      "version": "0.8.6",
+      "feature": "子画面の左区切り線除去",
+      "commits": [
+        {
+          "sha": "fcc1a89b5ce310eb560dcb15843a2d42f639ca92",
+          "subject": "fix: remove embedded main surface left divider (#11)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "content-layout.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "視覚回帰は未収録",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 22
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-fc983a9acfd5",
+        "NODE-96d55f5565ed",
+        "NODE-64a0e88c0cfd",
+        "NODE-56f2456ec4ce",
+        "NODE-a7f63d94b206",
+        "NODE-1a87da431791",
+        "NODE-cc77d3855543",
+        "NODE-270af2b597fc",
+        "NODE-af64e27cf63b",
+        "NODE-b65073f0ed63",
+        "NODE-577a48a9aeaf",
+        "NODE-58594fca19f0",
+        "NODE-6454bfe0b946",
+        "NODE-75af76ef5cff",
+        "NODE-7f2c87ce707f",
+        "NODE-bf3330215127",
+        "NODE-856dc95ac644",
+        "NODE-f77de6382873",
+        "NODE-bb6f59f02bca",
+        "NODE-6bbfdfbdd40e",
+        "NODE-1f08f073f209",
+        "NODE-f635facb0fed"
+      ]
+    },
+    {
+      "id": "HIST-028",
+      "version": "0.8.5",
+      "feature": "ワークスペース永続化",
+      "commits": [
+        {
+          "sha": "d0a3e2e81265500425e9da8833ac2439560d1bed",
+          "subject": "feat: persist workspaces and restore them automatically after restart (#10)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "persistence.test.cjs",
+        "restart-process.test.cjs"
+      ],
+      "browserPrefixes": [
+        "DRAFT-",
+        "PROJECT-SPLIT-005"
+      ],
+      "remaining": "実サイト完全終了受入れ未実施",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "PROJECT-SPLIT-005",
+        "DRAFT-001",
+        "DRAFT-002",
+        "DRAFT-003"
+      ],
+      "counts": {
+        "PASS": 20
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-afb16c848720",
+        "NODE-12c5dd5a13f6",
+        "NODE-46026d57ecbf",
+        "NODE-4d6cd6bce934",
+        "NODE-d803d302ff1a",
+        "NODE-808b8479d74e",
+        "NODE-754520409029",
+        "NODE-20c31b61a618",
+        "NODE-badd6f3c7086",
+        "NODE-cf60baa3795a",
+        "NODE-bc853aed59ea",
+        "NODE-5160b17ae15b",
+        "NODE-842ad2f50370",
+        "NODE-a0badc2900de",
+        "NODE-6e8d608888e2",
+        "NODE-86c51cc8a4e7",
+        "PROJECT-SPLIT-005",
+        "DRAFT-001",
+        "DRAFT-002",
+        "DRAFT-003"
+      ]
+    },
+    {
+      "id": "HIST-029",
+      "version": "0.8.4",
+      "feature": "直接操作の露出",
+      "commits": [
+        {
+          "sha": "1e01583e975d759c2fb64e360b56527ce853fabf",
+          "subject": "feat: expose floating chat and sidebar actions directly (#9)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "appmode.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "操作別ブラウザー検査不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 97
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-e9a1e1e73e1a",
+        "NODE-914f54bd1fdc",
+        "NODE-a476588799e3",
+        "NODE-a06a12edbd30",
+        "NODE-8520aa667d7b",
+        "NODE-150044f1ca7d",
+        "NODE-98682950e0ac",
+        "NODE-68a03bfc9495",
+        "NODE-de54bae9c574",
+        "NODE-f4689bffa568",
+        "NODE-af10071c6d4b",
+        "NODE-146c10f0220d",
+        "NODE-10ac02545653",
+        "NODE-fbfa8646bdaa",
+        "NODE-a23a3dd310bb",
+        "NODE-987d1df4c211",
+        "NODE-29058521f8da",
+        "NODE-e5390f0064f2",
+        "NODE-e6a00fdd480f",
+        "NODE-8093f03e8bfe",
+        "NODE-f0c570535492",
+        "NODE-923d20b9cb31",
+        "NODE-39693c6212f8",
+        "NODE-4732ff762359",
+        "NODE-bc3778f84ec7",
+        "NODE-6588c8f4b3bd",
+        "NODE-eb31352c6803",
+        "NODE-942c99cc3e87",
+        "NODE-06b6876fc4b6",
+        "NODE-e2bc10b74fb1",
+        "NODE-a5058eb9b749",
+        "NODE-a282ea421f55",
+        "NODE-d519b9bb9283",
+        "NODE-e5dfb86d82f2",
+        "NODE-34d3bea0fc14",
+        "NODE-78c72672e116",
+        "NODE-45aa68efa017",
+        "NODE-a9c0eb509d56",
+        "NODE-716e793768d2",
+        "NODE-a66fd8f5e53e",
+        "NODE-8d4c99659a4e",
+        "NODE-ec45711d7c21",
+        "NODE-d6a30b6c1244",
+        "NODE-e8b3fd359f27",
+        "NODE-95c2fcf5937f",
+        "NODE-e68fdd3aa4a9",
+        "NODE-09ac380322a0",
+        "NODE-a373f5580bd1",
+        "NODE-69d32ec34603",
+        "NODE-9785c419839d",
+        "NODE-e9392fa9b5d1",
+        "NODE-55aafb0adb11",
+        "NODE-c6e451a4c9a7",
+        "NODE-e18e01bd6759",
+        "NODE-3f74bffa6f76",
+        "NODE-e8d81d745a35",
+        "NODE-b58f49db3578",
+        "NODE-2db36f153408",
+        "NODE-8c4fab1429d9",
+        "NODE-3c2df9f9bb8a",
+        "NODE-4139f01e54a2",
+        "NODE-19b87bd1a09e",
+        "NODE-f631db6e2e78",
+        "NODE-040a75f9506d",
+        "NODE-dcc19a5a089e",
+        "NODE-9b25e0be4e0b",
+        "NODE-60ad5912a0eb",
+        "NODE-b9928dfb5277",
+        "NODE-39af8617382c",
+        "NODE-808d07aeeb49",
+        "NODE-0560c5f7f7bb",
+        "NODE-e44640b15386",
+        "NODE-46169f5df14b",
+        "NODE-444fad613d36",
+        "NODE-ab1d012162fa",
+        "NODE-c3a8d57d1222",
+        "NODE-87d2f7df7361",
+        "NODE-078c095f8f98",
+        "NODE-d736030be8ba",
+        "NODE-e70d2eb99039",
+        "NODE-c37de5bcfc07",
+        "NODE-4b33d283fd68",
+        "NODE-ce2faa537caf",
+        "NODE-d86b742cb642",
+        "NODE-90efdc8a321a",
+        "NODE-ab290a4cb7a2",
+        "NODE-0bfae2d8898d",
+        "NODE-9b7a3aec09d1",
+        "NODE-5859e0f1842d",
+        "NODE-ca7b0579b645",
+        "NODE-319aa39a9de6",
+        "NODE-3b73ea6ab35b",
+        "NODE-e643d7a6263b",
+        "NODE-e88cb51ddf4e",
+        "NODE-4ba93d62c0ee",
+        "NODE-d5a83841fa81",
+        "NODE-1ddb465338e5"
+      ]
+    },
+    {
+      "id": "HIST-030",
+      "version": "0.8.3",
+      "feature": "左一覧の可視状態",
+      "commits": [
+        {
+          "sha": "95718f10e4d3e7d59489838cdaa663547e3d52c3",
+          "subject": "fix: reserve native sidebar space and persist visibility toggle (#8)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "workspace-regression.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "実サイト受入れ未実施",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 22
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-5d45f1c3efe0",
+        "NODE-d29885019254",
+        "NODE-8b9e0d4eb65a",
+        "NODE-9287fee6aef8",
+        "NODE-e55e216b93bd",
+        "NODE-d06f887bca4a",
+        "NODE-29e39cfdf587",
+        "NODE-486caa4bede5",
+        "NODE-2e91f6cbc612",
+        "NODE-4a45ce594b83",
+        "NODE-381d199e295b",
+        "NODE-a0ffcf46465c",
+        "NODE-a274a7505d32",
+        "NODE-6ca8dc4400da",
+        "NODE-aae77a410606",
+        "NODE-753778514931",
+        "NODE-13d487e1b0f6",
+        "NODE-5058023761b6",
+        "NODE-762cb81f4657",
+        "NODE-26878ff0e9c9",
+        "NODE-bdad860d4cc5",
+        "NODE-7a10a01a4cd7"
+      ]
+    },
+    {
+      "id": "HIST-031",
+      "version": "0.8.2",
+      "feature": "本体幅・左一覧ロック",
+      "commits": [
+        {
+          "sha": "4a3e77715cf628f48f0e9e854ca4d5fb4e4628fc",
+          "subject": "fix: match native content width and add sidebar sizing lock (#7)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "workspace-regression.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "幅別ブラウザー検査不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 22
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-5d45f1c3efe0",
+        "NODE-d29885019254",
+        "NODE-8b9e0d4eb65a",
+        "NODE-9287fee6aef8",
+        "NODE-e55e216b93bd",
+        "NODE-d06f887bca4a",
+        "NODE-29e39cfdf587",
+        "NODE-486caa4bede5",
+        "NODE-2e91f6cbc612",
+        "NODE-4a45ce594b83",
+        "NODE-381d199e295b",
+        "NODE-a0ffcf46465c",
+        "NODE-a274a7505d32",
+        "NODE-6ca8dc4400da",
+        "NODE-aae77a410606",
+        "NODE-753778514931",
+        "NODE-13d487e1b0f6",
+        "NODE-5058023761b6",
+        "NODE-762cb81f4657",
+        "NODE-26878ff0e9c9",
+        "NODE-bdad860d4cc5",
+        "NODE-7a10a01a4cd7"
+      ]
+    },
+    {
+      "id": "HIST-032",
+      "version": "0.8.1",
+      "feature": "退避一覧と再起動復元",
+      "commits": [
+        {
+          "sha": "857ee04681acfd75f3b8f443131a8baf6f733404",
+          "subject": "fix: show parked panes directly and recover workspace drafts on reload (#6)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "lifecycle.test.cjs",
+        "drafts.test.cjs"
+      ],
+      "browserPrefixes": [
+        "DRAFT-"
+      ],
+      "remaining": "旧復元方針に保存境界の問題あり",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "DRAFT-001",
+        "DRAFT-002",
+        "DRAFT-003"
+      ],
+      "counts": {
+        "PASS": 39
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-3ad274eaab91",
+        "NODE-631eebda5313",
+        "NODE-c4dea8a02adf",
+        "NODE-f0855f8f5a03",
+        "NODE-675685cc7e76",
+        "NODE-65c8cb891dd0",
+        "NODE-28b3d07d332c",
+        "NODE-2ad0268f119b",
+        "NODE-aaa96f886abf",
+        "NODE-3262746d8d67",
+        "NODE-665051f02ff9",
+        "NODE-0329d700e641",
+        "NODE-73ca12f68f71",
+        "NODE-549f7f7fb171",
+        "NODE-b9d896a0c994",
+        "NODE-7affd15ea230",
+        "NODE-faa6987d012e",
+        "NODE-4bf9501dd671",
+        "NODE-51471389ce96",
+        "NODE-a230aa83f5ba",
+        "NODE-761e92a3c29a",
+        "NODE-5d58d0d6db18",
+        "NODE-7c70eefccb31",
+        "NODE-f0e8df6b04cf",
+        "NODE-fc780605a484",
+        "NODE-25c95def22e5",
+        "NODE-1d8ce4554166",
+        "NODE-6153052f3820",
+        "NODE-c4986b6d6046",
+        "NODE-1486dd9e6a44",
+        "NODE-90e42b9d38b9",
+        "NODE-2284573e2325",
+        "NODE-9868fe279920",
+        "NODE-82f7c8e25cb0",
+        "NODE-3df5064036f3",
+        "NODE-dff24702364a",
+        "DRAFT-001",
+        "DRAFT-002",
+        "DRAFT-003"
+      ]
+    },
+    {
+      "id": "HIST-033",
+      "version": "0.8.0",
+      "feature": "退避・閉じる・検索履歴",
+      "commits": [
+        {
+          "sha": "872308919c9ed8e0d037a41524423e10e654db1d",
+          "subject": "feat: separate parked and closed panes with searchable history in v0.8.0 (#5)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "lifecycle.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "閉じる/Undo/検索のブラウザー連鎖不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 8
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-c4986b6d6046",
+        "NODE-1486dd9e6a44",
+        "NODE-90e42b9d38b9",
+        "NODE-2284573e2325",
+        "NODE-9868fe279920",
+        "NODE-82f7c8e25cb0",
+        "NODE-3df5064036f3",
+        "NODE-dff24702364a"
+      ]
+    },
+    {
+      "id": "HIST-034",
+      "version": "0.9.5",
+      "feature": "縦バーに操作移動",
+      "commits": [
+        {
+          "sha": "1bc2afde424a1d96486445905b850d8125bb204b",
+          "subject": "Move direct workspace actions to a vertical rail and restore full height",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "ui.test.cjs"
+      ],
+      "browserPrefixes": [
+        "NATIVE-005"
+      ],
+      "remaining": "狭幅の視覚回帰不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "NATIVE-005"
+      ],
+      "counts": {
+        "PASS": 4
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8",
+        "NATIVE-005"
+      ]
+    },
+    {
+      "id": "HIST-035",
+      "version": "0.9.4",
+      "feature": "左一覧非表示時の操作領域",
+      "commits": [
+        {
+          "sha": "f69ad8d9bbef820dd22ebffd8c7b439a267c361e",
+          "subject": "Reserve a full-width toolbar strip when sidebar is hidden",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "ui.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "狭幅のヒットテスト不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 3
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8"
+      ]
+    },
+    {
+      "id": "HIST-036",
+      "version": "0.9.3",
+      "feature": "復帰ボタンの操作性",
+      "commits": [
+        {
+          "sha": "06c7644985d79759deaba610836db85855681cd8",
+          "subject": "Keep original-view return button clickable and within the visible flow",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "ui.test.cjs"
+      ],
+      "browserPrefixes": [
+        "NATIVE-005"
+      ],
+      "remaining": "本体ヘッダー不在のブラウザー検査不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "NATIVE-005"
+      ],
+      "counts": {
+        "PASS": 4
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8",
+        "NATIVE-005"
+      ]
+    },
+    {
+      "id": "HIST-037",
+      "version": "0.9.2",
+      "feature": "ネイティブ一覧の背後に隠れる重なり",
+      "commits": [
+        {
+          "sha": "7a2257e6b6c32bd4001ddb386e694a953dd6e9b4",
+          "subject": "Remove host stacking context hiding split menu behind native sidebar",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "ui.test.cjs",
+        "native-menu.test.cjs"
+      ],
+      "browserPrefixes": [
+        "NATIVE-",
+        "MENU-"
+      ],
+      "remaining": "複数ポータル・狭幅の追加余地あり",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "MENU-IFRAME-001",
+        "MENU-BASE-001",
+        "MENU-SPLIT-001",
+        "MENU-BASE-002",
+        "MENU-SPLIT-002",
+        "MENU-BASE-003",
+        "MENU-SPLIT-003",
+        "NATIVE-001",
+        "NATIVE-002",
+        "NATIVE-003",
+        "NATIVE-004",
+        "NATIVE-005"
+      ],
+      "counts": {
+        "PASS": 46,
+        "FAIL": 2
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-8cf461609c69",
+        "NODE-8ff69f342bcb",
+        "NODE-c7ff69d85213",
+        "NODE-8b9104661480",
+        "NODE-9dfda525c2d1",
+        "NODE-ca43405812b1",
+        "NODE-9339dc3dc770",
+        "NODE-566b42043923",
+        "NODE-c795d5843f99",
+        "NODE-314dab2a4d8f",
+        "NODE-e87620409abd",
+        "NODE-d86b5e606478",
+        "NODE-f60f9baecded",
+        "NODE-3d1a4a1fc07b",
+        "NODE-e7dcfddd8bad",
+        "NODE-cb8cec8f9674",
+        "NODE-8e22d8ed5797",
+        "NODE-90d02e39f793",
+        "NODE-039eb72d3505",
+        "NODE-00517d508243",
+        "NODE-2be93fbb7f27",
+        "NODE-42e8a27cfa14",
+        "NODE-498095a99537",
+        "NODE-e114f8978f5a",
+        "NODE-5d92ac16db01",
+        "NODE-db7ed006e7be",
+        "NODE-698b45fe9754",
+        "NODE-bdb8e185c18e",
+        "NODE-8e2b4faf6013",
+        "NODE-e180f0061294",
+        "NODE-dc0752e42dc0",
+        "NODE-148368d14d5e",
+        "NODE-350c00054059",
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8",
+        "MENU-IFRAME-001",
+        "MENU-BASE-001",
+        "MENU-SPLIT-001",
+        "MENU-BASE-002",
+        "MENU-SPLIT-002",
+        "MENU-BASE-003",
+        "MENU-SPLIT-003",
+        "NATIVE-001",
+        "NATIVE-002",
+        "NATIVE-003",
+        "NATIVE-004",
+        "NATIVE-005"
+      ]
+    },
+    {
+      "id": "HIST-038",
+      "version": "0.9.1",
+      "feature": "元画面復帰ボタン",
+      "commits": [
+        {
+          "sha": "78ebc0f8cfa5636e570eff5542f02558e686c2c3",
+          "subject": "Use an inline return button in original view and isolate workspace host",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "ui.test.cjs"
+      ],
+      "browserPrefixes": [
+        "NATIVE-005"
+      ],
+      "remaining": "実サイト受入れ未実施",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "NATIVE-005"
+      ],
+      "counts": {
+        "PASS": 4
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8",
+        "NATIVE-005"
+      ]
+    },
+    {
+      "id": "HIST-039",
+      "version": "0.7.1",
+      "feature": "本体メニュー保護",
+      "commits": [
+        {
+          "sha": "3346c0cb98d7ec787e381d8ed02dcc008ddbe219",
+          "subject": "fix: preserve responsive content widths and native action menus in v0.7.1 (#4)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "native-menu.test.cjs"
+      ],
+      "browserPrefixes": [
+        "MENU-",
+        "NATIVE-"
+      ],
+      "remaining": "列3点リレーの失敗条件を今回追加",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [
+        "MENU-IFRAME-001",
+        "MENU-BASE-001",
+        "MENU-SPLIT-001",
+        "MENU-BASE-002",
+        "MENU-SPLIT-002",
+        "MENU-BASE-003",
+        "MENU-SPLIT-003",
+        "NATIVE-001",
+        "NATIVE-002",
+        "NATIVE-003",
+        "NATIVE-004",
+        "NATIVE-005"
+      ],
+      "counts": {
+        "PASS": 43,
+        "FAIL": 2
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-8cf461609c69",
+        "NODE-8ff69f342bcb",
+        "NODE-c7ff69d85213",
+        "NODE-8b9104661480",
+        "NODE-9dfda525c2d1",
+        "NODE-ca43405812b1",
+        "NODE-9339dc3dc770",
+        "NODE-566b42043923",
+        "NODE-c795d5843f99",
+        "NODE-314dab2a4d8f",
+        "NODE-e87620409abd",
+        "NODE-d86b5e606478",
+        "NODE-f60f9baecded",
+        "NODE-3d1a4a1fc07b",
+        "NODE-e7dcfddd8bad",
+        "NODE-cb8cec8f9674",
+        "NODE-8e22d8ed5797",
+        "NODE-90d02e39f793",
+        "NODE-039eb72d3505",
+        "NODE-00517d508243",
+        "NODE-2be93fbb7f27",
+        "NODE-42e8a27cfa14",
+        "NODE-498095a99537",
+        "NODE-e114f8978f5a",
+        "NODE-5d92ac16db01",
+        "NODE-db7ed006e7be",
+        "NODE-698b45fe9754",
+        "NODE-bdb8e185c18e",
+        "NODE-8e2b4faf6013",
+        "NODE-e180f0061294",
+        "NODE-dc0752e42dc0",
+        "NODE-148368d14d5e",
+        "NODE-350c00054059",
+        "MENU-IFRAME-001",
+        "MENU-BASE-001",
+        "MENU-SPLIT-001",
+        "MENU-BASE-002",
+        "MENU-SPLIT-002",
+        "MENU-BASE-003",
+        "MENU-SPLIT-003",
+        "NATIVE-001",
+        "NATIVE-002",
+        "NATIVE-003",
+        "NATIVE-004",
+        "NATIVE-005"
+      ]
+    },
+    {
+      "id": "HIST-040",
+      "version": "0.7.0",
+      "feature": "本文幅・余白",
+      "commits": [
+        {
+          "sha": "3346c0cb98d7ec787e381d8ed02dcc008ddbe219",
+          "subject": "fix: preserve responsive content widths and native action menus in v0.7.1 (#4)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "workspace-regression.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "初期コードからの継承を含む。幅別検査不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 22
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-5d45f1c3efe0",
+        "NODE-d29885019254",
+        "NODE-8b9e0d4eb65a",
+        "NODE-9287fee6aef8",
+        "NODE-e55e216b93bd",
+        "NODE-d06f887bca4a",
+        "NODE-29e39cfdf587",
+        "NODE-486caa4bede5",
+        "NODE-2e91f6cbc612",
+        "NODE-4a45ce594b83",
+        "NODE-381d199e295b",
+        "NODE-a0ffcf46465c",
+        "NODE-a274a7505d32",
+        "NODE-6ca8dc4400da",
+        "NODE-aae77a410606",
+        "NODE-753778514931",
+        "NODE-13d487e1b0f6",
+        "NODE-5058023761b6",
+        "NODE-762cb81f4657",
+        "NODE-26878ff0e9c9",
+        "NODE-bdad860d4cc5",
+        "NODE-7a10a01a4cd7"
+      ]
+    },
+    {
+      "id": "HIST-041",
+      "version": "0.6.0",
+      "feature": "アプリモード向け操作",
+      "commits": [
+        {
+          "sha": "e99678d2d3de8969fdc33076d1d217ed92c7e44d",
+          "subject": "feat: add flat app-mode overlay and independent new chats in v0.6.0 (#2)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "appmode.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "Chromeアプリモード実受入れは未実施",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 97
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-e9a1e1e73e1a",
+        "NODE-914f54bd1fdc",
+        "NODE-a476588799e3",
+        "NODE-a06a12edbd30",
+        "NODE-8520aa667d7b",
+        "NODE-150044f1ca7d",
+        "NODE-98682950e0ac",
+        "NODE-68a03bfc9495",
+        "NODE-de54bae9c574",
+        "NODE-f4689bffa568",
+        "NODE-af10071c6d4b",
+        "NODE-146c10f0220d",
+        "NODE-10ac02545653",
+        "NODE-fbfa8646bdaa",
+        "NODE-a23a3dd310bb",
+        "NODE-987d1df4c211",
+        "NODE-29058521f8da",
+        "NODE-e5390f0064f2",
+        "NODE-e6a00fdd480f",
+        "NODE-8093f03e8bfe",
+        "NODE-f0c570535492",
+        "NODE-923d20b9cb31",
+        "NODE-39693c6212f8",
+        "NODE-4732ff762359",
+        "NODE-bc3778f84ec7",
+        "NODE-6588c8f4b3bd",
+        "NODE-eb31352c6803",
+        "NODE-942c99cc3e87",
+        "NODE-06b6876fc4b6",
+        "NODE-e2bc10b74fb1",
+        "NODE-a5058eb9b749",
+        "NODE-a282ea421f55",
+        "NODE-d519b9bb9283",
+        "NODE-e5dfb86d82f2",
+        "NODE-34d3bea0fc14",
+        "NODE-78c72672e116",
+        "NODE-45aa68efa017",
+        "NODE-a9c0eb509d56",
+        "NODE-716e793768d2",
+        "NODE-a66fd8f5e53e",
+        "NODE-8d4c99659a4e",
+        "NODE-ec45711d7c21",
+        "NODE-d6a30b6c1244",
+        "NODE-e8b3fd359f27",
+        "NODE-95c2fcf5937f",
+        "NODE-e68fdd3aa4a9",
+        "NODE-09ac380322a0",
+        "NODE-a373f5580bd1",
+        "NODE-69d32ec34603",
+        "NODE-9785c419839d",
+        "NODE-e9392fa9b5d1",
+        "NODE-55aafb0adb11",
+        "NODE-c6e451a4c9a7",
+        "NODE-e18e01bd6759",
+        "NODE-3f74bffa6f76",
+        "NODE-e8d81d745a35",
+        "NODE-b58f49db3578",
+        "NODE-2db36f153408",
+        "NODE-8c4fab1429d9",
+        "NODE-3c2df9f9bb8a",
+        "NODE-4139f01e54a2",
+        "NODE-19b87bd1a09e",
+        "NODE-f631db6e2e78",
+        "NODE-040a75f9506d",
+        "NODE-dcc19a5a089e",
+        "NODE-9b25e0be4e0b",
+        "NODE-60ad5912a0eb",
+        "NODE-b9928dfb5277",
+        "NODE-39af8617382c",
+        "NODE-808d07aeeb49",
+        "NODE-0560c5f7f7bb",
+        "NODE-e44640b15386",
+        "NODE-46169f5df14b",
+        "NODE-444fad613d36",
+        "NODE-ab1d012162fa",
+        "NODE-c3a8d57d1222",
+        "NODE-87d2f7df7361",
+        "NODE-078c095f8f98",
+        "NODE-d736030be8ba",
+        "NODE-e70d2eb99039",
+        "NODE-c37de5bcfc07",
+        "NODE-4b33d283fd68",
+        "NODE-ce2faa537caf",
+        "NODE-d86b742cb642",
+        "NODE-90efdc8a321a",
+        "NODE-ab290a4cb7a2",
+        "NODE-0bfae2d8898d",
+        "NODE-9b7a3aec09d1",
+        "NODE-5859e0f1842d",
+        "NODE-ca7b0579b645",
+        "NODE-319aa39a9de6",
+        "NODE-3b73ea6ab35b",
+        "NODE-e643d7a6263b",
+        "NODE-e88cb51ddf4e",
+        "NODE-4ba93d62c0ee",
+        "NODE-d5a83841fa81",
+        "NODE-1ddb465338e5"
+      ]
+    },
+    {
+      "id": "HIST-042",
+      "version": "0.5.1",
+      "feature": "列ヘッダー整列",
+      "commits": [
+        {
+          "sha": "312360aabc1cbfc862169f4f2c1928c7125480e8",
+          "subject": "chore: organize repository and align column controls (#1)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "ui.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "初期ソース継承。単独変更の実画面証拠なし",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 3
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-6c5d0d16769f",
+        "NODE-7ec6968729f7",
+        "NODE-5932f30f5af8"
+      ]
+    },
+    {
+      "id": "HIST-043",
+      "version": "0.5.0",
+      "feature": "初期候補と配布",
+      "commits": [
+        {
+          "sha": "9727f47df39fc4779621b968871cdf516fe00e5f",
+          "subject": "feat: publish ChatGPT Split View v0.5.0 under MIT",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "v05.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "旧資材の単独コミットは存在しない",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 11
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-b563cc624faf",
+        "NODE-4a7c14ca28b2",
+        "NODE-2f8463b5b62e",
+        "NODE-b02810b3218c",
+        "NODE-9f2f3897abe7",
+        "NODE-cd7d1abbad9e",
+        "NODE-cba10fee6c13",
+        "NODE-1826719df6ef",
+        "NODE-35f29c928222",
+        "NODE-b70163773844",
+        "NODE-80fdcbe9438c"
+      ]
+    },
+    {
+      "id": "HIST-044",
+      "version": "0.4.0",
+      "feature": "列DnD・キーボード並べ替え",
+      "commits": [
+        {
+          "sha": "9727f47df39fc4779621b968871cdf516fe00e5f",
+          "subject": "feat: publish ChatGPT Split View v0.5.0 under MIT",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "reorder.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "初期ソース継承。OSファイルDnDと別要件",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 5
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-32731371aaa2",
+        "NODE-c7da20c31768",
+        "NODE-05f23023a9a5",
+        "NODE-03bd7946518f",
+        "NODE-edb05802c8c2"
+      ]
+    },
+    {
+      "id": "HIST-045",
+      "version": "0.3.1/0.3.2",
+      "feature": "幅・iframe realm・ナビ再生成",
+      "commits": [
+        {
+          "sha": "9727f47df39fc4779621b968871cdf516fe00e5f",
+          "subject": "feat: publish ChatGPT Split View v0.5.0 under MIT",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "core.test.cjs",
+        "content-layout.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "初期ソース継承",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 32
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-fc983a9acfd5",
+        "NODE-96d55f5565ed",
+        "NODE-64a0e88c0cfd",
+        "NODE-56f2456ec4ce",
+        "NODE-a7f63d94b206",
+        "NODE-1a87da431791",
+        "NODE-cc77d3855543",
+        "NODE-270af2b597fc",
+        "NODE-af64e27cf63b",
+        "NODE-b65073f0ed63",
+        "NODE-577a48a9aeaf",
+        "NODE-58594fca19f0",
+        "NODE-6454bfe0b946",
+        "NODE-75af76ef5cff",
+        "NODE-7f2c87ce707f",
+        "NODE-bf3330215127",
+        "NODE-856dc95ac644",
+        "NODE-f77de6382873",
+        "NODE-bb6f59f02bca",
+        "NODE-6bbfdfbdd40e",
+        "NODE-1f08f073f209",
+        "NODE-f635facb0fed",
+        "NODE-04bb720e984f",
+        "NODE-bce309ab73bb",
+        "NODE-0ee95efdabec",
+        "NODE-c27f97b91ae1",
+        "NODE-134ca971d3dc",
+        "NODE-2cc3e1a3ef9d",
+        "NODE-e3e96c5a49c1",
+        "NODE-1c1dbbaf5544",
+        "NODE-2c8147b07ac6",
+        "NODE-b23ed9e4f339"
+      ]
+    },
+    {
+      "id": "HIST-046",
+      "version": "0.3.0",
+      "feature": "提供元の横並び資材",
+      "commits": [
+        {
+          "sha": "9727f47df39fc4779621b968871cdf516fe00e5f",
+          "subject": "feat: publish ChatGPT Split View v0.5.0 under MIT",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "core.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "初期ソース継承",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 10
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-04bb720e984f",
+        "NODE-bce309ab73bb",
+        "NODE-0ee95efdabec",
+        "NODE-c27f97b91ae1",
+        "NODE-134ca971d3dc",
+        "NODE-2cc3e1a3ef9d",
+        "NODE-e3e96c5a49c1",
+        "NODE-1c1dbbaf5544",
+        "NODE-2c8147b07ac6",
+        "NODE-b23ed9e4f339"
+      ]
+    },
+    {
+      "id": "HIST-047",
+      "version": "0.8.10",
+      "feature": "分離・再統合と背表紙折りたたみ",
+      "commits": [
+        {
+          "sha": "fd0bd8031f1c2a25c534acafb2c55abadac94c60",
+          "subject": "Add safe window handoffs and persistent book-spine folding (#15)",
+          "inHead": true,
+          "inMain": true,
+          "includedViaSnapshot": true
+        }
+      ],
+      "nodeFiles": [
+        "windows.test.cjs",
+        "lifecycle.test.cjs"
+      ],
+      "browserPrefixes": [],
+      "remaining": "実ウィンドウの分離/再統合通し試験不足",
+      "inclusion": "HISTORY_IN_HEAD",
+      "browserCaseIds": [],
+      "counts": {
+        "PASS": 15
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "NODE-c4986b6d6046",
+        "NODE-1486dd9e6a44",
+        "NODE-90e42b9d38b9",
+        "NODE-2284573e2325",
+        "NODE-9868fe279920",
+        "NODE-82f7c8e25cb0",
+        "NODE-3df5064036f3",
+        "NODE-dff24702364a",
+        "NODE-3adce1dfe480",
+        "NODE-ff4d6b9cc9b9",
+        "NODE-f6024ad5091e",
+        "NODE-5a576b3e66b6",
+        "NODE-d6a4f69123b3",
+        "NODE-dcd36deb1b3e",
+        "NODE-ad3547d20ef7"
+      ]
+    },
+    {
+      "id": "HIST-048",
+      "version": "feature-pages-unmerged",
+      "feature": "Dots/GPT一覧/Library/Images/Scheduled入口",
+      "commits": [
+        {
+          "sha": "e9057857bf6decf7d1aa072f0eef7ac703c5d388",
+          "subject": "Add verified feature entry pages and document coverage investigation",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": false
+        },
+        {
+          "sha": "ea12f3079e5b9764d36c2cc9fb39eea89004d8ae",
+          "subject": "Extend documented feature entry routes and protect child page UI",
+          "inHead": false,
+          "inMain": false,
+          "includedViaSnapshot": false
+        }
+      ],
+      "nodeFiles": [],
+      "browserPrefixes": [
+        "DOTS-"
+      ],
+      "remaining": "codex/feature-pagesに存在、mainへ未統合。独自のfeature-pages.test.cjsも未収録",
+      "inclusion": "NOT_INTEGRATED",
+      "browserCaseIds": [
+        "DOTS-BASE-001",
+        "DOTS-SPLIT-001"
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 1
+      },
+      "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
+      "caseIds": [
+        "DOTS-BASE-001",
+        "DOTS-SPLIT-001"
+      ]
+    }
+  ],
+  "dotsNamedBranch": {
+    "ref": "origin/feat/dots-tabs",
+    "sha": "646c4da8e40be0920370cc447922f25ec38ea9e5",
+    "note": "Branch name is not evidence of Dots code; feature-pages implementation is on another branch."
+  }
+}

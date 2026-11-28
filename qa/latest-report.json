@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "runId": "2026-11-28T00-55-23-975Z",
+  "runId": "2026-11-28T06-01-25-429Z",
   "sourceHash": "aad4b5d914171c0efd0233509bb4b373d4426184bbdcc639de05d5a33337f649",
   "extensionVersion": "1.0.19",
   "scope": "Synthetic automated regression; live acceptance remains separate",
   "releaseReady": false,
   "counts": {
-    "PASS": 386,
-    "FAIL": 3,
-    "NOT_RUN": 8
+    "PASS": 406,
+    "FAIL": 9,
+    "NOT_RUN": 13
   },
   "memory": {
     "status": "RECORDED",
-    "sampleCount": 90,
+    "sampleCount": 107,
     "intervalMs": 2000,
     "metric": "Windows process WorkingSet64 and PrivateMemorySize64. Not Chrome Task Manager Memory footprint; working sets may double-count shared physical pages across distinct PIDs. Private bytes are committed memory, not resident RAM. No addition of JS heap to process totals. Sampled maxima can miss short peaks.",
     "groups": {
@@ -20,97 +20,321 @@
         "samples": 1,
         "maxBrowserWorkingSetSumBytes": 0,
         "maxBrowserPrivateSumBytes": 0,
-        "maxAllWorkingSetSumBytes": 91766784,
-        "maxAllPrivateSumBytes": 46272512,
+        "maxAllWorkingSetSumBytes": 91877376,
+        "maxAllPrivateSumBytes": 46895104,
         "maxBrowserProcesses": 0
       },
       "node/": {
-        "samples": 2,
+        "samples": 3,
         "maxBrowserWorkingSetSumBytes": 0,
         "maxBrowserPrivateSumBytes": 0,
-        "maxAllWorkingSetSumBytes": 371036160,
-        "maxAllPrivateSumBytes": 162529280,
+        "maxAllWorkingSetSumBytes": 316477440,
+        "maxAllPrivateSumBytes": 200318976,
         "maxBrowserProcesses": 0
       },
-      "prototype/": {
+      "known-gaps/": {
         "samples": 1,
         "maxBrowserWorkingSetSumBytes": 0,
         "maxBrowserPrivateSumBytes": 0,
-        "maxAllWorkingSetSumBytes": 84328448,
-        "maxAllPrivateSumBytes": 35143680,
+        "maxAllWorkingSetSumBytes": 90411008,
+        "maxAllPrivateSumBytes": 45658112,
+        "maxBrowserProcesses": 0
+      },
+      "browser-inventory/": {
+        "samples": 1,
+        "maxBrowserWorkingSetSumBytes": 0,
+        "maxBrowserPrivateSumBytes": 0,
+        "maxAllWorkingSetSumBytes": 109608960,
+        "maxAllPrivateSumBytes": 67764224,
         "maxBrowserProcesses": 0
       },
       "browser/": {
-        "samples": 1,
+        "samples": 2,
         "maxBrowserWorkingSetSumBytes": 0,
         "maxBrowserPrivateSumBytes": 0,
-        "maxAllWorkingSetSumBytes": 251658240,
-        "maxAllPrivateSumBytes": 237383680,
+        "maxAllWorkingSetSumBytes": 191401984,
+        "maxAllPrivateSumBytes": 207482880,
         "maxBrowserProcesses": 0
       },
-      "browser/NATIVE-001": {
-        "samples": 4,
-        "maxBrowserWorkingSetSumBytes": 458342400,
-        "maxBrowserPrivateSumBytes": 216203264,
-        "maxAllWorkingSetSumBytes": 779931648,
-        "maxAllPrivateSumBytes": 599441408,
+      "browser/MENU-IFRAME-001": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 449290240,
+        "maxBrowserPrivateSumBytes": 177999872,
+        "maxAllWorkingSetSumBytes": 765444096,
+        "maxAllPrivateSumBytes": 529309696,
         "maxBrowserProcesses": 9
       },
-      "browser/NATIVE-002": {
+      "browser/MENU-BASE-001": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 411914240,
+        "maxBrowserPrivateSumBytes": 154361856,
+        "maxAllWorkingSetSumBytes": 731762688,
+        "maxAllPrivateSumBytes": 474898432,
+        "maxBrowserProcesses": 9
+      },
+      "browser/MENU-SPLIT-001": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 412672000,
+        "maxBrowserPrivateSumBytes": 166494208,
+        "maxAllWorkingSetSumBytes": 745709568,
+        "maxAllPrivateSumBytes": 553545728,
+        "maxBrowserProcesses": 9
+      },
+      "browser/MENU-BASE-002": {
+        "samples": 1,
+        "maxBrowserWorkingSetSumBytes": 382513152,
+        "maxBrowserPrivateSumBytes": 147517440,
+        "maxAllWorkingSetSumBytes": 716312576,
+        "maxAllPrivateSumBytes": 538845184,
+        "maxBrowserProcesses": 8
+      },
+      "browser/MENU-SPLIT-002": {
         "samples": 5,
-        "maxBrowserWorkingSetSumBytes": 511209472,
-        "maxBrowserPrivateSumBytes": 243388416,
-        "maxAllWorkingSetSumBytes": 784547840,
-        "maxAllPrivateSumBytes": 508289024,
+        "maxBrowserWorkingSetSumBytes": 518635520,
+        "maxBrowserPrivateSumBytes": 195842048,
+        "maxAllWorkingSetSumBytes": 874631168,
+        "maxAllPrivateSumBytes": 592830464,
         "maxBrowserProcesses": 9
       },
-      "browser/NATIVE-003": {
-        "samples": 8,
-        "maxBrowserWorkingSetSumBytes": 525672448,
-        "maxBrowserPrivateSumBytes": 249831424,
-        "maxAllWorkingSetSumBytes": 798175232,
-        "maxAllPrivateSumBytes": 506335232,
+      "browser/MENU-BASE-003": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 216055808,
+        "maxBrowserPrivateSumBytes": 67448832,
+        "maxAllWorkingSetSumBytes": 505176064,
+        "maxAllPrivateSumBytes": 383340544,
+        "maxBrowserProcesses": 5
+      },
+      "browser/MENU-SPLIT-003": {
+        "samples": 5,
+        "maxBrowserWorkingSetSumBytes": 533381120,
+        "maxBrowserPrivateSumBytes": 204754944,
+        "maxAllWorkingSetSumBytes": 843403264,
+        "maxAllPrivateSumBytes": 525979648,
+        "maxBrowserProcesses": 9
+      },
+      "browser/BRANCH-BASE-001": {
+        "samples": 1,
+        "maxBrowserWorkingSetSumBytes": 408383488,
+        "maxBrowserPrivateSumBytes": 151302144,
+        "maxAllWorkingSetSumBytes": 694091776,
+        "maxAllPrivateSumBytes": 467365888,
+        "maxBrowserProcesses": 9
+      },
+      "browser/BRANCH-SPLIT-001": {
+        "samples": 5,
+        "maxBrowserWorkingSetSumBytes": 530067456,
+        "maxBrowserPrivateSumBytes": 204906496,
+        "maxAllWorkingSetSumBytes": 856080384,
+        "maxAllPrivateSumBytes": 530083840,
+        "maxBrowserProcesses": 9
+      },
+      "browser/BRANCH-SPLIT-002": {
+        "samples": 3,
+        "maxBrowserWorkingSetSumBytes": 536674304,
+        "maxBrowserPrivateSumBytes": 202674176,
+        "maxAllWorkingSetSumBytes": 844148736,
+        "maxAllPrivateSumBytes": 523296768,
         "maxBrowserProcesses": 10
       },
-      "browser/NATIVE-004": {
+      "browser/DOTS-BASE-001": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 358428672,
+        "maxBrowserPrivateSumBytes": 131895296,
+        "maxAllWorkingSetSumBytes": 688439296,
+        "maxAllPrivateSumBytes": 459079680,
+        "maxBrowserProcesses": 7
+      },
+      "browser/BRANCH-SPLIT-003": {
+        "samples": 3,
+        "maxBrowserWorkingSetSumBytes": 510128128,
+        "maxBrowserPrivateSumBytes": 188325888,
+        "maxAllWorkingSetSumBytes": 840773632,
+        "maxAllPrivateSumBytes": 516317184,
+        "maxBrowserProcesses": 10
+      },
+      "browser/DOTS-SPLIT-001": {
+        "samples": 8,
+        "maxBrowserWorkingSetSumBytes": 572010496,
+        "maxBrowserPrivateSumBytes": 276746240,
+        "maxAllWorkingSetSumBytes": 855597056,
+        "maxAllPrivateSumBytes": 592744448,
+        "maxBrowserProcesses": 9
+      },
+      "browser/PROJECT-BASE-001": {
+        "samples": 1,
+        "maxBrowserWorkingSetSumBytes": 428843008,
+        "maxBrowserPrivateSumBytes": 206880768,
+        "maxAllWorkingSetSumBytes": 713142272,
+        "maxAllPrivateSumBytes": 523567104,
+        "maxBrowserProcesses": 8
+      },
+      "browser/PROJECT-SPLIT-001": {
+        "samples": 3,
+        "maxBrowserWorkingSetSumBytes": 583319552,
+        "maxBrowserPrivateSumBytes": 298065920,
+        "maxAllWorkingSetSumBytes": 911405056,
+        "maxAllPrivateSumBytes": 624791552,
+        "maxBrowserProcesses": 10
+      },
+      "browser/PROJECT-BASE-002": {
+        "samples": 1,
+        "maxBrowserWorkingSetSumBytes": 447410176,
+        "maxBrowserPrivateSumBytes": 210620416,
+        "maxAllWorkingSetSumBytes": 790626304,
+        "maxAllPrivateSumBytes": 620445696,
+        "maxBrowserProcesses": 9
+      },
+      "browser/PROJECT-SPLIT-002": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 580042752,
+        "maxBrowserPrivateSumBytes": 301543424,
+        "maxAllWorkingSetSumBytes": 958861312,
+        "maxAllPrivateSumBytes": 720797696,
+        "maxBrowserProcesses": 9
+      },
+      "browser/PROJECT-SPLIT-003": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 561278976,
+        "maxBrowserPrivateSumBytes": 287055872,
+        "maxAllWorkingSetSumBytes": 983171072,
+        "maxAllPrivateSumBytes": 723816448,
+        "maxBrowserProcesses": 9
+      },
+      "browser/PROJECT-SPLIT-004": {
         "samples": 6,
-        "maxBrowserWorkingSetSumBytes": 498749440,
-        "maxBrowserPrivateSumBytes": 236052480,
-        "maxAllWorkingSetSumBytes": 796315648,
-        "maxAllPrivateSumBytes": 523800576,
+        "maxBrowserWorkingSetSumBytes": 602738688,
+        "maxBrowserPrivateSumBytes": 308449280,
+        "maxAllWorkingSetSumBytes": 1037127680,
+        "maxAllPrivateSumBytes": 758415360,
+        "maxBrowserProcesses": 10
+      },
+      "browser/PROJECT-SPLIT-005": {
+        "samples": 5,
+        "maxBrowserWorkingSetSumBytes": 542420992,
+        "maxBrowserPrivateSumBytes": 276688896,
+        "maxAllWorkingSetSumBytes": 874188800,
+        "maxAllPrivateSumBytes": 607911936,
+        "maxBrowserProcesses": 9
+      },
+      "browser/TITLE-BASE-001": {
+        "samples": 1,
+        "maxBrowserWorkingSetSumBytes": 425967616,
+        "maxBrowserPrivateSumBytes": 207204352,
+        "maxAllWorkingSetSumBytes": 758767616,
+        "maxAllPrivateSumBytes": 539205632,
+        "maxBrowserProcesses": 8
+      },
+      "browser/TITLE-SPLIT-001": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 525475840,
+        "maxBrowserPrivateSumBytes": 250634240,
+        "maxAllWorkingSetSumBytes": 861761536,
+        "maxAllPrivateSumBytes": 653271040,
+        "maxBrowserProcesses": 9
+      },
+      "browser/TITLE-BASE-002": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 477720576,
+        "maxBrowserPrivateSumBytes": 237965312,
+        "maxAllWorkingSetSumBytes": 834490368,
+        "maxAllPrivateSumBytes": 643788800,
+        "maxBrowserProcesses": 8
+      },
+      "browser/TITLE-SPLIT-002": {
+        "samples": 5,
+        "maxBrowserWorkingSetSumBytes": 582254592,
+        "maxBrowserPrivateSumBytes": 287801344,
+        "maxAllWorkingSetSumBytes": 941150208,
+        "maxAllPrivateSumBytes": 683966464,
+        "maxBrowserProcesses": 10
+      },
+      "browser/TITLE-SPLIT-003": {
+        "samples": 7,
+        "maxBrowserWorkingSetSumBytes": 573755392,
+        "maxBrowserPrivateSumBytes": 284389376,
+        "maxAllWorkingSetSumBytes": 885301248,
+        "maxAllPrivateSumBytes": 607825920,
+        "maxBrowserProcesses": 9
+      },
+      "browser/TITLE-IFRAME-001": {
+        "samples": 3,
+        "maxBrowserWorkingSetSumBytes": 550891520,
+        "maxBrowserPrivateSumBytes": 271142912,
+        "maxAllWorkingSetSumBytes": 869834752,
+        "maxAllPrivateSumBytes": 595509248,
+        "maxBrowserProcesses": 9
+      },
+      "browser/NATIVE-001": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 441270272,
+        "maxBrowserPrivateSumBytes": 215539712,
+        "maxAllWorkingSetSumBytes": 775061504,
+        "maxAllPrivateSumBytes": 543121408,
+        "maxBrowserProcesses": 8
+      },
+      "browser/NATIVE-002": {
+        "samples": 1,
+        "maxBrowserWorkingSetSumBytes": 531423232,
+        "maxBrowserPrivateSumBytes": 253919232,
+        "maxAllWorkingSetSumBytes": 883810304,
+        "maxAllPrivateSumBytes": 643649536,
+        "maxBrowserProcesses": 10
+      },
+      "browser/NATIVE-003": {
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 542261248,
+        "maxBrowserPrivateSumBytes": 269307904,
+        "maxAllWorkingSetSumBytes": 911433728,
+        "maxAllPrivateSumBytes": 666058752,
+        "maxBrowserProcesses": 9
+      },
+      "browser/NATIVE-004": {
+        "samples": 1,
+        "maxBrowserWorkingSetSumBytes": 546107392,
+        "maxBrowserPrivateSumBytes": 271863808,
+        "maxAllWorkingSetSumBytes": 949579776,
+        "maxAllPrivateSumBytes": 685674496,
         "maxBrowserProcesses": 9
       },
       "browser/NATIVE-005": {
-        "samples": 7,
-        "maxBrowserWorkingSetSumBytes": 542101504,
-        "maxBrowserPrivateSumBytes": 266231808,
-        "maxAllWorkingSetSumBytes": 849629184,
-        "maxAllPrivateSumBytes": 558874624,
-        "maxBrowserProcesses": 9
+        "samples": 1,
+        "maxBrowserWorkingSetSumBytes": 518471680,
+        "maxBrowserPrivateSumBytes": 247173120,
+        "maxAllWorkingSetSumBytes": 930451456,
+        "maxAllPrivateSumBytes": 670117888,
+        "maxBrowserProcesses": 10
       },
       "browser/DRAFT-001": {
-        "samples": 25,
-        "maxBrowserWorkingSetSumBytes": 545067008,
-        "maxBrowserPrivateSumBytes": 268562432,
-        "maxAllWorkingSetSumBytes": 857665536,
-        "maxAllPrivateSumBytes": 600530944,
-        "maxBrowserProcesses": 9
+        "samples": 4,
+        "maxBrowserWorkingSetSumBytes": 556666880,
+        "maxBrowserPrivateSumBytes": 266108928,
+        "maxAllWorkingSetSumBytes": 969437184,
+        "maxAllPrivateSumBytes": 689254400,
+        "maxBrowserProcesses": 10
       },
       "browser/DRAFT-002": {
-        "samples": 18,
-        "maxBrowserWorkingSetSumBytes": 530419712,
-        "maxBrowserPrivateSumBytes": 255119360,
-        "maxAllWorkingSetSumBytes": 868757504,
-        "maxAllPrivateSumBytes": 588832768,
-        "maxBrowserProcesses": 9
+        "samples": 4,
+        "maxBrowserWorkingSetSumBytes": 538288128,
+        "maxBrowserPrivateSumBytes": 261345280,
+        "maxAllWorkingSetSumBytes": 955363328,
+        "maxAllPrivateSumBytes": 688861184,
+        "maxBrowserProcesses": 10
       },
       "browser/DRAFT-003": {
-        "samples": 12,
-        "maxBrowserWorkingSetSumBytes": 476811264,
-        "maxBrowserPrivateSumBytes": 229437440,
-        "maxAllWorkingSetSumBytes": 819298304,
-        "maxAllPrivateSumBytes": 563920896,
-        "maxBrowserProcesses": 8
+        "samples": 2,
+        "maxBrowserWorkingSetSumBytes": 554369024,
+        "maxBrowserPrivateSumBytes": 269766656,
+        "maxAllWorkingSetSumBytes": 968970240,
+        "maxAllPrivateSumBytes": 694726656,
+        "maxBrowserProcesses": 10
+      },
+      "package-check/": {
+        "samples": 1,
+        "maxBrowserWorkingSetSumBytes": 0,
+        "maxBrowserPrivateSumBytes": 0,
+        "maxAllWorkingSetSumBytes": 68595712,
+        "maxAllPrivateSumBytes": 36044800,
+        "maxBrowserProcesses": 0
       }
     },
     "errors": []
@@ -120,50 +344,57 @@
       "name": "source-check",
       "status": "PASS",
       "exitCode": 0,
-      "startedAt": "2026-11-28T00:55:24.058Z",
-      "durationMs": 3094
+      "startedAt": "2026-11-28T06:01:25.625Z",
+      "durationMs": 4500
     },
     {
       "name": "node",
       "status": "PASS",
       "exitCode": 0,
-      "startedAt": "2026-11-28T00:55:27.155Z",
-      "durationMs": 4461
+      "startedAt": "2026-11-28T06:01:30.127Z",
+      "durationMs": 8801
     },
     {
       "name": "known-gaps",
       "status": "FAIL",
       "exitCode": 1,
-      "startedAt": "2026-11-28T00:55:31.621Z",
-      "durationMs": 1099
+      "startedAt": "2026-11-28T06:01:38.933Z",
+      "durationMs": 1598
     },
     {
       "name": "prototype",
       "status": "PASS",
       "exitCode": 0,
-      "startedAt": "2026-11-28T00:55:32.721Z",
-      "durationMs": 453
+      "startedAt": "2026-11-28T06:01:40.531Z",
+      "durationMs": 915
+    },
+    {
+      "name": "browser-inventory",
+      "status": "PASS",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T06:01:41.449Z",
+      "durationMs": 2452
     },
     {
       "name": "browser",
-      "status": "PASS",
-      "exitCode": 0,
-      "startedAt": "2026-11-28T00:55:33.177Z",
-      "durationMs": 197440
+      "status": "FAIL",
+      "exitCode": 1,
+      "startedAt": "2026-11-28T06:01:43.901Z",
+      "durationMs": 263706
     },
     {
       "name": "package",
       "status": "PASS",
       "exitCode": 0,
-      "startedAt": "2026-11-28T00:58:50.637Z",
-      "durationMs": 449
+      "startedAt": "2026-11-28T06:06:07.613Z",
+      "durationMs": 930
     },
     {
       "name": "package-check",
       "status": "PASS",
       "exitCode": 0,
-      "startedAt": "2026-11-28T00:58:51.086Z",
-      "durationMs": 420
+      "startedAt": "2026-11-28T06:06:08.543Z",
+      "durationMs": 291
     }
   ],
   "cases": [
@@ -184,7 +415,9 @@
       "line": 25,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -197,7 +430,9 @@
       "line": 31,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -210,7 +445,9 @@
       "line": 38,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -223,7 +460,9 @@
       "line": 48,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -236,7 +475,9 @@
       "line": 53,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -249,7 +490,9 @@
       "line": 61,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -262,7 +505,9 @@
       "line": 69,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -275,7 +520,9 @@
       "line": 77,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -288,7 +535,9 @@
       "line": 81,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -301,7 +550,9 @@
       "line": 86,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -314,7 +565,9 @@
       "line": 93,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -327,7 +580,9 @@
       "line": 97,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -340,7 +595,9 @@
       "line": 100,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -353,7 +610,9 @@
       "line": 103,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -366,7 +625,9 @@
       "line": 106,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -379,7 +640,9 @@
       "line": 109,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -392,7 +655,9 @@
       "line": 112,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -405,7 +670,9 @@
       "line": 115,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -418,7 +685,9 @@
       "line": 118,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -431,7 +700,9 @@
       "line": 123,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -444,7 +715,9 @@
       "line": 127,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -457,7 +730,9 @@
       "line": 130,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -470,7 +745,9 @@
       "line": 133,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -483,7 +760,9 @@
       "line": 137,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -496,7 +775,9 @@
       "line": 142,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -509,7 +790,9 @@
       "line": 146,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -522,7 +805,9 @@
       "line": 154,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -535,7 +820,9 @@
       "line": 157,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -548,7 +835,9 @@
       "line": 165,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -561,7 +850,9 @@
       "line": 171,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -574,7 +865,9 @@
       "line": 179,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -587,7 +880,9 @@
       "line": 186,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -600,7 +895,9 @@
       "line": 192,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -613,7 +910,9 @@
       "line": 198,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -626,7 +925,9 @@
       "line": 206,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -639,7 +940,9 @@
       "line": 216,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -652,7 +955,9 @@
       "line": 225,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -665,7 +970,9 @@
       "line": 233,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -678,7 +985,9 @@
       "line": 240,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -691,7 +1000,9 @@
       "line": 246,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -704,7 +1015,9 @@
       "line": 253,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -717,7 +1030,9 @@
       "line": 258,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -730,7 +1045,9 @@
       "line": 271,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -743,7 +1060,9 @@
       "line": 275,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -756,7 +1075,9 @@
       "line": 282,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -769,7 +1090,9 @@
       "line": 286,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -782,7 +1105,9 @@
       "line": 294,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -795,7 +1120,9 @@
       "line": 302,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -808,7 +1135,9 @@
       "line": 313,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -821,7 +1150,9 @@
       "line": 321,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -834,7 +1165,9 @@
       "line": 331,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -847,7 +1180,9 @@
       "line": 338,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -860,7 +1195,9 @@
       "line": 345,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -873,7 +1210,9 @@
       "line": 353,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -886,7 +1225,9 @@
       "line": 364,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -899,7 +1240,9 @@
       "line": 374,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -912,7 +1255,9 @@
       "line": 392,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -925,7 +1270,9 @@
       "line": 392,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -938,7 +1285,9 @@
       "line": 392,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -951,7 +1300,9 @@
       "line": 411,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -964,7 +1315,9 @@
       "line": 417,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -977,7 +1330,9 @@
       "line": 430,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -990,7 +1345,9 @@
       "line": 437,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1003,7 +1360,9 @@
       "line": 448,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1016,7 +1375,9 @@
       "line": 456,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1029,7 +1390,9 @@
       "line": 469,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1042,7 +1405,9 @@
       "line": 488,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1055,7 +1420,9 @@
       "line": 496,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1068,7 +1435,9 @@
       "line": 503,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1081,7 +1450,9 @@
       "line": 508,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1094,7 +1465,9 @@
       "line": 512,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1107,7 +1480,9 @@
       "line": 518,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1120,7 +1495,9 @@
       "line": 523,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1133,7 +1510,9 @@
       "line": 530,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1146,7 +1525,9 @@
       "line": 536,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1159,7 +1540,9 @@
       "line": 542,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1172,7 +1555,9 @@
       "line": 550,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1185,7 +1570,9 @@
       "line": 559,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1198,7 +1585,9 @@
       "line": 585,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1211,7 +1600,9 @@
       "line": 598,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1224,7 +1615,9 @@
       "line": 607,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1237,7 +1630,9 @@
       "line": 621,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1250,7 +1645,9 @@
       "line": 630,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1263,7 +1660,9 @@
       "line": 641,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1276,7 +1675,9 @@
       "line": 653,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1289,7 +1690,9 @@
       "line": 662,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1302,7 +1705,9 @@
       "line": 671,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1315,7 +1720,9 @@
       "line": 679,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1328,7 +1735,9 @@
       "line": 686,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1341,7 +1750,9 @@
       "line": 692,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1354,7 +1765,9 @@
       "line": 699,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1367,7 +1780,9 @@
       "line": 703,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1380,7 +1795,9 @@
       "line": 711,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1393,7 +1810,9 @@
       "line": 717,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1406,7 +1825,9 @@
       "line": 724,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1419,7 +1840,9 @@
       "line": 732,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1432,7 +1855,9 @@
       "line": 739,
       "error": null,
       "requirements": [
-        "REQ-DRAFT"
+        "REQ-DRAFT",
+        "REQ-BRANCH",
+        "REQ-PROJECT-HOME"
       ]
     },
     {
@@ -1783,7 +2208,8 @@
       "line": 5,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
       ]
     },
     {
@@ -1796,7 +2222,8 @@
       "line": 10,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
       ]
     },
     {
@@ -1809,7 +2236,8 @@
       "line": 23,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
       ]
     },
     {
@@ -1822,7 +2250,8 @@
       "line": 30,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
       ]
     },
     {
@@ -1835,7 +2264,8 @@
       "line": 44,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
       ]
     },
     {
@@ -1848,7 +2278,8 @@
       "line": 58,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
       ]
     },
     {
@@ -1861,7 +2292,8 @@
       "line": 68,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
       ]
     },
     {
@@ -1874,7 +2306,8 @@
       "line": 77,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
       ]
     },
     {
@@ -1887,7 +2320,8 @@
       "line": 91,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
       ]
     },
     {
@@ -1900,7 +2334,8 @@
       "line": 109,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
       ]
     },
     {
@@ -2758,7 +3193,9 @@
       "line": 71,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2771,7 +3208,9 @@
       "line": 71,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2784,7 +3223,9 @@
       "line": 71,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2797,7 +3238,9 @@
       "line": 71,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2810,7 +3253,9 @@
       "line": 79,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2823,7 +3268,9 @@
       "line": 84,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2836,7 +3283,9 @@
       "line": 89,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2849,7 +3298,9 @@
       "line": 94,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2862,7 +3313,9 @@
       "line": 101,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2875,7 +3328,9 @@
       "line": 104,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2888,7 +3343,9 @@
       "line": 115,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2901,7 +3358,9 @@
       "line": 126,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2914,7 +3373,9 @@
       "line": 135,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2927,7 +3388,9 @@
       "line": 140,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2940,7 +3403,9 @@
       "line": 150,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2953,7 +3418,9 @@
       "line": 156,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2966,7 +3433,9 @@
       "line": 166,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2979,7 +3448,9 @@
       "line": 173,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -2992,7 +3463,9 @@
       "line": 173,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3005,7 +3478,9 @@
       "line": 173,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3018,7 +3493,9 @@
       "line": 173,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3031,7 +3508,9 @@
       "line": 179,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3044,7 +3523,9 @@
       "line": 183,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3057,7 +3538,9 @@
       "line": 191,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3070,7 +3553,9 @@
       "line": 205,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3083,7 +3568,9 @@
       "line": 211,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3096,7 +3583,9 @@
       "line": 217,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3109,7 +3598,9 @@
       "line": 223,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3122,7 +3613,9 @@
       "line": 228,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3135,7 +3628,9 @@
       "line": 234,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3148,7 +3643,9 @@
       "line": 240,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3161,7 +3658,9 @@
       "line": 244,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -3174,7 +3673,9 @@
       "line": 248,
       "error": null,
       "requirements": [
-        "REQ-NATIVE"
+        "REQ-NATIVE",
+        "REQ-PROJECT-HOME",
+        "REQ-CONVERSATION-MENU"
       ]
     },
     {
@@ -4058,7 +4559,8 @@
       "line": 96,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4071,7 +4573,8 @@
       "line": 101,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4084,7 +4587,8 @@
       "line": 106,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4097,7 +4601,8 @@
       "line": 114,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4110,7 +4615,8 @@
       "line": 128,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4123,7 +4629,8 @@
       "line": 129,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4136,7 +4643,8 @@
       "line": 138,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4149,7 +4657,8 @@
       "line": 150,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4162,7 +4671,8 @@
       "line": 167,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4175,7 +4685,8 @@
       "line": 170,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4188,7 +4699,8 @@
       "line": 174,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4201,7 +4713,8 @@
       "line": 184,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4214,7 +4727,8 @@
       "line": 194,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4227,7 +4741,8 @@
       "line": 197,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4240,7 +4755,8 @@
       "line": 209,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4253,7 +4769,8 @@
       "line": 218,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4266,7 +4783,8 @@
       "line": 222,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4279,7 +4797,8 @@
       "line": 228,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4292,7 +4811,8 @@
       "line": 237,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4305,7 +4825,8 @@
       "line": 4,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4318,7 +4839,8 @@
       "line": 13,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4331,7 +4853,8 @@
       "line": 17,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4344,7 +4867,8 @@
       "line": 23,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4357,7 +4881,8 @@
       "line": 28,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -4370,7 +4895,8 @@
       "line": 33,
       "error": null,
       "requirements": [
-        "REQ-IDENTITY"
+        "REQ-IDENTITY",
+        "REQ-TITLE"
       ]
     },
     {
@@ -5077,12 +5603,382 @@
       "evidence": "prototype.log"
     },
     {
+      "id": "MENU-IFRAME-001",
+      "name": "MENU-IFRAME-001 native title menu is usable inside the same split document",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 5801,
+      "requirements": [
+        "REQ-NATIVE",
+        "REQ-CONVERSATION-MENU"
+      ]
+    },
+    {
+      "id": "MENU-BASE-001",
+      "name": "MENU-BASE-001 no extension: aria menu opens for the selected conversation",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 3456,
+      "requirements": [
+        "REQ-NATIVE",
+        "REQ-CONVERSATION-MENU"
+      ]
+    },
+    {
+      "id": "MENU-SPLIT-001",
+      "name": "MENU-SPLIT-001 split ellipsis: aria menu opens for the selected conversation",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 5244,
+      "requirements": [
+        "REQ-NATIVE",
+        "REQ-CONVERSATION-MENU"
+      ]
+    },
+    {
+      "id": "MENU-BASE-002",
+      "name": "MENU-BASE-002 no extension: title menu opens for the selected conversation",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 3682,
+      "requirements": [
+        "REQ-NATIVE",
+        "REQ-CONVERSATION-MENU"
+      ]
+    },
+    {
+      "id": "MENU-SPLIT-002",
+      "name": "MENU-SPLIT-002 split ellipsis: title menu opens for the selected conversation",
+      "status": "FAIL",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "error": {
+        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#cgww-host iframe').first().contentFrame().locator('#native-menu')\nExpected: visible\nTimeout: 7000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('#cgww-host iframe').first().contentFrame().locator('#native-menu') with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('#cgww-host iframe').first().contentFrame().locator('#native-menu')\u001b[22m\n",
+        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#cgww-host iframe').first().contentFrame().locator('#native-menu')\nExpected: visible\nTimeout: 7000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('#cgww-host iframe').first().contentFrame().locator('#native-menu') with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('#cgww-host iframe').first().contentFrame().locator('#native-menu')\u001b[22m\n\n    at <repo>\\tests\\browser\\interactions.spec.mjs:54:48",
+        "location": {
+          "file": "<repo>\\tests\\browser\\interactions.spec.mjs",
+          "column": 48,
+          "line": 54
+        },
+        "snippet": " \u001b[90m 52 |\u001b[39m    \u001b[36mconst\u001b[39m {pane\u001b[33m,\u001b[39mframe}\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m openSplit(f)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#prompt-textarea'\u001b[39m)\u001b[33m.\u001b[39mfill(\u001b[32m'Unsent menu draft'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 53 |\u001b[39m    \u001b[36mawait\u001b[39m pane\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'ChatGPTの会話メニューを開く'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 54 |\u001b[39m    \u001b[36mawait\u001b[39m expect(frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#native-menu'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 55 |\u001b[39m    \u001b[36mawait\u001b[39m expect(frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#native-menu'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-owner-chat'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'fixture001'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 56 |\u001b[39m    \u001b[36mawait\u001b[39m frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#native-rename'\u001b[39m)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 57 |\u001b[39m    \u001b[36mawait\u001b[39m frame\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'キャンセル'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m"
+      },
+      "durationMs": 11413,
+      "requirements": [
+        "REQ-NATIVE",
+        "REQ-CONVERSATION-MENU"
+      ]
+    },
+    {
+      "id": "MENU-BASE-003",
+      "name": "MENU-BASE-003 no extension: pointer menu opens for the selected conversation",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 2720,
+      "requirements": [
+        "REQ-NATIVE",
+        "REQ-CONVERSATION-MENU"
+      ]
+    },
+    {
+      "id": "MENU-SPLIT-003",
+      "name": "MENU-SPLIT-003 split ellipsis: pointer menu opens for the selected conversation",
+      "status": "FAIL",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "error": {
+        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#cgww-host iframe').first().contentFrame().locator('#native-menu')\nExpected: visible\nTimeout: 7000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('#cgww-host iframe').first().contentFrame().locator('#native-menu') with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('#cgww-host iframe').first().contentFrame().locator('#native-menu')\u001b[22m\n",
+        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#cgww-host iframe').first().contentFrame().locator('#native-menu')\nExpected: visible\nTimeout: 7000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('#cgww-host iframe').first().contentFrame().locator('#native-menu') with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('#cgww-host iframe').first().contentFrame().locator('#native-menu')\u001b[22m\n\n    at <repo>\\tests\\browser\\interactions.spec.mjs:54:48",
+        "location": {
+          "file": "<repo>\\tests\\browser\\interactions.spec.mjs",
+          "column": 48,
+          "line": 54
+        },
+        "snippet": " \u001b[90m 52 |\u001b[39m    \u001b[36mconst\u001b[39m {pane\u001b[33m,\u001b[39mframe}\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m openSplit(f)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#prompt-textarea'\u001b[39m)\u001b[33m.\u001b[39mfill(\u001b[32m'Unsent menu draft'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 53 |\u001b[39m    \u001b[36mawait\u001b[39m pane\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'ChatGPTの会話メニューを開く'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 54 |\u001b[39m    \u001b[36mawait\u001b[39m expect(frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#native-menu'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 55 |\u001b[39m    \u001b[36mawait\u001b[39m expect(frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#native-menu'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-owner-chat'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'fixture001'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 56 |\u001b[39m    \u001b[36mawait\u001b[39m frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#native-rename'\u001b[39m)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 57 |\u001b[39m    \u001b[36mawait\u001b[39m frame\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'キャンセル'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m"
+      },
+      "durationMs": 10452,
+      "requirements": [
+        "REQ-NATIVE",
+        "REQ-CONVERSATION-MENU"
+      ]
+    },
+    {
+      "id": "BRANCH-BASE-001",
+      "name": "BRANCH-BASE-001 no extension: native branch persists selected-message lineage and destination",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 2911,
+      "requirements": [
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
+      ]
+    },
+    {
+      "id": "BRANCH-SPLIT-001",
+      "name": "BRANCH-SPLIT-001 native branch click opens the actual child beside the unchanged source",
+      "status": "FAIL",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "error": {
+        "message": "Error: One native branch request must reach the site, not only create a source copy\n\nOne native branch request must reach the site, not only create a source copy\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\nCall Log:\n- Timeout 7000ms exceeded while waiting on the predicate",
+        "stack": "Error: One native branch request must reach the site, not only create a source copy\n\nOne native branch request must reach the site, not only create a source copy\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\nCall Log:\n- Timeout 7000ms exceeded while waiting on the predicate\n    at <repo>\\tests\\browser\\interactions.spec.mjs:77:138",
+        "location": {
+          "file": "<repo>\\tests\\browser\\interactions.spec.mjs",
+          "column": 138,
+          "line": 77
+        },
+        "snippet": " \u001b[90m 75 |\u001b[39m   \u001b[36mconst\u001b[39m {frame}\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m openSplit(f)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#prompt-textarea'\u001b[39m)\u001b[33m.\u001b[39mfill(\u001b[32m'Keep source draft'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 76 |\u001b[39m   \u001b[36mawait\u001b[39m nativeBranch(frame)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 77 |\u001b[39m   \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39mpoll(()\u001b[33m=>\u001b[39mbranchEvents(f)\u001b[33m.\u001b[39mlength\u001b[33m,\u001b[39m{message\u001b[33m:\u001b[39m\u001b[32m'One native branch request must reach the site, not only create a source copy'\u001b[39m})\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                                                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 78 |\u001b[39m   \u001b[36mconst\u001b[39m event\u001b[33m=\u001b[39mbranchEvents(f)[\u001b[35m0\u001b[39m]\u001b[33m,\u001b[39mpanes\u001b[33m=\u001b[39mf\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mlocator(\u001b[32m'#cgww-host .pane'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(panes)\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 79 |\u001b[39m   \u001b[36mawait\u001b[39m expect(panes\u001b[33m.\u001b[39mnth(\u001b[35m1\u001b[39m)\u001b[33m.\u001b[39mframeLocator(\u001b[32m'iframe'\u001b[39m)\u001b[33m.\u001b[39mlocator(\u001b[32m'#route-title'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-chat-id'\u001b[39m\u001b[33m,\u001b[39mevent\u001b[33m.\u001b[39mid)\u001b[33m;\u001b[39m\n \u001b[90m 80 |\u001b[39m   \u001b[36mawait\u001b[39m expect(frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#route-title'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-chat-id'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'fixture001'\u001b[39m)\u001b[33m;\u001b[39m"
+      },
+      "durationMs": 12064,
+      "requirements": [
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
+      ]
+    },
+    {
+      "id": "BRANCH-SPLIT-002",
+      "name": "BRANCH-SPLIT-002 documented preparation then native action adopts a different child ID",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 7156,
+      "requirements": [
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
+      ]
+    },
+    {
+      "id": "DOTS-BASE-001",
+      "name": "DOTS-BASE-001 no extension: Dots entry shows distinct dot identity and body",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 5861,
+      "requirements": [
+        "REQ-DOTS"
+      ]
+    },
+    {
+      "id": "BRANCH-SPLIT-003",
+      "name": "BRANCH-SPLIT-003 mismatched native ancestry must not confirm an unrelated branch",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 9310,
+      "requirements": [
+        "REQ-IDENTITY",
+        "REQ-BRANCH"
+      ]
+    },
+    {
+      "id": "DOTS-SPLIT-001",
+      "name": "DOTS-SPLIT-001 Dots opens its own split tab and preserves the current chat",
+      "status": "FAIL",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "error": {
+        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#cgww-host .pane')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  7000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('#cgww-host .pane') with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('#cgww-host .pane')\u001b[22m\n\u001b[2m    17 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#cgww-host .pane')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  7000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('#cgww-host .pane') with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('#cgww-host .pane')\u001b[22m\n\u001b[2m    17 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at <repo>\\tests\\browser\\interactions.spec.mjs:120:70",
+        "location": {
+          "file": "<repo>\\tests\\browser\\interactions.spec.mjs",
+          "column": 70,
+          "line": 120
+        },
+        "snippet": " \u001b[90m 118 |\u001b[39m   \u001b[36mconst\u001b[39m {frame}\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m openSplit(f)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#prompt-textarea'\u001b[39m)\u001b[33m.\u001b[39mfill(\u001b[32m'Keep chat while opening Dots'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 119 |\u001b[39m   \u001b[36mawait\u001b[39m f\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mlocator(\u001b[32m'#dots-open'\u001b[39m)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 120 |\u001b[39m   \u001b[36mconst\u001b[39m panes\u001b[33m=\u001b[39mf\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mlocator(\u001b[32m'#cgww-host .pane'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(panes)\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 121 |\u001b[39m   \u001b[36mawait\u001b[39m expect(panes\u001b[33m.\u001b[39mnth(\u001b[35m1\u001b[39m)\u001b[33m.\u001b[39mframeLocator(\u001b[32m'iframe'\u001b[39m)\u001b[33m.\u001b[39mlocator(\u001b[32m'#route-title'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'data-dot-id'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'dot001'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 122 |\u001b[39m   \u001b[36mawait\u001b[39m expect(frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#prompt-textarea'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'Keep chat while opening Dots'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 123 |\u001b[39m   \u001b[36mawait\u001b[39m f\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mlocator(\u001b[32m'#dots-open'\u001b[39m)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(panes)\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)\u001b[33m;\u001b[39m"
+      },
+      "durationMs": 18769,
+      "requirements": [
+        "REQ-DOTS"
+      ]
+    },
+    {
+      "id": "PROJECT-BASE-001",
+      "name": "PROJECT-BASE-001 no extension: anchor project home has matching resources",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 4303,
+      "requirements": [
+        "REQ-GROUP",
+        "REQ-PROJECT-HOME"
+      ]
+    },
+    {
+      "id": "PROJECT-SPLIT-001",
+      "name": "PROJECT-SPLIT-001 anchor project home opens correct content without hiding the source",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 7973,
+      "requirements": [
+        "REQ-GROUP",
+        "REQ-PROJECT-HOME"
+      ]
+    },
+    {
+      "id": "PROJECT-BASE-002",
+      "name": "PROJECT-BASE-002 no extension: spa project home has matching resources",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 3734,
+      "requirements": [
+        "REQ-GROUP",
+        "REQ-PROJECT-HOME"
+      ]
+    },
+    {
+      "id": "PROJECT-SPLIT-002",
+      "name": "PROJECT-SPLIT-002 spa project home opens correct content without hiding the source",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 5957,
+      "requirements": [
+        "REQ-GROUP",
+        "REQ-PROJECT-HOME"
+      ]
+    },
+    {
+      "id": "PROJECT-SPLIT-003",
+      "name": "PROJECT-SPLIT-003 project home returns after original-view toggle, fold and restore",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 5286,
+      "requirements": [
+        "REQ-GROUP",
+        "REQ-PROJECT-HOME"
+      ]
+    },
+    {
+      "id": "PROJECT-SPLIT-004",
+      "name": "PROJECT-SPLIT-004 repeated project-home entry reselects the resource instead of duplicating tabs",
+      "status": "FAIL",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "error": {
+        "message": "Error: Opening an existing project HOME is not a request for another new project chat\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#cgww-host .pane')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m3\u001b[39m\nTimeout:  7000ms\n\nCall log:\n\u001b[2m  - Opening an existing project HOME is not a request for another new project chat locator('#cgww-host .pane') with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('#cgww-host .pane')\u001b[22m\n\u001b[2m    17 × locator resolved to 3 elements\u001b[22m\n\u001b[2m       - unexpected value \"3\"\u001b[22m\n",
+        "stack": "Error: Opening an existing project HOME is not a request for another new project chat\n\n\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#cgww-host .pane')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m3\u001b[39m\nTimeout:  7000ms\n\nCall log:\n\u001b[2m  - Opening an existing project HOME is not a request for another new project chat locator('#cgww-host .pane') with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('#cgww-host .pane')\u001b[22m\n\u001b[2m    17 × locator resolved to 3 elements\u001b[22m\n\u001b[2m       - unexpected value \"3\"\u001b[22m\n\n    at <repo>\\tests\\browser\\interactions.spec.mjs:172:115",
+        "location": {
+          "file": "<repo>\\tests\\browser\\interactions.spec.mjs",
+          "column": 115,
+          "line": 172
+        },
+        "snippet": " \u001b[90m 170 |\u001b[39m    \u001b[36mawait\u001b[39m f\u001b[33m.\u001b[39mpage\u001b[33m.\u001b[39mlocator(\u001b[32m'#project-g-p-fixture01'\u001b[39m)\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 171 |\u001b[39m    \u001b[36mawait\u001b[39m expect(panes\u001b[33m.\u001b[39mlast()\u001b[33m.\u001b[39mframeLocator(\u001b[32m'iframe'\u001b[39m)\u001b[33m.\u001b[39mlocator(\u001b[32m'#project-resources'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'alpha-resource.txt'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 172 |\u001b[39m    \u001b[36mawait\u001b[39m expect(panes\u001b[33m,\u001b[39m{message\u001b[33m:\u001b[39m\u001b[32m'Opening an existing project HOME is not a request for another new project chat'\u001b[39m})\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                                   \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 173 |\u001b[39m   }\n \u001b[90m 174 |\u001b[39m  }\u001b[36mfinally\u001b[39m{\u001b[36mawait\u001b[39m f\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m}\n \u001b[90m 175 |\u001b[39m })\u001b[33m;\u001b[39m"
+      },
+      "durationMs": 12141,
+      "requirements": [
+        "REQ-GROUP",
+        "REQ-PROJECT-HOME"
+      ]
+    },
+    {
+      "id": "PROJECT-SPLIT-005",
+      "name": "PROJECT-SPLIT-005 project home and resources survive two full browser restarts",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 12650,
+      "requirements": [
+        "REQ-GROUP",
+        "REQ-PROJECT-HOME"
+      ]
+    },
+    {
+      "id": "TITLE-BASE-001",
+      "name": "TITLE-BASE-001 no extension: group native rename persists to the correct chat",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 3979,
+      "requirements": [
+        "REQ-IDENTITY",
+        "REQ-TITLE"
+      ]
+    },
+    {
+      "id": "TITLE-SPLIT-001",
+      "name": "TITLE-SPLIT-001 group tab rename persists to native chat and preserves draft",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 5013,
+      "requirements": [
+        "REQ-IDENTITY",
+        "REQ-TITLE"
+      ]
+    },
+    {
+      "id": "TITLE-BASE-002",
+      "name": "TITLE-BASE-002 no extension: plain-row native rename persists to the correct chat",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 3948,
+      "requirements": [
+        "REQ-IDENTITY",
+        "REQ-TITLE"
+      ]
+    },
+    {
+      "id": "TITLE-SPLIT-002",
+      "name": "TITLE-SPLIT-002 plain-row tab rename persists to native chat and preserves draft",
+      "status": "FAIL",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "error": {
+        "message": "Error: Site-side stored title must change, not just the extension input\n\nSite-side stored title must change, not just the extension input\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7mRenamed\u001b[27m Alpha\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mFixture\u001b[27m Alpha\"\u001b[39m\n\nCall Log:\n- Timeout 7000ms exceeded while waiting on the predicate",
+        "stack": "Error: Site-side stored title must change, not just the extension input\n\nSite-side stored title must change, not just the extension input\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"\u001b[7mRenamed\u001b[27m Alpha\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7mFixture\u001b[27m Alpha\"\u001b[39m\n\nCall Log:\n- Timeout 7000ms exceeded while waiting on the predicate\n    at <repo>\\tests\\browser\\interactions.spec.mjs:203:141",
+        "location": {
+          "file": "<repo>\\tests\\browser\\interactions.spec.mjs",
+          "column": 141,
+          "line": 203
+        },
+        "snippet": " \u001b[90m 201 |\u001b[39m    \u001b[36mconst\u001b[39m {pane\u001b[33m,\u001b[39mframe}\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m openSplit(f)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#prompt-textarea'\u001b[39m)\u001b[33m.\u001b[39mfill(\u001b[32m'Split rename draft'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 202 |\u001b[39m    \u001b[36mconst\u001b[39m input\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m titleEdit(pane\u001b[33m,\u001b[39m\u001b[32m'Renamed Alpha'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 203 |\u001b[39m    \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39mpoll(()\u001b[33m=>\u001b[39mf\u001b[33m.\u001b[39msiteState()\u001b[33m.\u001b[39mchats\u001b[33m.\u001b[39mfixture001\u001b[33m.\u001b[39mtitle\u001b[33m,\u001b[39m{message\u001b[33m:\u001b[39m\u001b[32m'Site-side stored title must change, not just the extension input'\u001b[39m})\u001b[33m.\u001b[39mtoBe(\u001b[32m'Renamed Alpha'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 204 |\u001b[39m    \u001b[36mawait\u001b[39m expect(input)\u001b[33m.\u001b[39mtoHaveValue(\u001b[32m'Renamed Alpha'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#route-title'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'Renamed Alpha'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 205 |\u001b[39m    \u001b[36mawait\u001b[39m expect(frame\u001b[33m.\u001b[39mlocator(\u001b[32m'#prompt-textarea'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'Split rename draft'\u001b[39m)\u001b[33m;\u001b[39mexpect(f\u001b[33m.\u001b[39msiteState()\u001b[33m.\u001b[39mchats\u001b[33m.\u001b[39mfixture002\u001b[33m.\u001b[39mtitle)\u001b[33m.\u001b[39mtoBe(\u001b[32m'Fixture Beta'\u001b[39m)\u001b[33m;\u001b[39mexpect(renameCount(f))\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 206 |\u001b[39m    \u001b[36mconst\u001b[39m verification\u001b[33m=\u001b[39m\u001b[36mawait\u001b[39m f\u001b[33m.\u001b[39mcontext\u001b[33m.\u001b[39mnewPage()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m verification\u001b[33m.\u001b[39mgoto(f\u001b[33m.\u001b[39morigin\u001b[33m+\u001b[39m\u001b[32m'/c/fixture001'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(verification\u001b[33m.\u001b[39mlocator(\u001b[32m'#route-title'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'Renamed Alpha'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m verification\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m"
+      },
+      "durationMs": 10535,
+      "requirements": [
+        "REQ-IDENTITY",
+        "REQ-TITLE"
+      ]
+    },
+    {
+      "id": "TITLE-SPLIT-003",
+      "name": "TITLE-SPLIT-003 rejected site save does not become a successful local alias",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 18443,
+      "requirements": [
+        "REQ-IDENTITY",
+        "REQ-TITLE"
+      ]
+    },
+    {
+      "id": "TITLE-IFRAME-001",
+      "name": "TITLE-IFRAME-001 native plain-row rename works and propagates back to the split title",
+      "status": "PASS",
+      "layer": "chromium-local-mv3",
+      "evidence": "browser.json",
+      "durationMs": 10071,
+      "requirements": [
+        "REQ-IDENTITY",
+        "REQ-TITLE"
+      ]
+    },
+    {
       "id": "NATIVE-001",
       "name": "NATIVE-001 extension absent: search, keyboard, menus and composer operate",
       "status": "PASS",
       "layer": "chromium-local-mv3",
       "evidence": "browser.json",
-      "durationMs": 8876,
+      "durationMs": 5033,
       "requirements": [
         "REQ-NATIVE"
       ]
@@ -5093,7 +5989,7 @@
       "status": "PASS",
       "layer": "chromium-local-mv3",
       "evidence": "browser.json",
-      "durationMs": 11582,
+      "durationMs": 3854,
       "requirements": [
         "REQ-NATIVE"
       ]
@@ -5104,7 +6000,7 @@
       "status": "PASS",
       "layer": "chromium-local-mv3",
       "evidence": "browser.json",
-      "durationMs": 18892,
+      "durationMs": 4275,
       "requirements": [
         "REQ-NATIVE"
       ]
@@ -5115,7 +6011,7 @@
       "status": "PASS",
       "layer": "chromium-local-mv3",
       "evidence": "browser.json",
-      "durationMs": 14954,
+      "durationMs": 3061,
       "requirements": [
         "REQ-NATIVE"
       ]
@@ -5126,7 +6022,7 @@
       "status": "PASS",
       "layer": "chromium-local-mv3",
       "evidence": "browser.json",
-      "durationMs": 16171,
+      "durationMs": 3736,
       "requirements": [
         "REQ-NATIVE"
       ]
@@ -5137,7 +6033,7 @@
       "status": "PASS",
       "layer": "chromium-local-mv3",
       "evidence": "browser.json",
-      "durationMs": 55609,
+      "durationMs": 9747,
       "requirements": [
         "REQ-DRAFT"
       ]
@@ -5148,7 +6044,7 @@
       "status": "PASS",
       "layer": "chromium-local-mv3",
       "evidence": "browser.json",
-      "durationMs": 42051,
+      "durationMs": 10716,
       "requirements": [
         "REQ-DRAFT"
       ]
@@ -5159,7 +6055,7 @@
       "status": "PASS",
       "layer": "chromium-local-mv3",
       "evidence": "browser.json",
-      "durationMs": 25971,
+      "durationMs": 3962,
       "requirements": [
         "REQ-DRAFT"
       ]
@@ -5229,6 +6125,46 @@
       "reason": "Live evidence and operator notes are retained privately."
     },
     {
+      "id": "LIVE-DOTS",
+      "name": "LIVE-DOTS",
+      "status": "NOT_RUN",
+      "layer": "live-chatgpt",
+      "evidence": null,
+      "reason": "Live evidence and operator notes are retained privately."
+    },
+    {
+      "id": "LIVE-BRANCH",
+      "name": "LIVE-BRANCH",
+      "status": "NOT_RUN",
+      "layer": "live-chatgpt",
+      "evidence": null,
+      "reason": "Live evidence and operator notes are retained privately."
+    },
+    {
+      "id": "LIVE-TITLE",
+      "name": "LIVE-TITLE",
+      "status": "NOT_RUN",
+      "layer": "live-chatgpt",
+      "evidence": null,
+      "reason": "Live evidence and operator notes are retained privately."
+    },
+    {
+      "id": "LIVE-PROJECT-HOME",
+      "name": "LIVE-PROJECT-HOME",
+      "status": "NOT_RUN",
+      "layer": "live-chatgpt",
+      "evidence": null,
+      "reason": "Live evidence and operator notes are retained privately."
+    },
+    {
+      "id": "LIVE-CONVERSATION-MENU",
+      "name": "LIVE-CONVERSATION-MENU",
+      "status": "NOT_RUN",
+      "layer": "live-chatgpt",
+      "evidence": null,
+      "reason": "Live evidence and operator notes are retained privately."
+    },
+    {
       "id": "MEM-INSTRUMENTATION",
       "name": "Read-only test-process memory samples were recorded",
       "status": "PASS",
@@ -5249,6 +6185,10 @@
       "browserPrefix": "NATIVE-",
       "liveIds": [
         "LIVE-NATIVE"
+      ],
+      "browserPrefixes": [
+        "NATIVE-",
+        "MENU-"
       ],
       "caseIds": [
         "NODE-fc983a9acfd5",
@@ -5331,6 +6271,13 @@
         "NODE-26878ff0e9c9",
         "NODE-bdad860d4cc5",
         "NODE-7a10a01a4cd7",
+        "MENU-IFRAME-001",
+        "MENU-BASE-001",
+        "MENU-SPLIT-001",
+        "MENU-BASE-002",
+        "MENU-SPLIT-002",
+        "MENU-BASE-003",
+        "MENU-SPLIT-003",
         "NATIVE-001",
         "NATIVE-002",
         "NATIVE-003",
@@ -5525,6 +6472,9 @@
         "LIVE-OLD-GROUP",
         "LIVE-UPGRADE"
       ],
+      "browserPrefixes": [
+        "PROJECT-"
+      ],
       "caseIds": [
         "NODE-b37b4123b125",
         "NODE-ae144dde5210",
@@ -5557,6 +6507,13 @@
         "NODE-bc853aed59ea",
         "NODE-5160b17ae15b",
         "NODE-842ad2f50370",
+        "PROJECT-BASE-001",
+        "PROJECT-SPLIT-001",
+        "PROJECT-BASE-002",
+        "PROJECT-SPLIT-002",
+        "PROJECT-SPLIT-003",
+        "PROJECT-SPLIT-004",
+        "PROJECT-SPLIT-005",
         "LIVE-OLD-GROUP",
         "LIVE-UPGRADE"
       ]
@@ -5621,6 +6578,10 @@
       "liveIds": [
         "LIVE-IDENTITY"
       ],
+      "browserPrefixes": [
+        "BRANCH-",
+        "TITLE-"
+      ],
       "caseIds": [
         "NODE-04bb720e984f",
         "NODE-bce309ab73bb",
@@ -5679,6 +6640,16 @@
         "NODE-26878ff0e9c9",
         "NODE-bdad860d4cc5",
         "NODE-7a10a01a4cd7",
+        "BRANCH-BASE-001",
+        "BRANCH-SPLIT-001",
+        "BRANCH-SPLIT-002",
+        "BRANCH-SPLIT-003",
+        "TITLE-BASE-001",
+        "TITLE-SPLIT-001",
+        "TITLE-BASE-002",
+        "TITLE-SPLIT-002",
+        "TITLE-SPLIT-003",
+        "TITLE-IFRAME-001",
         "LIVE-IDENTITY"
       ]
     },
@@ -5759,7 +6730,410 @@
         "NODE-80fdcbe9438c",
         "LIVE-UPGRADE"
       ]
+    },
+    {
+      "id": "REQ-DOTS",
+      "description": "Dots入口を独立したタブで開き、会話を置換せず、同じページを重複させない",
+      "nodeFiles": [],
+      "browserPrefixes": [
+        "DOTS-"
+      ],
+      "liveIds": [
+        "LIVE-DOTS"
+      ],
+      "caseIds": [
+        "DOTS-BASE-001",
+        "DOTS-SPLIT-001",
+        "LIVE-DOTS"
+      ]
+    },
+    {
+      "id": "REQ-BRANCH",
+      "description": "本体の分岐操作で実際に作られた子会話IDとメッセージ範囲を表示し、元会話・入力を保持する",
+      "nodeFiles": [
+        "appmode.test.cjs",
+        "core.test.cjs"
+      ],
+      "browserPrefixes": [
+        "BRANCH-"
+      ],
+      "liveIds": [
+        "LIVE-BRANCH"
+      ],
+      "caseIds": [
+        "NODE-e9a1e1e73e1a",
+        "NODE-914f54bd1fdc",
+        "NODE-a476588799e3",
+        "NODE-a06a12edbd30",
+        "NODE-8520aa667d7b",
+        "NODE-150044f1ca7d",
+        "NODE-98682950e0ac",
+        "NODE-68a03bfc9495",
+        "NODE-de54bae9c574",
+        "NODE-f4689bffa568",
+        "NODE-af10071c6d4b",
+        "NODE-146c10f0220d",
+        "NODE-10ac02545653",
+        "NODE-fbfa8646bdaa",
+        "NODE-a23a3dd310bb",
+        "NODE-987d1df4c211",
+        "NODE-29058521f8da",
+        "NODE-e5390f0064f2",
+        "NODE-e6a00fdd480f",
+        "NODE-8093f03e8bfe",
+        "NODE-f0c570535492",
+        "NODE-923d20b9cb31",
+        "NODE-39693c6212f8",
+        "NODE-4732ff762359",
+        "NODE-bc3778f84ec7",
+        "NODE-6588c8f4b3bd",
+        "NODE-eb31352c6803",
+        "NODE-942c99cc3e87",
+        "NODE-06b6876fc4b6",
+        "NODE-e2bc10b74fb1",
+        "NODE-a5058eb9b749",
+        "NODE-a282ea421f55",
+        "NODE-d519b9bb9283",
+        "NODE-e5dfb86d82f2",
+        "NODE-34d3bea0fc14",
+        "NODE-78c72672e116",
+        "NODE-45aa68efa017",
+        "NODE-a9c0eb509d56",
+        "NODE-716e793768d2",
+        "NODE-a66fd8f5e53e",
+        "NODE-8d4c99659a4e",
+        "NODE-ec45711d7c21",
+        "NODE-d6a30b6c1244",
+        "NODE-e8b3fd359f27",
+        "NODE-95c2fcf5937f",
+        "NODE-e68fdd3aa4a9",
+        "NODE-09ac380322a0",
+        "NODE-a373f5580bd1",
+        "NODE-69d32ec34603",
+        "NODE-9785c419839d",
+        "NODE-e9392fa9b5d1",
+        "NODE-55aafb0adb11",
+        "NODE-c6e451a4c9a7",
+        "NODE-e18e01bd6759",
+        "NODE-3f74bffa6f76",
+        "NODE-e8d81d745a35",
+        "NODE-b58f49db3578",
+        "NODE-2db36f153408",
+        "NODE-8c4fab1429d9",
+        "NODE-3c2df9f9bb8a",
+        "NODE-4139f01e54a2",
+        "NODE-19b87bd1a09e",
+        "NODE-f631db6e2e78",
+        "NODE-040a75f9506d",
+        "NODE-dcc19a5a089e",
+        "NODE-9b25e0be4e0b",
+        "NODE-60ad5912a0eb",
+        "NODE-b9928dfb5277",
+        "NODE-39af8617382c",
+        "NODE-808d07aeeb49",
+        "NODE-0560c5f7f7bb",
+        "NODE-e44640b15386",
+        "NODE-46169f5df14b",
+        "NODE-444fad613d36",
+        "NODE-ab1d012162fa",
+        "NODE-c3a8d57d1222",
+        "NODE-87d2f7df7361",
+        "NODE-078c095f8f98",
+        "NODE-d736030be8ba",
+        "NODE-e70d2eb99039",
+        "NODE-c37de5bcfc07",
+        "NODE-4b33d283fd68",
+        "NODE-ce2faa537caf",
+        "NODE-d86b742cb642",
+        "NODE-90efdc8a321a",
+        "NODE-ab290a4cb7a2",
+        "NODE-0bfae2d8898d",
+        "NODE-9b7a3aec09d1",
+        "NODE-5859e0f1842d",
+        "NODE-ca7b0579b645",
+        "NODE-319aa39a9de6",
+        "NODE-3b73ea6ab35b",
+        "NODE-e643d7a6263b",
+        "NODE-e88cb51ddf4e",
+        "NODE-4ba93d62c0ee",
+        "NODE-d5a83841fa81",
+        "NODE-1ddb465338e5",
+        "NODE-04bb720e984f",
+        "NODE-bce309ab73bb",
+        "NODE-0ee95efdabec",
+        "NODE-c27f97b91ae1",
+        "NODE-134ca971d3dc",
+        "NODE-2cc3e1a3ef9d",
+        "NODE-e3e96c5a49c1",
+        "NODE-1c1dbbaf5544",
+        "NODE-2c8147b07ac6",
+        "NODE-b23ed9e4f339",
+        "BRANCH-BASE-001",
+        "BRANCH-SPLIT-001",
+        "BRANCH-SPLIT-002",
+        "BRANCH-SPLIT-003",
+        "LIVE-BRANCH"
+      ]
+    },
+    {
+      "id": "REQ-TITLE",
+      "description": "列名変更が正しい本体会話へ保存され、再読込でも一致し、他会話や未送信文を変えない",
+      "nodeFiles": [
+        "title-rename.test.cjs",
+        "title-sync.test.cjs"
+      ],
+      "browserPrefixes": [
+        "TITLE-"
+      ],
+      "liveIds": [
+        "LIVE-TITLE"
+      ],
+      "caseIds": [
+        "NODE-f820754dbf20",
+        "NODE-fd3943253d4b",
+        "NODE-35c3abfe5ee2",
+        "NODE-c3edc7b2e5a0",
+        "NODE-f8e71f1f42f7",
+        "NODE-3f571bb7fa7b",
+        "NODE-8d817520cd75",
+        "NODE-4b1e4c35f24b",
+        "NODE-3074f654e953",
+        "NODE-d27383e49d93",
+        "NODE-3f063c902191",
+        "NODE-24d768f97e81",
+        "NODE-b7fde302e967",
+        "NODE-5fe9f31a2476",
+        "NODE-b5820db4b2b2",
+        "NODE-b2b20d6d4a99",
+        "NODE-3cd218efde7b",
+        "NODE-87f795bdc746",
+        "NODE-04fe229b79f5",
+        "NODE-1c3a8db55790",
+        "NODE-e2fef9af0f0b",
+        "NODE-b1e41c50bce6",
+        "NODE-e5c3c83ecbcb",
+        "NODE-c81ce5cd4617",
+        "NODE-190afdafc90a",
+        "TITLE-BASE-001",
+        "TITLE-SPLIT-001",
+        "TITLE-BASE-002",
+        "TITLE-SPLIT-002",
+        "TITLE-SPLIT-003",
+        "TITLE-IFRAME-001",
+        "LIVE-TITLE"
+      ]
+    },
+    {
+      "id": "REQ-PROJECT-HOME",
+      "description": "左ペインのプロジェクトホームが対象ID・資材を表示し、再訪・折りたたみ・再起動後にも操作可能",
+      "nodeFiles": [
+        "native-menu.test.cjs",
+        "appmode.test.cjs"
+      ],
+      "browserPrefixes": [
+        "PROJECT-"
+      ],
+      "liveIds": [
+        "LIVE-PROJECT-HOME"
+      ],
+      "caseIds": [
+        "NODE-e9a1e1e73e1a",
+        "NODE-914f54bd1fdc",
+        "NODE-a476588799e3",
+        "NODE-a06a12edbd30",
+        "NODE-8520aa667d7b",
+        "NODE-150044f1ca7d",
+        "NODE-98682950e0ac",
+        "NODE-68a03bfc9495",
+        "NODE-de54bae9c574",
+        "NODE-f4689bffa568",
+        "NODE-af10071c6d4b",
+        "NODE-146c10f0220d",
+        "NODE-10ac02545653",
+        "NODE-fbfa8646bdaa",
+        "NODE-a23a3dd310bb",
+        "NODE-987d1df4c211",
+        "NODE-29058521f8da",
+        "NODE-e5390f0064f2",
+        "NODE-e6a00fdd480f",
+        "NODE-8093f03e8bfe",
+        "NODE-f0c570535492",
+        "NODE-923d20b9cb31",
+        "NODE-39693c6212f8",
+        "NODE-4732ff762359",
+        "NODE-bc3778f84ec7",
+        "NODE-6588c8f4b3bd",
+        "NODE-eb31352c6803",
+        "NODE-942c99cc3e87",
+        "NODE-06b6876fc4b6",
+        "NODE-e2bc10b74fb1",
+        "NODE-a5058eb9b749",
+        "NODE-a282ea421f55",
+        "NODE-d519b9bb9283",
+        "NODE-e5dfb86d82f2",
+        "NODE-34d3bea0fc14",
+        "NODE-78c72672e116",
+        "NODE-45aa68efa017",
+        "NODE-a9c0eb509d56",
+        "NODE-716e793768d2",
+        "NODE-a66fd8f5e53e",
+        "NODE-8d4c99659a4e",
+        "NODE-ec45711d7c21",
+        "NODE-d6a30b6c1244",
+        "NODE-e8b3fd359f27",
+        "NODE-95c2fcf5937f",
+        "NODE-e68fdd3aa4a9",
+        "NODE-09ac380322a0",
+        "NODE-a373f5580bd1",
+        "NODE-69d32ec34603",
+        "NODE-9785c419839d",
+        "NODE-e9392fa9b5d1",
+        "NODE-55aafb0adb11",
+        "NODE-c6e451a4c9a7",
+        "NODE-e18e01bd6759",
+        "NODE-3f74bffa6f76",
+        "NODE-e8d81d745a35",
+        "NODE-b58f49db3578",
+        "NODE-2db36f153408",
+        "NODE-8c4fab1429d9",
+        "NODE-3c2df9f9bb8a",
+        "NODE-4139f01e54a2",
+        "NODE-19b87bd1a09e",
+        "NODE-f631db6e2e78",
+        "NODE-040a75f9506d",
+        "NODE-dcc19a5a089e",
+        "NODE-9b25e0be4e0b",
+        "NODE-60ad5912a0eb",
+        "NODE-b9928dfb5277",
+        "NODE-39af8617382c",
+        "NODE-808d07aeeb49",
+        "NODE-0560c5f7f7bb",
+        "NODE-e44640b15386",
+        "NODE-46169f5df14b",
+        "NODE-444fad613d36",
+        "NODE-ab1d012162fa",
+        "NODE-c3a8d57d1222",
+        "NODE-87d2f7df7361",
+        "NODE-078c095f8f98",
+        "NODE-d736030be8ba",
+        "NODE-e70d2eb99039",
+        "NODE-c37de5bcfc07",
+        "NODE-4b33d283fd68",
+        "NODE-ce2faa537caf",
+        "NODE-d86b742cb642",
+        "NODE-90efdc8a321a",
+        "NODE-ab290a4cb7a2",
+        "NODE-0bfae2d8898d",
+        "NODE-9b7a3aec09d1",
+        "NODE-5859e0f1842d",
+        "NODE-ca7b0579b645",
+        "NODE-319aa39a9de6",
+        "NODE-3b73ea6ab35b",
+        "NODE-e643d7a6263b",
+        "NODE-e88cb51ddf4e",
+        "NODE-4ba93d62c0ee",
+        "NODE-d5a83841fa81",
+        "NODE-1ddb465338e5",
+        "NODE-8cf461609c69",
+        "NODE-8ff69f342bcb",
+        "NODE-c7ff69d85213",
+        "NODE-8b9104661480",
+        "NODE-9dfda525c2d1",
+        "NODE-ca43405812b1",
+        "NODE-9339dc3dc770",
+        "NODE-566b42043923",
+        "NODE-c795d5843f99",
+        "NODE-314dab2a4d8f",
+        "NODE-e87620409abd",
+        "NODE-d86b5e606478",
+        "NODE-f60f9baecded",
+        "NODE-3d1a4a1fc07b",
+        "NODE-e7dcfddd8bad",
+        "NODE-cb8cec8f9674",
+        "NODE-8e22d8ed5797",
+        "NODE-90d02e39f793",
+        "NODE-039eb72d3505",
+        "NODE-00517d508243",
+        "NODE-2be93fbb7f27",
+        "NODE-42e8a27cfa14",
+        "NODE-498095a99537",
+        "NODE-e114f8978f5a",
+        "NODE-5d92ac16db01",
+        "NODE-db7ed006e7be",
+        "NODE-698b45fe9754",
+        "NODE-bdb8e185c18e",
+        "NODE-8e2b4faf6013",
+        "NODE-e180f0061294",
+        "NODE-dc0752e42dc0",
+        "NODE-148368d14d5e",
+        "NODE-350c00054059",
+        "PROJECT-BASE-001",
+        "PROJECT-SPLIT-001",
+        "PROJECT-BASE-002",
+        "PROJECT-SPLIT-002",
+        "PROJECT-SPLIT-003",
+        "PROJECT-SPLIT-004",
+        "PROJECT-SPLIT-005",
+        "LIVE-PROJECT-HOME"
+      ]
+    },
+    {
+      "id": "REQ-CONVERSATION-MENU",
+      "description": "列の3点メニューでその会話のメニューが表示され、操作・取消後も入力を保持する",
+      "nodeFiles": [
+        "native-menu.test.cjs"
+      ],
+      "browserPrefixes": [
+        "MENU-"
+      ],
+      "liveIds": [
+        "LIVE-CONVERSATION-MENU"
+      ],
+      "caseIds": [
+        "NODE-8cf461609c69",
+        "NODE-8ff69f342bcb",
+        "NODE-c7ff69d85213",
+        "NODE-8b9104661480",
+        "NODE-9dfda525c2d1",
+        "NODE-ca43405812b1",
+        "NODE-9339dc3dc770",
+        "NODE-566b42043923",
+        "NODE-c795d5843f99",
+        "NODE-314dab2a4d8f",
+        "NODE-e87620409abd",
+        "NODE-d86b5e606478",
+        "NODE-f60f9baecded",
+        "NODE-3d1a4a1fc07b",
+        "NODE-e7dcfddd8bad",
+        "NODE-cb8cec8f9674",
+        "NODE-8e22d8ed5797",
+        "NODE-90d02e39f793",
+        "NODE-039eb72d3505",
+        "NODE-00517d508243",
+        "NODE-2be93fbb7f27",
+        "NODE-42e8a27cfa14",
+        "NODE-498095a99537",
+        "NODE-e114f8978f5a",
+        "NODE-5d92ac16db01",
+        "NODE-db7ed006e7be",
+        "NODE-698b45fe9754",
+        "NODE-bdb8e185c18e",
+        "NODE-8e2b4faf6013",
+        "NODE-e180f0061294",
+        "NODE-dc0752e42dc0",
+        "NODE-148368d14d5e",
+        "NODE-350c00054059",
+        "MENU-IFRAME-001",
+        "MENU-BASE-001",
+        "MENU-SPLIT-001",
+        "MENU-BASE-002",
+        "MENU-SPLIT-002",
+        "MENU-BASE-003",
+        "MENU-SPLIT-003",
+        "LIVE-CONVERSATION-MENU"
+      ]
     }
   ],
+  "testSuiteHash": "d885b5573a47c45dbfb1308f084727c2dce136ce93f8f25fa4709667c05b0414",
   "evidencePolicy": "Raw evidence filenames refer to private immutable run logs. Public reproduction details: qa/evidence/known-gaps.json; numeric memory: qa/evidence/memory-*.json*."
 }

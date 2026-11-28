@@ -25,11 +25,11 @@ jobs:
         if: always()
         with:
           name: staged-qa-results
-          # Only synthetic test results and numeric counters. Never profiles.
+          # Exported, sanitized evidence only. No profiles or raw private logs.
           path: |
-            artifacts/qa/*/report.json
-            artifacts/qa/*/report.md
-            artifacts/qa/*/memory-summary.json
-            artifacts/qa/*/memory-processes.csv
-            artifacts/qa/*/memory-js.jsonl
+            qa/latest-report.json
+            qa/latest-report.md
+            qa/evidence/
+            qa/history-audit.json
+            qa/reported-issues.json
           if-no-files-found: error

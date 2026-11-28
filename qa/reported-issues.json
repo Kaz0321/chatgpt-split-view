@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-28",
+  "policy": "A passing synthetic test does not close a user-reported live bug. Status below is diagnostic scope, not product acceptance. Read latest-report.json for execution status.",
+  "issues": [
+    {
+      "id": "USER-MENU",
+      "report": "列の3点メニューが反応しない",
+      "status": "SYNTHETIC_REPRODUCTION_LIVE_CAUSE_UNCONFIRMED",
+      "cases": ["MENU-BASE-001", "MENU-BASE-002", "MENU-BASE-003", "MENU-IFRAME-001", "MENU-SPLIT-001", "MENU-SPLIT-002", "MENU-SPLIT-003"],
+      "finding": "タイトルだけのヘッダーメニューとpointerdown型のリレーが失敗。拡張なし・本体直接操作を対照にする。"
+    },
+    {
+      "id": "USER-BRANCH",
+      "report": "分岐で開く新しいタブが、分岐した会話ではない",
+      "status": "SYNTHETIC_REPRODUCTION",
+      "cases": ["BRANCH-BASE-001", "BRANCH-SPLIT-001", "BRANCH-SPLIT-002", "BRANCH-SPLIT-003"],
+      "finding": "本体分岐クリックを抑止して元URLの準備列だけを作る。分岐操作が保存側へ届くか、子IDと履歴が一致するかを検査。"
+    },
+    {
+      "id": "USER-DOTS",
+      "report": "Dotsを押してもDotsのタブが開かない",
+      "status": "MISSING_INTEGRATION_CONFIRMED",
+      "cases": ["DOTS-BASE-001", "DOTS-SPLIT-001"],
+      "finding": "入口実装と専用試験がcodex/feature-pagesに残りmainに未統合。feat/dots-tabsというブランチ名は実装済みの証拠ではない。"
+    },
+    {
+      "id": "USER-PROJECT-HOME",
+      "report": "左ペインからプロジェクトホームが表示されないことがある",
+      "status": "REPORTED_NOT_YET_REPRODUCED",
+      "cases": ["PROJECT-BASE-001", "PROJECT-BASE-002", "PROJECT-SPLIT-001", "PROJECT-SPLIT-002", "PROJECT-SPLIT-003", "PROJECT-SPLIT-004", "PROJECT-SPLIT-005"],
+      "finding": "対象ID・資材・元画面切替・折りたたみ・2回再起動を検査。ホーム再訪の重複生成は別の失敗として扱い、消失報告を解決扱いにしない。"
+    },
+    {
+      "id": "USER-TITLE",
+      "report": "列タイトルの変更が本体のチャット名に反映されない",
+      "status": "COMPATIBILITY_FAILURE_LIVE_CAUSE_UNCONFIRMED",
+      "cases": ["TITLE-BASE-001", "TITLE-BASE-002", "TITLE-SPLIT-001", "TITLE-SPLIT-002", "TITLE-SPLIT-003", "TITLE-IFRAME-001"],
+      "finding": "role=groupを持たない履歴行では本体改名が成功しても拡張改名は保存側へ到達しない。現在の実サイトでのDOM一致確認は未了。"
+    }
+  ]
+}

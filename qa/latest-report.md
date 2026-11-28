@@ -1,8 +1,8 @@
 # Split View test status
-Run: 2026-11-28T00-55-23-975Z
+Run: 2026-11-28T06-01-25-429Z
 Source SHA256: aad4b5d914171c0efd0233509bb4b373d4426184bbdcc639de05d5a33337f649
 Product release: BLOCKED
-Counts: {"PASS":386,"FAIL":3,"NOT_RUN":8}
+Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 
 | ID | Layer | Status | Test |
 | --- | --- | --- | --- |
@@ -386,6 +386,32 @@ Counts: {"PASS":386,"FAIL":3,"NOT_RUN":8}
 | PROTOTYPE-186245f0ea | unintegrated-prototype | PASS | manual edits back to identical wording remain live; fresh persisted draft is ambiguous next epoch |
 | PROTOTYPE-f58730eb81 | unintegrated-prototype | PASS | atomic proposal preserves source on failed persistence and retries without duplication |
 | PROTOTYPE-77d3b61d24 | unintegrated-prototype | PASS | unstable owner identity is rejected rather than falling back to text or root URL |
+| MENU-IFRAME-001 | chromium-local-mv3 | PASS | MENU-IFRAME-001 native title menu is usable inside the same split document |
+| MENU-BASE-001 | chromium-local-mv3 | PASS | MENU-BASE-001 no extension: aria menu opens for the selected conversation |
+| MENU-SPLIT-001 | chromium-local-mv3 | PASS | MENU-SPLIT-001 split ellipsis: aria menu opens for the selected conversation |
+| MENU-BASE-002 | chromium-local-mv3 | PASS | MENU-BASE-002 no extension: title menu opens for the selected conversation |
+| MENU-SPLIT-002 | chromium-local-mv3 | FAIL | MENU-SPLIT-002 split ellipsis: title menu opens for the selected conversation |
+| MENU-BASE-003 | chromium-local-mv3 | PASS | MENU-BASE-003 no extension: pointer menu opens for the selected conversation |
+| MENU-SPLIT-003 | chromium-local-mv3 | FAIL | MENU-SPLIT-003 split ellipsis: pointer menu opens for the selected conversation |
+| BRANCH-BASE-001 | chromium-local-mv3 | PASS | BRANCH-BASE-001 no extension: native branch persists selected-message lineage and destination |
+| BRANCH-SPLIT-001 | chromium-local-mv3 | FAIL | BRANCH-SPLIT-001 native branch click opens the actual child beside the unchanged source |
+| BRANCH-SPLIT-002 | chromium-local-mv3 | PASS | BRANCH-SPLIT-002 documented preparation then native action adopts a different child ID |
+| DOTS-BASE-001 | chromium-local-mv3 | PASS | DOTS-BASE-001 no extension: Dots entry shows distinct dot identity and body |
+| BRANCH-SPLIT-003 | chromium-local-mv3 | PASS | BRANCH-SPLIT-003 mismatched native ancestry must not confirm an unrelated branch |
+| DOTS-SPLIT-001 | chromium-local-mv3 | FAIL | DOTS-SPLIT-001 Dots opens its own split tab and preserves the current chat |
+| PROJECT-BASE-001 | chromium-local-mv3 | PASS | PROJECT-BASE-001 no extension: anchor project home has matching resources |
+| PROJECT-SPLIT-001 | chromium-local-mv3 | PASS | PROJECT-SPLIT-001 anchor project home opens correct content without hiding the source |
+| PROJECT-BASE-002 | chromium-local-mv3 | PASS | PROJECT-BASE-002 no extension: spa project home has matching resources |
+| PROJECT-SPLIT-002 | chromium-local-mv3 | PASS | PROJECT-SPLIT-002 spa project home opens correct content without hiding the source |
+| PROJECT-SPLIT-003 | chromium-local-mv3 | PASS | PROJECT-SPLIT-003 project home returns after original-view toggle, fold and restore |
+| PROJECT-SPLIT-004 | chromium-local-mv3 | FAIL | PROJECT-SPLIT-004 repeated project-home entry reselects the resource instead of duplicating tabs |
+| PROJECT-SPLIT-005 | chromium-local-mv3 | PASS | PROJECT-SPLIT-005 project home and resources survive two full browser restarts |
+| TITLE-BASE-001 | chromium-local-mv3 | PASS | TITLE-BASE-001 no extension: group native rename persists to the correct chat |
+| TITLE-SPLIT-001 | chromium-local-mv3 | PASS | TITLE-SPLIT-001 group tab rename persists to native chat and preserves draft |
+| TITLE-BASE-002 | chromium-local-mv3 | PASS | TITLE-BASE-002 no extension: plain-row native rename persists to the correct chat |
+| TITLE-SPLIT-002 | chromium-local-mv3 | FAIL | TITLE-SPLIT-002 plain-row tab rename persists to native chat and preserves draft |
+| TITLE-SPLIT-003 | chromium-local-mv3 | PASS | TITLE-SPLIT-003 rejected site save does not become a successful local alias |
+| TITLE-IFRAME-001 | chromium-local-mv3 | PASS | TITLE-IFRAME-001 native plain-row rename works and propagates back to the split title |
 | NATIVE-001 | chromium-local-mv3 | PASS | NATIVE-001 extension absent: search, keyboard, menus and composer operate |
 | NATIVE-002 | chromium-local-mv3 | PASS | NATIVE-002 extension installed but disabled: native search remains usable |
 | NATIVE-003 | chromium-local-mv3 | PASS | NATIVE-003 active split: search dialog hit testing, nested dialogs and live draft preservation |
@@ -402,4 +428,9 @@ Counts: {"PASS":386,"FAIL":3,"NOT_RUN":8}
 | LIVE-UPGRADE | live-chatgpt | NOT_RUN | 旧版データを同じ専用プロファイル・拡張ID・読込先で候補へ更新し、グループ・入力の保持と権限・版を確認。 |
 | LIVE-PANES | live-chatgpt | NOT_RUN | 列追加・移動・折りたたみ・閉じる/Undo・分離/再統合・幅変更を試験用データで確認。入力・添付を破壊しない。 |
 | LIVE-IDENTITY | live-chatgpt | NOT_RUN | 試験用プロジェクト内の新規チャット、タイトル変更、ネイティブ分岐、URL確定前後、同一会話の重複防止を確認。 |
+| LIVE-DOTS | live-chatgpt | NOT_RUN | 専用アカウントの実Dots入口をクリックしDotsの独立列、表示内容、重複防止、元チャット保持を確認。入口以外の個別dot操作は別途。 |
+| LIVE-BRANCH | live-chatgpt | NOT_RUN | 合成会話の指定メッセージから本体メニューで分岐。サイト側の子会話ID・元会話ID・履歴範囲・元入力保持を照合。元会話コピーや準備列だけを成功としない。 |
+| LIVE-TITLE | live-chatgpt | NOT_RUN | 保存済みの試験会話の列タイトルを変更。本体履歴と再表示後の名前、正しい会話ID、別会話不変、入力保持を確認。 |
+| LIVE-PROJECT-HOME | live-chatgpt | NOT_RUN | 試験プロジェクト2つを左ペインから往復。ホームのID・見出し・資材を照合。元画面切替、折りたたみ、再起動後も表示を確認。 |
+| LIVE-CONVERSATION-MENU | live-chatgpt | NOT_RUN | 通常・プロジェクト会話で列の3点メニューを開き、対象会話のメニューと操作可能性を確認。取消後も未送信入力を保持。 |
 | MEM-INSTRUMENTATION | windows-process-counters | PASS | Read-only test-process memory samples were recorded |
