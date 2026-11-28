@@ -735,3 +735,18 @@ test('persisted or group-restored backups remain accessible with clipboard failu
  let details=h.a.ui().menuControls.parkedList.children[0].children[3];let selected=false;details.children[3].select=()=>{selected=true;};await details.children[4].listeners.click[0]();assert.equal(selected,true);assert.equal(restored[0].draft,'new input');
  h.a.mergeGroupPanes({panes:[{...p,draftBackups:['from group']}]});h.a.syncOverlay();details=h.a.ui().menuControls.parkedList.children[0].children[3];assert.ok(restored[0].draftBackups.includes('from group'));assert.equal(details.children[2].children.length,2);assert.equal(restored[0].draft,'new input');
 });
+
+test('known-gap recovered snapshots distinguish absent recovery UI from per-pane manual copy',async()=>{
+ const copied=[],h=harness({navigator:{clipboard:{writeText:async value=>copied.push(value)}}});
+ // Durable state after termination before the clear/backups write commits.
+ const stale={id:'stale',title:'Stale',url:Core.ORIGIN+'/c/stale001',draft:'synthetic message',visible:true};
+ h.a.init([stale]);h.a.makeOverlay();assert.equal(h.a.ui().menuControls.parkedList.children[0].children.length,3);
+ // An old group with two independent drafts and already-saved backups.
+ const sent={id:'sent',title:'Sent fixture',url:Core.ORIGIN+'/c/sent001',draft:'synthetic sent',draftBackups:['synthetic sent'],visible:true};
+ const unsent={id:'unsent',title:'Unsent fixture',url:Core.ORIGIN+'/c/unsent001',draft:'synthetic genuinely unsent',draftBackups:['synthetic genuinely unsent'],visible:true};
+ h.a.useRealRender();h.a.realRender(stale);h.a.mergeGroupPanes({panes:[sent,unsent]});h.a.syncOverlay();
+ const rows=h.a.ui().menuControls.parkedList.children;
+ for(const index of [1,2]){const details=rows[index].children[3];assert.equal(details.children[3].readOnly,true);await details.children[4].listeners.click[0]();}
+ assert.deepEqual(copied,['synthetic sent','synthetic genuinely unsent']);
+ assert.deepEqual(Array.from(h.a.state().panes,p=>p.draft),['synthetic message','synthetic sent','synthetic genuinely unsent']);
+});

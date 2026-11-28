@@ -52,6 +52,7 @@
       // Ignore the old composer until it is replaced or the user edits it.
       if(pane.draft)pane.draftBackups=[...new Set([...(pane.draftBackups||[]),pane.draft])];
       delete pane.draft;ignored=composer(doc);current=ignored;done=true;conflict=false;
+      save();
     };
     const attempt=()=>{
       navigation();
@@ -69,7 +70,17 @@
         }
         current=el;done=false;conflict=false;
       }
-      if(done)return;
+      if(done){
+        // Host-side clearing need not dispatch input or replace the editor. The
+        // workspace observes DOM mutations; persist an observed empty composer
+        // now rather than relying on pagehide during browser termination.
+        // Empty does not prove submission: keep uncertain text for manual copy.
+        if(pane.draft&&!text(el)){
+          pane.draftBackups=[...new Set([...(pane.draftBackups||[]),pane.draft])];
+          pane.draft='';conflict=false;save();
+        }
+        return;
+      }
       if(!pane.draft){done=true;return;}
       if(text(el)){
         done=true;conflict=text(el)!==pane.draft;

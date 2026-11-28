@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>ChatGPT fixture — synthetic only</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#222;background:white}aside{position:fixed;inset:0 auto 0 0;width:260px;background:#f7f7f8;padding:16px;z-index:10}aside a,aside button{display:block;margin:8px 0}main{margin-left:260px;padding:28px}header{height:50px}.thread-body{max-width:720px;margin:auto;padding:16px}.composer{margin-top:40px;border:1px solid #999;padding:16px}#prompt-textarea{min-height:70px;outline:none}button,input{font:inherit;padding:8px}#portal{position:fixed;inset:0;z-index:50;background:#0006;display:grid;place-items:center}#portal [role=dialog]{background:white;padding:28px;width:540px;max-width:90vw}#portal [role=dialog] [role=dialog]{border:2px solid blue;margin:10px;width:auto}#native-menu{position:fixed;top:60px;right:20px;background:white;border:1px solid #777;z-index:60;padding:15px}[hidden]{display:none!important}[data-message-author-role]{padding:12px;border-bottom:1px solid #ddd}#route-title{font-size:24px}
+</style></head><body>
+<aside data-testid="sidebar" id="app-shell-sidebar"><nav aria-label="チャット履歴">
+<button id="search-open">チャットを検索</button><button id="new-chat" data-testid="new-chat-button" aria-label="新しいチャット">新しいチャット</button>
+<a href="/c/fixture-a" data-title="Fixture A">Fixture A</a><a href="/c/fixture-b" data-title="Fixture B">Fixture B</a>
+<a href="/g/g-p-fixture/project">Fixture Project</a><button id="project-open">プロジェクトを作成</button><button id="profile-open">プロフィール</button>
+</nav></aside>
+<main><header><button id="model-open">モデル</button><button id="tools-open">ツール</button></header><h1 id="route-title"></h1>
+<div class="thread-body"><section id="transcript" aria-label="会話"></section><div class="composer"><div id="prompt-textarea" class="ProseMirror" role="textbox" aria-label="ChatGPT に聞く" contenteditable="true"></div><button id="send" aria-label="プロンプトを送信">送信</button><button id="fail">送信失敗を模擬</button><button id="replace">エディター交換を模擬</button><p id="send-status" role="status"></p></div></div></main>
+<script>
+// No real account, API, telemetry or remote content. This is a DOM contract fixture,
+// not a claim that the current ChatGPT frontend is completely reproduced.
+window.fixtureEvents=[];
+function modal(kind){
+ document.querySelector('#portal')?.remove();const portal=document.createElement('div');portal.id='portal';
+ portal.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+kind+'"><h2>'+kind+'</h2><input id="native-query" aria-label="検索語"><div id="native-results"></div><button id="nested">詳細</button><button id="cancel">閉じる</button></div>';
+ document.body.append(portal);const q=portal.querySelector('input');q.focus();
+ q.oninput=()=>{portal.querySelector('#native-results').innerHTML=q.value==='missing'?'<p>結果なし</p>':'<a href="/c/fixture-b" id="search-result">Fixture B</a>';};
+ portal.querySelector('#cancel').onclick=()=>{portal.remove();document.querySelector('#search-open').focus();};
+ portal.querySelector('#nested').onclick=()=>{const n=document.createElement('div');n.setAttribute('role','dialog');n.setAttribute('aria-label','詳細');n.innerHTML='<input aria-label="詳細入力"><button id="nested-close">戻る</button>';portal.firstElementChild.append(n);n.querySelector('input').focus();n.querySelector('button').onclick=()=>n.remove();};
+ portal.addEventListener('click',e=>{if(e.target.closest('#search-result'))portal.remove();});
+}
+function menu(label){document.querySelector('#native-menu')?.remove();const m=document.createElement('div');m.id='native-menu';m.setAttribute('role','menu');m.innerHTML='<button role="menuitem">'+label+'選択</button>';document.body.append(m);m.firstChild.onclick=()=>{window.fixtureEvents.push(label);m.remove();};}
+document.querySelector('#search-open').onclick=()=>modal('チャット検索');document.querySelector('#project-open').onclick=()=>modal('新規プロジェクト');
+document.querySelector('#profile-open').onclick=()=>menu('プロフィール');document.querySelector('#model-open').onclick=()=>menu('モデル');document.querySelector('#tools-open').onclick=()=>menu('ツール');
+function route(){document.querySelector('#route-title').textContent=location.pathname.includes('/project')?'Fixture Project':location.pathname.endsWith('fixture-b')?'Fixture B':location.pathname.endsWith('fixture-a')?'Fixture A':'新しいチャット';document.title=document.querySelector('#route-title').textContent;}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented)return;e.preventDefault();history.pushState({},'',a.getAttribute('href'));route();});
+document.querySelector('#new-chat').onclick=()=>{history.pushState({},'','/');route();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('#portal')?.remove();if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();modal('チャット検索');}});
+document.querySelector('#send').onclick=()=>{const editor=document.querySelector('#prompt-textarea');if(!editor.textContent)return;const m=document.createElement('article');m.dataset.messageAuthorRole='user';m.textContent=editor.textContent;document.querySelector('#transcript').append(m);window.fixtureEvents.push('sent');editor.replaceChildren();document.querySelector('#send-status').textContent='送信完了（模擬）';};
+document.querySelector('#fail').onclick=()=>{document.querySelector('#send-status').textContent='送信失敗（模擬）';};
+document.querySelector('#replace').onclick=()=>{const e=document.querySelector('#prompt-textarea');const replacement=e.cloneNode(false);e.replaceWith(replacement);};
+route();
+</script></body></html>

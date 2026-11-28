@@ -1,0 +1,35 @@
+name: Staged regression ledger
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/artifacts/playwright-browsers
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: node scripts/qa/run.mjs --automated-gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staged-qa-results
+          # Only synthetic test results and numeric counters. Never profiles.
+          path: |
+            artifacts/qa/*/report.json
+            artifacts/qa/*/report.md
+            artifacts/qa/*/memory-summary.json
+            artifacts/qa/*/memory-processes.csv
+            artifacts/qa/*/memory-js.jsonl
+          if-no-files-found: error

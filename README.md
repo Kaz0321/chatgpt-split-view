@@ -4,6 +4,10 @@ ChatGPTの複数の会話を横に並べて使うChrome拡張です。会話を�
 
 **バージョン: 1.0.19** · [更新履歴](docs/changelog.md) · [リリース検証状況](docs/release-1.0.0.md)
 
+[既知の失敗3件の再現条件と詳細](docs/qa-known-failures.md) · [公開用の再現証拠](qa/evidence/known-gaps.json)
+
+開発・検証: [段階的テストと全件台帳](docs/staged-testing.md) · [既存修正の統合照合](docs/integration-audit.md) · [メモリ計測と後続調査](docs/memory-investigation-backlog.md)。`npm run qa:run`で模擬ブラウザー・既存回帰・既知未達を集計します。未実施の実サイト受入れや既知未達が残る間は、製品の合格・配布可とは扱いません。
+
 新規プロジェクト・検索などの本体ダイアログが隠れる問題を修正した候補版です。ダイアログ表示中だけ分割UIを退避し、閉じると同じ列へ戻ります。プロジェクトホームは列で開き、設定などのページは元画面へ切り替えます。[操作別の検証範囲](docs/native-operations-audit.md)を確認してください。
 
 ## インストールと更新

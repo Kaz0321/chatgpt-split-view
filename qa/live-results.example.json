@@ -1,0 +1,17 @@
+{
+  "sourceHash": "COPY_FROM_CURRENT_AUTOMATED_REPORT_AFTER_TESTING_THIS_SOURCE",
+  "extensionVersion": "1.0.19",
+  "chromeVersion": "RECORD_ACTUAL_VERSION",
+  "testedAt": "RECORD_ACTUAL_TIME",
+  "operator": "RECORD_TEST_ENGINEER",
+  "cases": [
+    {"id":"LIVE-NATIVE","status":"NOT_RUN","result":"Not executed"},
+    {"id":"LIVE-SENT","status":"NOT_RUN","result":"Not executed"},
+    {"id":"LIVE-UNSENT","status":"NOT_RUN","result":"Not executed"},
+    {"id":"LIVE-AMBIGUOUS","status":"NOT_RUN","result":"Not executed"},
+    {"id":"LIVE-OLD-GROUP","status":"NOT_RUN","result":"Not executed"},
+    {"id":"LIVE-UPGRADE","status":"NOT_RUN","result":"Not executed"},
+    {"id":"LIVE-PANES","status":"NOT_RUN","result":"Not executed"},
+    {"id":"LIVE-IDENTITY","status":"NOT_RUN","result":"Not executed"}
+  ]
+}

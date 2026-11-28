@@ -7,6 +7,29 @@ function harness(){
  return {a:ctx.api,ctx,requests,sessions,notices,reloads:()=>reloads,cancel:()=>confirmed=false};
 }
 const tick=()=>new Promise(r=>setImmediate(r));
+
+test('observed host clear survives queued stale save then immediate restart without pagehide',async()=>{
+ const D=require('../extension/drafts.js'),P=require('../extension/persistence.js'),h=harness();
+ const area=(data={})=>({async get(key){return structuredClone(key===null?data:{[key]:data[key]});},async set(value){Object.assign(data,structuredClone(value));}});
+ const storage={local:area(),session:area()};let serial=0;const newId=()=>`fixture-${++serial}`;
+ let store=P.create(storage,newId);const claim=await store.handle({action:'load'},1);
+ const p=h.a.get().state.panes[0],el={tagName:'TEXTAREA',value:p.draft};
+ const doc={querySelector:()=>el,addEventListener(){},removeEventListener(){},defaultView:{addEventListener(){},removeEventListener(){}}};
+ const r=D.connect(doc,p,()=>h.a.safeSave());h.a.safeSave(); // stale text write remains in flight
+ el.value='';r.attempt();
+ assert.equal(h.sessions.at(-1).panes[0].draft,'');assert.equal(h.requests.length,1);
+ async function finish(index,sequence){
+  await store.handle({action:'save',id:claim.id,token:claim.token,sequence,snapshot:h.requests[index].m.snapshot},1);
+  h.requests[index].cb({ok:true});await tick();
+ }
+ await finish(0,1);assert.equal(h.requests[1].m.snapshot.panes[0].draft,'');await finish(1,2);
+ // Terminate after the acknowledged clear write, with no pagehide/capture.
+ storage.session=area();store=P.create(storage,newId);
+ const restored=await store.handle({action:'load'},20),saved=restored.snapshot.panes[0];
+ assert.equal(saved.draft,'');assert.ok(saved.draftBackups.includes('keep'));
+ const fresh={tagName:'TEXTAREA',value:''};D.connect({...doc,querySelector:()=>fresh},saved,()=>{});
+ assert.equal(fresh.value,'');assert.equal(saved.draftBackups.includes('keep'),true);
+});
 test('failed save retains newest in-flight edit and retries it without reverting',async()=>{
  const h=harness();h.a.safeSave();h.a.get().state.panes[0].draft='newest';h.a.safeSave();h.requests[0].cb({ok:false});await tick();
  assert.equal(h.a.get().pendingSnapshot.panes[0].draft,'newest');assert.equal(h.a.get().saveProblem,true);

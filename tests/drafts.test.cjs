@@ -62,6 +62,45 @@ test('initial unsupported document cannot carry a cached draft into a later supp
 function replaceComposer(h,value=''){
  const next=Object.create(Object.getPrototypeOf(h.el));Object.assign(next,{tagName:'TEXTAREA',ownerDocument:h.doc,value,dispatchEvent(e){h.events[e.type]?.({target:next});}});h.doc.querySelector=()=>next;return next;
 }
+
+test('same composer cleared without input is persisted before termination without pagehide',()=>{
+ const h=fixture('synthetic submitted text');
+ // Host clears its existing editor; the workspace mutation callback calls attempt.
+ h.el.value='';h.recovery.attempt();
+ assert.equal(h.pane.draft,'');assert.ok(h.writes.length);
+ const snapshot=JSON.parse(JSON.stringify(h.pane));
+ const restarted=fixture(snapshot.draft);
+ assert.equal(restarted.el.value,'');
+ assert.ok(snapshot.draftBackups.includes('synthetic submitted text'));
+});
+
+test('route invalidation persists before termination even when no new composer mounts',()=>{
+ const h=fixture('synthetic uncertain text');h.recovery.dispose();let key='draft:home';
+ let stored=JSON.parse(JSON.stringify(h.pane));
+ const r=D.connect(h.doc,h.pane,()=>{stored=JSON.parse(JSON.stringify(h.pane));},()=>{},()=>key);
+ key='chat:fixture123';r.navigation();
+ assert.equal(stored.draft,undefined);assert.ok(stored.draftBackups.includes('synthetic uncertain text'));
+ const restarted=fixture(stored.draft);assert.equal(restarted.el.value,'');
+});
+
+test('observed empty after failed send retains manual backup and same-text retry remains independent',()=>{
+ const a=fixture('same synthetic text'),b=fixture('same synthetic text');
+ a.el.value='';a.recovery.attempt();const count=a.writes.length;
+ a.recovery.attempt();assert.equal(a.writes.length,count);
+ assert.equal(b.pane.draft,'same synthetic text');assert.equal(b.el.value,'same synthetic text');
+ a.el.value='same synthetic text';a.events.input({target:a.el});a.recovery.attempt();
+ assert.equal(a.pane.draft,'same synthetic text');assert.ok(a.pane.draftBackups.includes('same synthetic text'));
+});
+
+test('rich editor same-node clear saves empty draft without input or insertText',()=>{
+ const h=fixture('synthetic rich text');h.recovery.dispose();
+ const node={nodeType:3,nodeValue:'synthetic rich text'};
+ const el={tagName:'DIV',isContentEditable:true,childNodes:[node],ownerDocument:h.doc};
+ h.doc.querySelector=()=>el;h.doc.execCommand=()=>{throw Error('must not insert');};
+ const r=D.connect(h.doc,h.pane,()=>h.writes.push(h.pane.draft));node.nodeValue='';r.attempt();
+ assert.equal(h.pane.draft,'');assert.deepEqual(h.pane.draftBackups,['synthetic rich text']);
+ assert.match(require('node:fs').readFileSync(require.resolve('../extension/workspace.js'),'utf8'),/observer\.observe\(doc\.documentElement, \{ childList: true, subtree: true, characterData: true/);
+});
 test('cleared submitted composer replaced before input notification never replays cached text',()=>{
  const h=fixture('', 'submitted');h.events.input({target:h.el});h.el.value='';const next=replaceComposer(h);
  h.recovery.attempt();assert.equal(next.value,'');assert.equal(h.pane.draft,'');

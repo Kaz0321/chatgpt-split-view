@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "policy": "Native ChatGPT UI must remain usable with no extension, installed/disabled, and split enabled. Synthetic results never count as live ChatGPT acceptance. Every critical gate must PASS for a product release.",
+  "requirements": [
+    {"id":"REQ-NATIVE","description":"標準の検索・検索結果・メニュー・プロジェクト・入力・元画面を拡張が隠さず操作可能に保つ","nodeFiles":["native-menu.test.cjs","workspace-regression.test.cjs","ui.test.cjs","content-layout.test.cjs"],"browserPrefix":"NATIVE-","liveIds":["LIVE-NATIVE"]},
+    {"id":"REQ-DRAFT","description":"投稿済み文を入力欄へ戻さず、未送信・不明文を失わず、他列と混ぜず、候補が増殖しない","nodeFiles":["drafts.test.cjs","recovery.test.cjs","restart-process.test.cjs","appmode.test.cjs"],"browserPrefix":"DRAFT-","additionalGate":"known-gaps","liveIds":["LIVE-SENT","LIVE-UNSENT","LIVE-AMBIGUOUS","LIVE-OLD-GROUP"]},
+    {"id":"REQ-GROUP","description":"名前付きグループ、旧グループ、重複抑止、既存の生きた入力・添付を保持","nodeFiles":["group-roundtrip.test.cjs","deduplication.test.cjs","persistence.test.cjs"],"liveIds":["LIVE-OLD-GROUP","LIVE-UPGRADE"]},
+    {"id":"REQ-PANES","description":"追加、移動、折りたたみ、遅延復元、閉じる・元に戻す、列幅、分離・再統合","nodeFiles":["reorder.test.cjs","lazy-restored.test.cjs","lifecycle.test.cjs","windows.test.cjs","file-drag.test.cjs"],"liveIds":["LIVE-PANES"]},
+    {"id":"REQ-IDENTITY","description":"プロジェクト内チャット、会話タイトル、分岐URL、同一会話判定と履歴の所有関係","nodeFiles":["core.test.cjs","title-sync.test.cjs","title-rename.test.cjs","workspace-regression.test.cjs"],"liveIds":["LIVE-IDENTITY"]},
+    {"id":"REQ-EXTENSION","description":"拡張の起動、設定、ポップアップ、保存、権限境界、配布物の整合性","nodeFiles":["background.test.cjs","options.test.cjs","popup.test.cjs","persistence.test.cjs","v05.test.cjs"],"liveIds":["LIVE-UPGRADE"]}
+  ],
+  "liveCases": [
+    {"id":"LIVE-NATIVE","steps":"拡張なしを基準に、無効・分割有効で検索の開閉、キーボード、結果選択、空結果、プロフィール、プロジェクト、元画面への復帰を確認。ダイアログの視認・クリック・フォーカスを確認。"},
+    {"id":"LIVE-SENT","steps":"アプリモードで架空文を投稿直後に閉じ、専用Chromeの完全終了・同一プロファイル起動を2回。投稿済み文が入力欄に戻らない。"},
+    {"id":"LIVE-UNSENT","steps":"未送信の架空文を入力して閉じる。完全終了・起動2回後も取得可能で、自動送信されない。"},
+    {"id":"LIVE-AMBIGUOUS","steps":"送信成否不明の状態を作り、手動回収を確認。起動2回・復元反復で候補数が増えない。再現できなければNOT_RUN。"},
+    {"id":"LIVE-OLD-GROUP","steps":"旧版で同文の別列を含むグループ保存→一方のみ送信→旧グループを復元。2回の完全終了・起動・再復元で投稿済み文の再挿入なし、未送信保持、候補の増殖なし。"},
+    {"id":"LIVE-UPGRADE","steps":"旧版データを同じ専用プロファイル・拡張ID・読込先で候補へ更新し、グループ・入力の保持と権限・版を確認。"},
+    {"id":"LIVE-PANES","steps":"列追加・移動・折りたたみ・閉じる/Undo・分離/再統合・幅変更を試験用データで確認。入力・添付を破壊しない。"},
+    {"id":"LIVE-IDENTITY","steps":"試験用プロジェクト内の新規チャット、タイトル変更、ネイティブ分岐、URL確定前後、同一会話の重複防止を確認。"}
+  ]
+}

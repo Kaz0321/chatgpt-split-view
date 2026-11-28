@@ -11,3 +11,7 @@ browser-evidence/
 screenshots/
 *.zip
 *.tar.gz
+
+artifacts/
+playwright-report/
+test-results/

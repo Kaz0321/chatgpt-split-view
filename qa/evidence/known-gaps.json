@@ -1,0 +1,103 @@
+{
+  "runId": "2026-11-28T00-55-23-975Z",
+  "sourceHash": "aad4b5d914171c0efd0233509bb4b373d4426184bbdcc639de05d5a33337f649",
+  "scenarios": [
+    {
+      "scenario": "pending-clear",
+      "before": {
+        "phase": "write",
+        "kind": "node-synthetic",
+        "writes": 3,
+        "durableFile": true,
+        "bytes": 1597,
+        "trace": [
+          "prior-draft-committed",
+          "old-write-blocked",
+          "synthetic-send-success",
+          "host-cleared",
+          "clear-observed-and-queued"
+        ],
+        "blockedWrite": true,
+        "memoryDraft": "",
+        "memoryBackups": [
+          "synthetic message"
+        ],
+        "clearWriteCompleted": false
+      },
+      "after": {
+        "phase": "read",
+        "kind": "node-synthetic",
+        "auto": "synthetic message",
+        "group": "synthetic message",
+        "backup": [],
+        "other": "synthetic message",
+        "groupBackup": [],
+        "groupOther": "synthetic message",
+        "groupOtherBackup": []
+      }
+    },
+    {
+      "scenario": "mixed-old-group",
+      "before": {
+        "phase": "write",
+        "kind": "node-synthetic",
+        "writes": 2,
+        "durableFile": true,
+        "bytes": 1755
+      },
+      "after": {
+        "phase": "read",
+        "kind": "node-synthetic",
+        "auto": "",
+        "group": "synthetic sent",
+        "backup": [
+          "synthetic sent"
+        ],
+        "other": "synthetic genuinely unsent",
+        "groupBackup": [
+          "synthetic sent"
+        ],
+        "groupOther": "synthetic genuinely unsent",
+        "groupOtherBackup": [
+          "synthetic genuinely unsent"
+        ]
+      }
+    }
+  ],
+  "gate": {
+    "gate": "distribution",
+    "results": [
+      {
+        "name": "pending clear: submitted text must not auto-restore",
+        "status": "UNMET",
+        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'synthetic message'\n- ''\n"
+      },
+      {
+        "name": "pending clear: uncertain text must remain available for manual recovery",
+        "status": "UNMET",
+        "reason": "The expression evaluated to a falsy value:\n\n  assert(pending.after.backup.includes('synthetic message'))\n"
+      },
+      {
+        "name": "pending clear: separate unsent pane survives",
+        "status": "PASS"
+      },
+      {
+        "name": "old group: submitted pane must not auto-restore sent text",
+        "status": "UNMET",
+        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'synthetic sent'\n- ''\n"
+      },
+      {
+        "name": "old group: submitted pane backup is manually available",
+        "status": "PASS"
+      },
+      {
+        "name": "old group: truly unsent pane auto-restores exactly",
+        "status": "PASS"
+      },
+      {
+        "name": "old group: unsent backup remains manually available without mixing panes",
+        "status": "PASS"
+      }
+    ]
+  }
+}

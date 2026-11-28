@@ -10,12 +10,20 @@
   "scripts": {
     "check": "node scripts/check.mjs",
     "test": "node scripts/test.mjs",
+    "test:restart": "node --test tests/restart-process.test.cjs tests/recovery.test.cjs tests/drafts.test.cjs",
+    "test:restart:gaps": "node scripts/restart-known-gaps.cjs",
     "verify": "npm run check && npm test",
     "package": "python3 scripts/package.py",
-    "package:check": "python3 scripts/package.py --check"
+    "package:check": "python3 scripts/package.py --check",
+    "test:browser": "playwright test",
+    "qa:run": "node scripts/qa/run.mjs",
+    "qa:gate": "node scripts/qa/run.mjs --gate"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/Kaz0321/chatgpt-split-view.git"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
   }
 }

@@ -1,0 +1,105 @@
+{
+  "status": "RECORDED",
+  "sampleCount": 90,
+  "intervalMs": 2000,
+  "metric": "Windows process WorkingSet64 and PrivateMemorySize64. Not Chrome Task Manager Memory footprint; working sets may double-count shared physical pages across distinct PIDs. Private bytes are committed memory, not resident RAM. No addition of JS heap to process totals. Sampled maxima can miss short peaks.",
+  "groups": {
+    "source-check/": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 0,
+      "maxBrowserPrivateSumBytes": 0,
+      "maxAllWorkingSetSumBytes": 91766784,
+      "maxAllPrivateSumBytes": 46272512,
+      "maxBrowserProcesses": 0
+    },
+    "node/": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 0,
+      "maxBrowserPrivateSumBytes": 0,
+      "maxAllWorkingSetSumBytes": 371036160,
+      "maxAllPrivateSumBytes": 162529280,
+      "maxBrowserProcesses": 0
+    },
+    "prototype/": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 0,
+      "maxBrowserPrivateSumBytes": 0,
+      "maxAllWorkingSetSumBytes": 84328448,
+      "maxAllPrivateSumBytes": 35143680,
+      "maxBrowserProcesses": 0
+    },
+    "browser/": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 0,
+      "maxBrowserPrivateSumBytes": 0,
+      "maxAllWorkingSetSumBytes": 251658240,
+      "maxAllPrivateSumBytes": 237383680,
+      "maxBrowserProcesses": 0
+    },
+    "browser/NATIVE-001": {
+      "samples": 4,
+      "maxBrowserWorkingSetSumBytes": 458342400,
+      "maxBrowserPrivateSumBytes": 216203264,
+      "maxAllWorkingSetSumBytes": 779931648,
+      "maxAllPrivateSumBytes": 599441408,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-002": {
+      "samples": 5,
+      "maxBrowserWorkingSetSumBytes": 511209472,
+      "maxBrowserPrivateSumBytes": 243388416,
+      "maxAllWorkingSetSumBytes": 784547840,
+      "maxAllPrivateSumBytes": 508289024,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-003": {
+      "samples": 8,
+      "maxBrowserWorkingSetSumBytes": 525672448,
+      "maxBrowserPrivateSumBytes": 249831424,
+      "maxAllWorkingSetSumBytes": 798175232,
+      "maxAllPrivateSumBytes": 506335232,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-004": {
+      "samples": 6,
+      "maxBrowserWorkingSetSumBytes": 498749440,
+      "maxBrowserPrivateSumBytes": 236052480,
+      "maxAllWorkingSetSumBytes": 796315648,
+      "maxAllPrivateSumBytes": 523800576,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-005": {
+      "samples": 7,
+      "maxBrowserWorkingSetSumBytes": 542101504,
+      "maxBrowserPrivateSumBytes": 266231808,
+      "maxAllWorkingSetSumBytes": 849629184,
+      "maxAllPrivateSumBytes": 558874624,
+      "maxBrowserProcesses": 9
+    },
+    "browser/DRAFT-001": {
+      "samples": 25,
+      "maxBrowserWorkingSetSumBytes": 545067008,
+      "maxBrowserPrivateSumBytes": 268562432,
+      "maxAllWorkingSetSumBytes": 857665536,
+      "maxAllPrivateSumBytes": 600530944,
+      "maxBrowserProcesses": 9
+    },
+    "browser/DRAFT-002": {
+      "samples": 18,
+      "maxBrowserWorkingSetSumBytes": 530419712,
+      "maxBrowserPrivateSumBytes": 255119360,
+      "maxAllWorkingSetSumBytes": 868757504,
+      "maxAllPrivateSumBytes": 588832768,
+      "maxBrowserProcesses": 9
+    },
+    "browser/DRAFT-003": {
+      "samples": 12,
+      "maxBrowserWorkingSetSumBytes": 476811264,
+      "maxBrowserPrivateSumBytes": 229437440,
+      "maxAllWorkingSetSumBytes": 819298304,
+      "maxAllPrivateSumBytes": 563920896,
+      "maxBrowserProcesses": 8
+    }
+  },
+  "errors": []
+}
