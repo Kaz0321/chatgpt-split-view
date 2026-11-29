@@ -15,6 +15,10 @@ Source retained privately at the project-private research archive; SHA256 `91b4f
 
 Important distinctions: Windows WorkingSet64 is **not** Chrome Task Manager's Memory footprint. Summing working sets may double-count shared physical pages even after PID deduplication. Private bytes are committed memory, not resident RAM. JS heap is not added to either total. Two-second sampled peaks may miss short bursts; the process lifetime peak is a separate counter. CDP instrumentation affects measurement; current data establishes instrumentation and synthetic-regression baselines, not real ChatGPT memory savings. No threshold is imposed before baseline variability is measured.
 
+## 2026-11-29 synthetic repetition observation
+
+The QA hardening run `2026-11-29T04-38-40-257Z` added seven collapse/reopen iterations. Loaded frames stayed at 2 and CDP Documents at 20; Nodes increased from 897 to 1636. Resume time ranged from 208.1 to 275.3 ms (median 245.6 ms). No forced GC was used, so increasing Nodes alone does not establish a retained-object leak, nor does steady frame count establish flat memory usage. Raw `browser-output/lifecycle-MEM-LOCAL-001-re-b6260-s-without-cumulative-growth/performance.json` retains every sample. The test's structural pass applies only to loaded-frame growth/release; performance releaseThreshold remains null pending cross-run variability and retention analysis. MEM-03 remains open for real-site/retained-object follow-up; no memory-saving product change was integrated.
+
 ## Follow-up task ledger
 
 | ID | Work | State | Prerequisite / acceptance |

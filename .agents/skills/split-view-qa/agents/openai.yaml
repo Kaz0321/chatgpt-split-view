@@ -1,0 +1,6 @@
+interface:
+  display_name: "Split View QA"
+  short_description: "Verify Split View candidates, regressions and evidence"
+  default_prompt: "Use $split-view-qa to verify the current candidate and repair regressions without losing first-failure evidence."
+policy:
+  allow_implicit_invocation: true

@@ -1,11 +1,14 @@
 # Split View test status
-Run: 2026-11-28T06-01-25-429Z
-Source SHA256: aad4b5d914171c0efd0233509bb4b373d4426184bbdcc639de05d5a33337f649
+Run: 2026-11-29T05-53-14-513Z
+Source SHA256: 18a5d7dae34f24114dd21146a7bbb122d5ddbfd1431e74e7799f84e91ca7ac45
 Product release: BLOCKED
-Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
+Counts: {"PASS":550,"NOT_RUN":13}
+
+実サイトの後続確認と未完了条件は [実サイト受入れ進捗](live-progress.md) を参照。
 
 | ID | Layer | Status | Test |
 | --- | --- | --- | --- |
+| QA-NEGATIVE | static | PASS | First-failure retention and real failed-attempt evidence |
 | BUILD-CHECK | static | PASS | Manifest, syntax and version consistency |
 | NODE-e9a1e1e73e1a | node-synthetic | PASS | new-chat root URL strips incidental noauth query but preserves unsupported mode links natively |
 | NODE-914f54bd1fdc | node-synthetic | PASS | project drafts accept only same-origin explicit landing routes and derive saved conversation context |
@@ -75,7 +78,7 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-9b25e0be4e0b | node-synthetic | PASS | title reader strips menu labels and decorations rather than using action aria-label |
 | NODE-60ad5912a0eb | node-synthetic | PASS | branch preparation is adjacent and idempotent; native action adopts new conversation without replacing original |
 | NODE-b9928dfb5277 | node-synthetic | PASS | unarmed or cancelled navigation is never treated as branch; authentication fails closed |
-| NODE-39af8617382c | node-synthetic | PASS | branching original native menu is redirected to safe preparation, roots rejected, source navigation not overwritten |
+| NODE-39af8617382c | node-synthetic | PASS | unidentified native branch stays native, roots rejected, source navigation not overwritten |
 | NODE-808d07aeeb49 | node-synthetic | PASS | pending branch and its drafts survive persistence without merging into original; no branch action is persisted |
 | NODE-0560c5f7f7bb | node-synthetic | PASS | existing branch is reused and reordered, preparation input remains untouched |
 | NODE-e44640b15386 | node-synthetic | PASS | expired branch, cancel URL import and removed source never alter original or finish preparation |
@@ -93,7 +96,7 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-d86b742cb642 | node-synthetic | PASS | native attribution recovers missed and expired branch clicks without reloading either document |
 | NODE-90efdc8a321a | node-synthetic | PASS | native reconciliation rejects generic links, wrong source, wrong current container and ambiguous roots |
 | NODE-ab290a4cb7a2 | node-synthetic | PASS | verified attribution still refuses source navigation or source removal |
-| NODE-0bfae2d8898d | node-synthetic | PASS | observed nested branch submenu stays native and new-chat leaf is intercepted and armed |
+| NODE-0bfae2d8898d | node-synthetic | PASS | unidentified branch leaf is not swallowed while preparation action stays native and armed |
 | NODE-9b7a3aec09d1 | node-synthetic | PASS | periodic native sync promotes provisional branch URL to saved URL without a DOM mutation |
 | NODE-5859e0f1842d | node-synthetic | PASS | armed but unrelated navigation is not accepted without native branch attribution |
 | NODE-ca7b0579b645 | node-synthetic | PASS | inaccessible or non-conversation preparation does not claim the source URL is displayed |
@@ -130,6 +133,8 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-6bbfdfbdd40e | node-synthetic | PASS | a nested scroll container contributes its gutter without counting borders twice |
 | NODE-1f08f073f209 | node-synthetic | PASS | split detector requires explicit visible native trailing panel, never text or generic popup |
 | NODE-f635facb0fed | node-synthetic | PASS | document review right tabpanel expands even when trailing-sidebar flag is false |
+| NODE-edc065c4fd09 | node-synthetic | PASS | Dots resources have separate canonical identities and reject foreign or mode-bearing URLs |
+| NODE-4510dbf8be0c | node-synthetic | PASS | Dots restoration deduplicates resources without merging conversations or their drafts |
 | NODE-04bb720e984f | node-synthetic | PASS | native width migration and lock remain typed and survive workspace restoration |
 | NODE-bce309ab73bb | node-synthetic | PASS | only ChatGPT conversation URLs pass |
 | NODE-0ee95efdabec | node-synthetic | PASS | settings are bounded, privacy-preserving and typed |
@@ -156,11 +161,11 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-211c87659026 | node-synthetic | PASS | GPT resources survive durable snapshot and reload with separate conversation identity |
 | NODE-3638d1593118 | node-synthetic | PASS | legacy parked group panes remain recoverable without creating new parked duplicates |
 | NODE-35aa71ce7114 | node-synthetic | PASS | incoming deduplication adopts native saved route through draft ownership guard |
-| NODE-3ad274eaab91 | node-synthetic | PASS | textarea draft is restored exactly once without sending or reloading |
+| NODE-3ad274eaab91 | node-synthetic | PASS | saved textarea text is recovered once without insertion, sending or reloading |
 | NODE-631eebda5313 | node-synthetic | PASS | input and pagehide save text locally, including intentional clearing |
 | NODE-c4dea8a02adf | node-synthetic | PASS | existing native draft is not overwritten and saved backup survives pagehide |
 | NODE-f0855f8f5a03 | node-synthetic | PASS | other input fields, attachments and transcripts are not captured |
-| NODE-675685cc7e76 | node-synthetic | PASS | late hydration restores when composer becomes available; cleanup releases listeners |
+| NODE-675685cc7e76 | node-synthetic | PASS | late hydration retains recovery without inserting; cleanup releases listeners |
 | NODE-65c8cb891dd0 | node-synthetic | PASS | duplicate IDs repaired, parked order widths and distinct new-chat drafts survive session restore |
 | NODE-28b3d07d332c | node-synthetic | PASS | legacy sessions migrate and malformed entries do not misalign draft owners |
 | NODE-2ad0268f119b | node-synthetic | PASS | separate workspace snapshots do not share objects or overwrite draft data |
@@ -183,7 +188,7 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-fc780605a484 | node-synthetic | PASS | observed clear input persists empty draft; failed send without clear preserves retry text |
 | NODE-25c95def22e5 | node-synthetic | PASS | late old input event and early edit in replacement preserve the newest user edit |
 | NODE-1d8ce4554166 | node-synthetic | PASS | replacement retains unobserved old composer edits in backup and never touches file objects |
-| NODE-6153052f3820 | node-synthetic | PASS | rich editor replacement does not issue insertText again after send-like clearing |
+| NODE-6153052f3820 | node-synthetic | PASS | rich editor recovery and replacement never issue insertText |
 | NODE-319ba9cf07dd | node-synthetic | PASS | workspace does not synthesize attachment drag events or retain the rejected coordinator |
 | NODE-5e195f6bf609 | node-synthetic | PASS | real initialization + group save/merge + reload preserves legacy drafts and protects original group |
 | NODE-8b4e47d86580 | node-synthetic | PASS | group restore cancellation and real storage failure retain the live document and latest draft |
@@ -200,11 +205,19 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-c4986b6d6046 | node-synthetic | PASS | padding defaults to 12, bounds 0..12 and preserves independent width |
 | NODE-1486dd9e6a44 | node-synthetic | PASS | compact padding 0 and 12 preserve content width and never enlarge native padding |
 | NODE-90e42b9d38b9 | node-synthetic | PASS | fold retains exact iframe, unsent draft, position and original width |
-| NODE-2284573e2325 | node-synthetic | PASS | close destroys frame, disconnects resources and removes all map references |
+| NODE-2284573e2325 | node-synthetic | PASS | close retains one document for 30 second Undo then disconnects resources and removes all references |
 | NODE-9868fe279920 | node-synthetic | PASS | close never asks for confirmation even if confirm would reject |
 | NODE-82f7c8e25cb0 | node-synthetic | PASS | closed session contains only metadata and restores with a fresh document |
 | NODE-3df5064036f3 | node-synthetic | PASS | folded pane can be closed and history survives normalization |
 | NODE-dff24702364a | node-synthetic | PASS | history is bounded to 200 metadata records |
+| NODE-73d632dfd7d8 | node-synthetic | PASS | Undo restores exact pane object and iframe and cancels pending release |
+| NODE-051121a6a7da | node-synthetic | PASS | next close releases prior retained document before owning only the newest Undo slot |
+| NODE-751b201487d8 | node-synthetic | PASS | live acceptance rejects self-declared PASS without native observations and candidate artifact identity |
+| NODE-18b5e96c772e | node-synthetic | PASS | LIVE runner rejects auto-post using independent history and paired ownership |
+| NODE-7f6af13af20a | node-synthetic | PASS | LIVE runner rejects delayed-history-auto-post using independent history and paired ownership |
+| NODE-6abe64be9ddd | node-synthetic | PASS | LIVE runner rejects wrong-owner using independent history and paired ownership |
+| NODE-90a2990cf6a0 | node-synthetic | PASS | LIVE runner always closes owned browser after capture failure and retains lock after close failure |
+| NODE-d8e31362ed2f | node-synthetic | PASS | LIVE branch cannot use ordinary sidebar history as native parent lineage |
 | NODE-8cf461609c69 | node-synthetic | PASS | native menu button and nested action link stay native |
 | NODE-8ff69f342bcb | node-synthetic | PASS | native menuitem button and nested action link stay native |
 | NODE-c7ff69d85213 | node-synthetic | PASS | native menuitemcheckbox button and nested action link stay native |
@@ -238,6 +251,10 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-dc0752e42dc0 | node-synthetic | PASS | HTML dialog without explicit ARIA role protects project and new-chat actions |
 | NODE-148368d14d5e | node-synthetic | PASS | canonical project slugs and conversation aliases do not create or select duplicate routes |
 | NODE-350c00054059 | node-synthetic | PASS | mode-bearing home navigation reveals original page rather than covering it |
+| NODE-8089886056ba | node-synthetic | PASS | native comparison never blames the extension when the baseline fails |
+| NODE-0891d3687321 | node-synthetic | PASS | native comparison does not pass an unexecuted split mode |
+| NODE-b0bd3b90b696 | node-synthetic | PASS | native comparison detects installed-disabled as well as enabled regressions |
+| NODE-38c460c8d8b9 | node-synthetic | PASS | native comparison requires three passing operation oracles |
 | NODE-c6799b03c082 | node-synthetic | PASS | padding edits save independently and reset remains a pending change until saved |
 | NODE-3be760ba6729 | node-synthetic | PASS | padding rejects out-of-range, empty and fractional inputs without writes |
 | NODE-2299e20f564f | node-synthetic | PASS | settings export never includes conversation data or unknown properties |
@@ -257,6 +274,8 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-ed3ea5939500 | node-synthetic | PASS | browser script initializes through CGWWCore without CommonJS or inline handlers |
 | NODE-18eb026635cd | node-synthetic | PASS | layout settings moved to options persist and invalid pane widths are rejected |
 | NODE-5d525d410ea3 | node-synthetic | PASS | standard width reset can be discarded and saved without changing other preferences |
+| NODE-69480e10d906 | node-synthetic | PASS | BOUNDARY manifest grants only local storage and top-frame ChatGPT scope |
+| NODE-d348c02bccba | node-synthetic | PASS | BOUNDARY malformed and foreign navigation cannot become a conversation |
 | NODE-afb16c848720 | node-synthetic | PASS | browser restart with empty session storage restores ordered panes, selection, settings, drafts and closed metadata |
 | NODE-12c5dd5a13f6 | node-synthetic | PASS | automatic restore isolates host pages and concurrently opened tabs claim different saved workspaces |
 | NODE-46026d57ecbf | node-synthetic | PASS | duplicate browser tab receives isolated ID and does not overwrite original |
@@ -284,12 +303,16 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-0990b43a8c80 | node-synthetic | PASS | options rejection is visible and does not corrupt workspace state |
 | NODE-f6fe517efea1 | node-synthetic | PASS | browser branch initializes with normal promise APIs and no CommonJS |
 | NODE-9279fc3c8d8b | node-synthetic | PASS | static popup is CSP-compatible, accessible, and uses native forms rather than inline handlers |
+| NODE-653baf4ba92b | node-synthetic | PASS | QA preserves first failure even when retry succeeds |
+| NODE-e103996c6c52 | node-synthetic | PASS | QA fails closed on missing required cases, duplicate IDs and skips |
+| NODE-2e7bf0ca6f46 | node-synthetic | PASS | QA automated gate excludes live and prototype but never hides product failures |
+| NODE-c3754f8535f5 | node-synthetic | PASS | QA evidence records configuration and dependency changes in suite hash |
 | NODE-763392cddb80 | node-synthetic | PASS | observed host clear survives queued stale save then immediate restart without pagehide |
 | NODE-1b8d790bcc16 | node-synthetic | PASS | failed save retains newest in-flight edit and retries it without reverting |
 | NODE-a85974629174 | node-synthetic | PASS | switch cancellation leaves current session and documents untouched |
 | NODE-356c0011ed9a | node-synthetic | PASS | switch waits for save and keeps current workspace on failed save or missing target |
 | NODE-09446e5320ed | node-synthetic | PASS | switch captures edits during target read and only reloads after final successful save |
-| NODE-6f93ae4c643d | node-synthetic | PASS | close frees resource immediately; undo restores draft/backups/order but history stays metadata-only |
+| NODE-6f93ae4c643d | node-synthetic | PASS | close retains live resource for Undo; restores draft/backups/order while history stays metadata-only |
 | NODE-42489f752c0b | node-synthetic | PASS | expired undo does nothing and full history restore explains remedy without consuming history |
 | NODE-94af26ea4fa8 | node-synthetic | PASS | missing storage callback times out, retains pending state and can reacquire a writer for retry |
 | NODE-7574e40a621d | node-synthetic | PASS | new workspace saves old state first and uses a distinct empty workspace identifier |
@@ -303,7 +326,17 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-edb05802c8c2 | node-synthetic | PASS | Alt arrow keyboard reorder preserves hidden pane and moves selected visible pane |
 | NODE-a0badc2900de | node-synthetic | PASS | restart gate proves v1.0.19 replay and corrected disk/process roundtrip |
 | NODE-6e8d608888e2 | node-synthetic | PASS | restart controls retain unsent and failed/cancelled text; empty failure is manually recoverable |
-| NODE-86c51cc8a4e7 | node-synthetic | PASS | restart limits remain explicit: old group and pre-observation shutdown can replay |
+| NODE-86c51cc8a4e7 | node-synthetic | PASS | old group and pre-observation shutdown retain text for recovery without replay |
+| NODE-2f71e6df1ae9 | node-synthetic | PASS | SEQUENCE-1 delayed/failed saves preserve ownership, order and durable recovery |
+| NODE-17a3f1c6b8e6 | node-synthetic | PASS | SEQUENCE-7 delayed/failed saves preserve ownership, order and durable recovery |
+| NODE-74619cd24343 | node-synthetic | PASS | SEQUENCE-19 delayed/failed saves preserve ownership, order and durable recovery |
+| NODE-725f6634e11f | node-synthetic | PASS | SEQUENCE-83 delayed/failed saves preserve ownership, order and durable recovery |
+| NODE-7a3f732a98ae | node-synthetic | PASS | SEQUENCE-271 delayed/failed saves preserve ownership, order and durable recovery |
+| NODE-6ed5b8ca04e6 | node-synthetic | PASS | SEQUENCE-1024 delayed/failed saves preserve ownership, order and durable recovery |
+| NODE-030745324e25 | node-synthetic | PASS | SEQUENCE-20261129 delayed/failed saves preserve ownership, order and durable recovery |
+| NODE-691cab48f4fc | node-synthetic | PASS | SEQUENCE-4294967295 delayed/failed saves preserve ownership, order and durable recovery |
+| NODE-a8edd6c4ad03 | node-synthetic | PASS | fresh inline header editor saves once and verifies the correct sidebar title |
+| NODE-b115aae06689 | node-synthetic | PASS | inline editor rejects stale, wrong-title, readonly and interrupted edits |
 | NODE-f820754dbf20 | node-synthetic | PASS | savedKey admits saved first-party chats and rejects non-chat/provisional/foreign URLs |
 | NODE-fd3943253d4b | node-synthetic | PASS | successful rename uses Enter, fresh menu/dialog, native value events and exact row acknowledgement |
 | NODE-35c3abfe5ee2 | node-synthetic | PASS | verified project saved routes share canonical chat identity, including slug and UUID normalization |
@@ -372,12 +405,12 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | NODE-26878ff0e9c9 | node-synthetic | PASS | unknown conversation keeps outer limit explicit and same frame can become detected later |
 | NODE-bdad860d4cc5 | node-synthetic | PASS | content measurement coalesces repeated events into one timer |
 | NODE-7a10a01a4cd7 | node-synthetic | PASS | embedded boundary treatment is removed when navigation is shown again |
-| GAP-001 | node-synthetic | FAIL | pending clear: submitted text must not auto-restore |
-| GAP-002 | node-synthetic | FAIL | pending clear: uncertain text must remain available for manual recovery |
-| GAP-003 | node-synthetic | PASS | pending clear: separate unsent pane survives |
-| GAP-004 | node-synthetic | FAIL | old group: submitted pane must not auto-restore sent text |
+| GAP-001 | node-synthetic | PASS | pending clear: submitted text must not auto-restore |
+| GAP-002 | node-synthetic | PASS | pending clear: uncertain text must remain available for manual recovery |
+| GAP-003 | node-synthetic | PASS | pending clear: separate unsent pane remains recoverable without replay |
+| GAP-004 | node-synthetic | PASS | old group: submitted pane must not auto-restore sent text |
 | GAP-005 | node-synthetic | PASS | old group: submitted pane backup is manually available |
-| GAP-006 | node-synthetic | PASS | old group: truly unsent pane auto-restores exactly |
+| GAP-006 | node-synthetic | PASS | old group: truly unsent pane remains recoverable without replay |
 | GAP-007 | node-synthetic | PASS | old group: unsent backup remains manually available without mixing panes |
 | PROTOTYPE-a2bf9e6456 | unintegrated-prototype | PASS | before send and acknowledged send before clear/save yield byte-identical durable snapshots |
 | PROTOTYPE-3d6ca6dafa | unintegrated-prototype | PASS | second startup and repeated old-group import have stable candidate counts and bytes |
@@ -386,32 +419,122 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | PROTOTYPE-186245f0ea | unintegrated-prototype | PASS | manual edits back to identical wording remain live; fresh persisted draft is ambiguous next epoch |
 | PROTOTYPE-f58730eb81 | unintegrated-prototype | PASS | atomic proposal preserves source on failed persistence and retries without duplication |
 | PROTOTYPE-77d3b61d24 | unintegrated-prototype | PASS | unstable owner identity is rejected rather than falling back to text or root URL |
+| EVIDENCE-001 | chromium-local-mv3 | PASS | EVIDENCE-001 traces include new windows and every full context restart |
+| TITLE-SPLIT-004 | chromium-local-mv3 | PASS | TITLE-SPLIT-004 current inline header rename persists without changing other chats or drafts |
+| BRANCH-SPLIT-004 | chromium-local-mv3 | PASS | BRANCH-SPLIT-004 current keyed turns and pointer menus keep the source and select the exact turn |
 | MENU-IFRAME-001 | chromium-local-mv3 | PASS | MENU-IFRAME-001 native title menu is usable inside the same split document |
 | MENU-BASE-001 | chromium-local-mv3 | PASS | MENU-BASE-001 no extension: aria menu opens for the selected conversation |
 | MENU-SPLIT-001 | chromium-local-mv3 | PASS | MENU-SPLIT-001 split ellipsis: aria menu opens for the selected conversation |
 | MENU-BASE-002 | chromium-local-mv3 | PASS | MENU-BASE-002 no extension: title menu opens for the selected conversation |
-| MENU-SPLIT-002 | chromium-local-mv3 | FAIL | MENU-SPLIT-002 split ellipsis: title menu opens for the selected conversation |
+| MENU-SPLIT-002 | chromium-local-mv3 | PASS | MENU-SPLIT-002 split ellipsis: title menu opens for the selected conversation |
 | MENU-BASE-003 | chromium-local-mv3 | PASS | MENU-BASE-003 no extension: pointer menu opens for the selected conversation |
-| MENU-SPLIT-003 | chromium-local-mv3 | FAIL | MENU-SPLIT-003 split ellipsis: pointer menu opens for the selected conversation |
+| MENU-SPLIT-003 | chromium-local-mv3 | PASS | MENU-SPLIT-003 split ellipsis: pointer menu opens for the selected conversation |
+| MENU-BASE-004 | chromium-local-mv3 | PASS | MENU-BASE-004 no extension: actions-ja menu opens for the selected conversation |
+| MENU-SPLIT-004 | chromium-local-mv3 | PASS | MENU-SPLIT-004 split ellipsis: actions-ja menu opens for the selected conversation |
+| MENU-BASE-005 | chromium-local-mv3 | PASS | MENU-BASE-005 no extension: actions-en menu opens for the selected conversation |
+| MENU-SPLIT-005 | chromium-local-mv3 | PASS | MENU-SPLIT-005 split ellipsis: actions-en menu opens for the selected conversation |
 | BRANCH-BASE-001 | chromium-local-mv3 | PASS | BRANCH-BASE-001 no extension: native branch persists selected-message lineage and destination |
-| BRANCH-SPLIT-001 | chromium-local-mv3 | FAIL | BRANCH-SPLIT-001 native branch click opens the actual child beside the unchanged source |
+| BRANCH-SPLIT-001 | chromium-local-mv3 | PASS | BRANCH-SPLIT-001 native branch click opens the actual child beside the unchanged source |
 | BRANCH-SPLIT-002 | chromium-local-mv3 | PASS | BRANCH-SPLIT-002 documented preparation then native action adopts a different child ID |
 | DOTS-BASE-001 | chromium-local-mv3 | PASS | DOTS-BASE-001 no extension: Dots entry shows distinct dot identity and body |
 | BRANCH-SPLIT-003 | chromium-local-mv3 | PASS | BRANCH-SPLIT-003 mismatched native ancestry must not confirm an unrelated branch |
-| DOTS-SPLIT-001 | chromium-local-mv3 | FAIL | DOTS-SPLIT-001 Dots opens its own split tab and preserves the current chat |
+| DOTS-SPLIT-001 | chromium-local-mv3 | PASS | DOTS-SPLIT-001 Dots opens its own split tab and preserves the current chat |
 | PROJECT-BASE-001 | chromium-local-mv3 | PASS | PROJECT-BASE-001 no extension: anchor project home has matching resources |
 | PROJECT-SPLIT-001 | chromium-local-mv3 | PASS | PROJECT-SPLIT-001 anchor project home opens correct content without hiding the source |
 | PROJECT-BASE-002 | chromium-local-mv3 | PASS | PROJECT-BASE-002 no extension: spa project home has matching resources |
 | PROJECT-SPLIT-002 | chromium-local-mv3 | PASS | PROJECT-SPLIT-002 spa project home opens correct content without hiding the source |
 | PROJECT-SPLIT-003 | chromium-local-mv3 | PASS | PROJECT-SPLIT-003 project home returns after original-view toggle, fold and restore |
-| PROJECT-SPLIT-004 | chromium-local-mv3 | FAIL | PROJECT-SPLIT-004 repeated project-home entry reselects the resource instead of duplicating tabs |
+| PROJECT-SPLIT-004 | chromium-local-mv3 | PASS | PROJECT-SPLIT-004 repeated project-home entry reselects the resource instead of duplicating tabs |
 | PROJECT-SPLIT-005 | chromium-local-mv3 | PASS | PROJECT-SPLIT-005 project home and resources survive two full browser restarts |
 | TITLE-BASE-001 | chromium-local-mv3 | PASS | TITLE-BASE-001 no extension: group native rename persists to the correct chat |
 | TITLE-SPLIT-001 | chromium-local-mv3 | PASS | TITLE-SPLIT-001 group tab rename persists to native chat and preserves draft |
 | TITLE-BASE-002 | chromium-local-mv3 | PASS | TITLE-BASE-002 no extension: plain-row native rename persists to the correct chat |
-| TITLE-SPLIT-002 | chromium-local-mv3 | FAIL | TITLE-SPLIT-002 plain-row tab rename persists to native chat and preserves draft |
+| TITLE-SPLIT-002 | chromium-local-mv3 | PASS | TITLE-SPLIT-002 plain-row tab rename persists to native chat and preserves draft |
 | TITLE-SPLIT-003 | chromium-local-mv3 | PASS | TITLE-SPLIT-003 rejected site save does not become a successful local alias |
 | TITLE-IFRAME-001 | chromium-local-mv3 | PASS | TITLE-IFRAME-001 native plain-row rename works and propagates back to the split title |
+| MV3-001 | chromium-local-mv3 | PASS | MV3-001 worker termination resumes durable saving and cold reload preserves recovery |
+| MEM-LOCAL-001 | chromium-local-mv3 | PASS | MEM-LOCAL-001 repeated pane collapse and close release loaded frames without cumulative growth |
+| NATIVE-BASE-RENAME | chromium-local-mv3 | PASS | NATIVE-BASE-RENAME identical native UI contract (BASE) |
+| NATIVE-BASE-BRANCH | chromium-local-mv3 | PASS | NATIVE-BASE-BRANCH identical native UI contract (BASE) |
+| NATIVE-BASE-TAB-FOCUS | chromium-local-mv3 | PASS | NATIVE-BASE-TAB-FOCUS identical native UI contract (BASE) |
+| NATIVE-BASE-BACK-FORWARD | chromium-local-mv3 | PASS | NATIVE-BASE-BACK-FORWARD identical native UI contract (BASE) |
+| NATIVE-BASE-NEW-CHAT | chromium-local-mv3 | PASS | NATIVE-BASE-NEW-CHAT identical native UI contract (BASE) |
+| NATIVE-BASE-SEARCH-CANCEL | chromium-local-mv3 | PASS | NATIVE-BASE-SEARCH-CANCEL identical native UI contract (BASE) |
+| NATIVE-BASE-SEARCH-SELECT | chromium-local-mv3 | PASS | NATIVE-BASE-SEARCH-SELECT identical native UI contract (BASE) |
+| NATIVE-BASE-KEYBOARD-MENU | chromium-local-mv3 | PASS | NATIVE-BASE-KEYBOARD-MENU identical native UI contract (BASE) |
+| NATIVE-BASE-SETTINGS | chromium-local-mv3 | PASS | NATIVE-BASE-SETTINGS identical native UI contract (BASE) |
+| NATIVE-BASE-MODEL | chromium-local-mv3 | PASS | NATIVE-BASE-MODEL identical native UI contract (BASE) |
+| NATIVE-BASE-TOOL | chromium-local-mv3 | PASS | NATIVE-BASE-TOOL identical native UI contract (BASE) |
+| NATIVE-BASE-SEND-BUTTON | chromium-local-mv3 | PASS | NATIVE-BASE-SEND-BUTTON identical native UI contract (BASE) |
+| NATIVE-BASE-SEND-ENTER | chromium-local-mv3 | PASS | NATIVE-BASE-SEND-ENTER identical native UI contract (BASE) |
+| NATIVE-BASE-MULTILINE | chromium-local-mv3 | PASS | NATIVE-BASE-MULTILINE identical native UI contract (BASE) |
+| NATIVE-BASE-UPLOAD | chromium-local-mv3 | PASS | NATIVE-BASE-UPLOAD identical native UI contract (BASE) |
+| NATIVE-BASE-EDIT | chromium-local-mv3 | PASS | NATIVE-BASE-EDIT identical native UI contract (BASE) |
+| NATIVE-BASE-COPY | chromium-local-mv3 | PASS | NATIVE-BASE-COPY identical native UI contract (BASE) |
+| NATIVE-BASE-FEEDBACK | chromium-local-mv3 | PASS | NATIVE-BASE-FEEDBACK identical native UI contract (BASE) |
+| NATIVE-BASE-SHARE | chromium-local-mv3 | PASS | NATIVE-BASE-SHARE identical native UI contract (BASE) |
+| NATIVE-BASE-ARCHIVE | chromium-local-mv3 | PASS | NATIVE-BASE-ARCHIVE identical native UI contract (BASE) |
+| NATIVE-BASE-DELETE | chromium-local-mv3 | PASS | NATIVE-BASE-DELETE identical native UI contract (BASE) |
+| NATIVE-BASE-GPTS | chromium-local-mv3 | PASS | NATIVE-BASE-GPTS identical native UI contract (BASE) |
+| NATIVE-BASE-LIBRARY | chromium-local-mv3 | PASS | NATIVE-BASE-LIBRARY identical native UI contract (BASE) |
+| NATIVE-BASE-HISTORY | chromium-local-mv3 | PASS | NATIVE-BASE-HISTORY identical native UI contract (BASE) |
+| NATIVE-BASE-PROJECT | chromium-local-mv3 | PASS | NATIVE-BASE-PROJECT identical native UI contract (BASE) |
+| NATIVE-OFF-RENAME | chromium-local-mv3 | PASS | NATIVE-OFF-RENAME identical native UI contract (OFF) |
+| NATIVE-OFF-BRANCH | chromium-local-mv3 | PASS | NATIVE-OFF-BRANCH identical native UI contract (OFF) |
+| NATIVE-OFF-TAB-FOCUS | chromium-local-mv3 | PASS | NATIVE-OFF-TAB-FOCUS identical native UI contract (OFF) |
+| NATIVE-OFF-BACK-FORWARD | chromium-local-mv3 | PASS | NATIVE-OFF-BACK-FORWARD identical native UI contract (OFF) |
+| NATIVE-OFF-NEW-CHAT | chromium-local-mv3 | PASS | NATIVE-OFF-NEW-CHAT identical native UI contract (OFF) |
+| NATIVE-OFF-SEARCH-CANCEL | chromium-local-mv3 | PASS | NATIVE-OFF-SEARCH-CANCEL identical native UI contract (OFF) |
+| NATIVE-OFF-SEARCH-SELECT | chromium-local-mv3 | PASS | NATIVE-OFF-SEARCH-SELECT identical native UI contract (OFF) |
+| NATIVE-OFF-KEYBOARD-MENU | chromium-local-mv3 | PASS | NATIVE-OFF-KEYBOARD-MENU identical native UI contract (OFF) |
+| NATIVE-OFF-SETTINGS | chromium-local-mv3 | PASS | NATIVE-OFF-SETTINGS identical native UI contract (OFF) |
+| NATIVE-OFF-MODEL | chromium-local-mv3 | PASS | NATIVE-OFF-MODEL identical native UI contract (OFF) |
+| NATIVE-OFF-TOOL | chromium-local-mv3 | PASS | NATIVE-OFF-TOOL identical native UI contract (OFF) |
+| NATIVE-OFF-SEND-BUTTON | chromium-local-mv3 | PASS | NATIVE-OFF-SEND-BUTTON identical native UI contract (OFF) |
+| NATIVE-OFF-SEND-ENTER | chromium-local-mv3 | PASS | NATIVE-OFF-SEND-ENTER identical native UI contract (OFF) |
+| NATIVE-OFF-MULTILINE | chromium-local-mv3 | PASS | NATIVE-OFF-MULTILINE identical native UI contract (OFF) |
+| NATIVE-OFF-UPLOAD | chromium-local-mv3 | PASS | NATIVE-OFF-UPLOAD identical native UI contract (OFF) |
+| NATIVE-OFF-EDIT | chromium-local-mv3 | PASS | NATIVE-OFF-EDIT identical native UI contract (OFF) |
+| NATIVE-OFF-COPY | chromium-local-mv3 | PASS | NATIVE-OFF-COPY identical native UI contract (OFF) |
+| NATIVE-OFF-FEEDBACK | chromium-local-mv3 | PASS | NATIVE-OFF-FEEDBACK identical native UI contract (OFF) |
+| NATIVE-OFF-SHARE | chromium-local-mv3 | PASS | NATIVE-OFF-SHARE identical native UI contract (OFF) |
+| NATIVE-OFF-ARCHIVE | chromium-local-mv3 | PASS | NATIVE-OFF-ARCHIVE identical native UI contract (OFF) |
+| NATIVE-OFF-DELETE | chromium-local-mv3 | PASS | NATIVE-OFF-DELETE identical native UI contract (OFF) |
+| NATIVE-OFF-GPTS | chromium-local-mv3 | PASS | NATIVE-OFF-GPTS identical native UI contract (OFF) |
+| NATIVE-OFF-LIBRARY | chromium-local-mv3 | PASS | NATIVE-OFF-LIBRARY identical native UI contract (OFF) |
+| NATIVE-OFF-HISTORY | chromium-local-mv3 | PASS | NATIVE-OFF-HISTORY identical native UI contract (OFF) |
+| NATIVE-OFF-PROJECT | chromium-local-mv3 | PASS | NATIVE-OFF-PROJECT identical native UI contract (OFF) |
+| NATIVE-ON-RENAME | chromium-local-mv3 | PASS | NATIVE-ON-RENAME identical native UI contract (ON) |
+| NATIVE-ON-BRANCH | chromium-local-mv3 | PASS | NATIVE-ON-BRANCH identical native UI contract (ON) |
+| NATIVE-ON-TAB-FOCUS | chromium-local-mv3 | PASS | NATIVE-ON-TAB-FOCUS identical native UI contract (ON) |
+| NATIVE-ON-BACK-FORWARD | chromium-local-mv3 | PASS | NATIVE-ON-BACK-FORWARD identical native UI contract (ON) |
+| NATIVE-ON-NEW-CHAT | chromium-local-mv3 | PASS | NATIVE-ON-NEW-CHAT identical native UI contract (ON) |
+| NATIVE-ON-SEARCH-CANCEL | chromium-local-mv3 | PASS | NATIVE-ON-SEARCH-CANCEL identical native UI contract (ON) |
+| NATIVE-ON-SEARCH-SELECT | chromium-local-mv3 | PASS | NATIVE-ON-SEARCH-SELECT identical native UI contract (ON) |
+| NATIVE-ON-KEYBOARD-MENU | chromium-local-mv3 | PASS | NATIVE-ON-KEYBOARD-MENU identical native UI contract (ON) |
+| NATIVE-ON-SETTINGS | chromium-local-mv3 | PASS | NATIVE-ON-SETTINGS identical native UI contract (ON) |
+| NATIVE-ON-MODEL | chromium-local-mv3 | PASS | NATIVE-ON-MODEL identical native UI contract (ON) |
+| NATIVE-ON-TOOL | chromium-local-mv3 | PASS | NATIVE-ON-TOOL identical native UI contract (ON) |
+| NATIVE-ON-SEND-BUTTON | chromium-local-mv3 | PASS | NATIVE-ON-SEND-BUTTON identical native UI contract (ON) |
+| NATIVE-ON-SEND-ENTER | chromium-local-mv3 | PASS | NATIVE-ON-SEND-ENTER identical native UI contract (ON) |
+| NATIVE-ON-MULTILINE | chromium-local-mv3 | PASS | NATIVE-ON-MULTILINE identical native UI contract (ON) |
+| NATIVE-ON-UPLOAD | chromium-local-mv3 | PASS | NATIVE-ON-UPLOAD identical native UI contract (ON) |
+| NATIVE-ON-EDIT | chromium-local-mv3 | PASS | NATIVE-ON-EDIT identical native UI contract (ON) |
+| NATIVE-ON-COPY | chromium-local-mv3 | PASS | NATIVE-ON-COPY identical native UI contract (ON) |
+| NATIVE-ON-FEEDBACK | chromium-local-mv3 | PASS | NATIVE-ON-FEEDBACK identical native UI contract (ON) |
+| NATIVE-ON-SHARE | chromium-local-mv3 | PASS | NATIVE-ON-SHARE identical native UI contract (ON) |
+| NATIVE-ON-ARCHIVE | chromium-local-mv3 | PASS | NATIVE-ON-ARCHIVE identical native UI contract (ON) |
+| NATIVE-ON-DELETE | chromium-local-mv3 | PASS | NATIVE-ON-DELETE identical native UI contract (ON) |
+| NATIVE-ON-GPTS | chromium-local-mv3 | PASS | NATIVE-ON-GPTS identical native UI contract (ON) |
+| NATIVE-ON-LIBRARY | chromium-local-mv3 | PASS | NATIVE-ON-LIBRARY identical native UI contract (ON) |
+| NATIVE-ON-HISTORY | chromium-local-mv3 | PASS | NATIVE-ON-HISTORY identical native UI contract (ON) |
+| NATIVE-ON-PROJECT | chromium-local-mv3 | PASS | NATIVE-ON-PROJECT identical native UI contract (ON) |
+| PANES-UNDO-ATTACHMENT-001 | chromium-local-mv3 | PASS | PANES-UNDO-ATTACHMENT-001 close and immediate Undo retain the selected attachment and recover text without sending |
+| PANES-UNDO-ATTACHMENT-002 | chromium-local-mv3 | PASS | PANES-UNDO-ATTACHMENT-002 undo reuses the exact live document and attachment bytes |
+| PANES-UNDO-ATTACHMENT-003 | chromium-local-mv3 | PASS | PANES-UNDO-ATTACHMENT-003 sidebar reuses the exact live document and attachment bytes |
+| PANES-UNDO-ATTACHMENT-004 | chromium-local-mv3 | PASS | PANES-UNDO-ATTACHMENT-004 history reuses the exact live document and attachment bytes |
+| PANES-UNDO-ATTACHMENT-005 | chromium-local-mv3 | PASS | PANES-UNDO-ATTACHMENT-005 group reuses the exact live document and attachment bytes |
+| PANES-UNDO-ATTACHMENT-006 | chromium-local-mv3 | PASS | PANES-UNDO-ATTACHMENT-006 group-new-chat reuses the exact live document and attachment bytes |
 | NATIVE-001 | chromium-local-mv3 | PASS | NATIVE-001 extension absent: search, keyboard, menus and composer operate |
 | NATIVE-002 | chromium-local-mv3 | PASS | NATIVE-002 extension installed but disabled: native search remains usable |
 | NATIVE-003 | chromium-local-mv3 | PASS | NATIVE-003 active split: search dialog hit testing, nested dialogs and live draft preservation |
@@ -420,6 +543,18 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | DRAFT-001 | chromium-local-mv3 | PASS | DRAFT-001 simulated send clears same editor and stays empty after two full browser restarts |
 | DRAFT-002 | chromium-local-mv3 | PASS | DRAFT-002 unsent text survives two full browser restarts |
 | DRAFT-003 | chromium-local-mv3 | PASS | DRAFT-003 failed send preserves text and host editor replacement does not replay |
+| DRAFT-004 | chromium-local-mv3 | PASS | DRAFT-004 old group sent text remains manually recoverable across repeated restores and restarts |
+| DRAFT-005 | chromium-local-mv3 | PASS | DRAFT-005 old group unsent text remains manually recoverable across repeated restores and restarts |
+| NATIVE-RETURN-006 | chromium-local-mv3 | PASS | NATIVE-RETURN-006 native modal keeps the return control inside the inert app until cancellation |
+| NATIVE-RETURN-007 | chromium-local-mv3 | PASS | NATIVE-RETURN-007 HTML dialog close restores a deferred return button without another site mutation |
+| NATIVE-RETURN-001 | chromium-local-mv3 | PASS | NATIVE-RETURN-001 replace route keeps the split return control reachable and preserves the same draft |
+| NATIVE-RETURN-002 | chromium-local-mv3 | PASS | NATIVE-RETURN-002 retained-hidden route keeps the split return control reachable and preserves the same draft |
+| NATIVE-RETURN-003 | chromium-local-mv3 | PASS | NATIVE-RETURN-003 hidden-ancestor route keeps the split return control reachable and preserves the same draft |
+| NATIVE-RETURN-004 | chromium-local-mv3 | PASS | NATIVE-RETURN-004 replace-body route keeps the split return control reachable and preserves the same draft |
+| NATIVE-RETURN-005 | chromium-local-mv3 | PASS | NATIVE-RETURN-005 temporarily-hidden-body route keeps the split return control reachable and preserves the same draft |
+| SIDEBAR-FLEX-001 | chromium-local-mv3 | PASS | SIDEBAR-FLEX-001 app-shell overflow wrapper remains tall and project home opens in split mode |
+| VISUAL-ja-1280 | chromium-local-mv3 | PASS | VISUAL-ja-1280 header geometry, native actions and keyboard cancellation remain usable |
+| VISUAL-en-800 | chromium-local-mv3 | PASS | VISUAL-en-800 header geometry, native actions and keyboard cancellation remain usable |
 | LIVE-NATIVE | live-chatgpt | NOT_RUN | 拡張なしを基準に、無効・分割有効で検索の開閉、キーボード、結果選択、空結果、プロフィール、プロジェクト、元画面への復帰を確認。ダイアログの視認・クリック・フォーカスを確認。 |
 | LIVE-SENT | live-chatgpt | NOT_RUN | アプリモードで架空文を投稿直後に閉じ、専用Chromeの完全終了・同一プロファイル起動を2回。投稿済み文が入力欄に戻らない。 |
 | LIVE-UNSENT | live-chatgpt | NOT_RUN | 未送信の架空文を入力して閉じる。完全終了・起動2回後も取得可能で、自動送信されない。 |
@@ -433,4 +568,6 @@ Counts: {"PASS":406,"FAIL":9,"NOT_RUN":13}
 | LIVE-TITLE | live-chatgpt | NOT_RUN | 保存済みの試験会話の列タイトルを変更。本体履歴と再表示後の名前、正しい会話ID、別会話不変、入力保持を確認。 |
 | LIVE-PROJECT-HOME | live-chatgpt | NOT_RUN | 試験プロジェクト2つを左ペインから往復。ホームのID・見出し・資材を照合。元画面切替、折りたたみ、再起動後も表示を確認。 |
 | LIVE-CONVERSATION-MENU | live-chatgpt | NOT_RUN | 通常・プロジェクト会話で列の3点メニューを開き、対象会話のメニューと操作可能性を確認。取消後も未送信入力を保持。 |
+| BROWSER-EVIDENCE | static | PASS | Per-context trace, screenshot, runtime identity and artifact integrity |
+| MUTATION-GATE | node-synthetic | PASS | Owner, deduplication and failed-save mutations detected by assertions |
 | MEM-INSTRUMENTATION | windows-process-counters | PASS | Read-only test-process memory samples were recorded |

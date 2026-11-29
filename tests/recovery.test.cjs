@@ -46,8 +46,8 @@ test('switch captures edits during target read and only reloads after final succ
  h.a.get().state.panes[0].draft='edited during read';h.requests[1].cb({ok:true,snapshot:{workspaceId:'target',panes:[]}});await tick();
  assert.equal(h.reloads(),0);assert.equal(h.requests[2].m.snapshot.panes[0].draft,'edited during read');h.requests[2].cb({ok:true});assert.equal(await attempt,true);assert.equal(h.reloads(),1);assert.equal(h.sessions.at(-1).workspaceId,'target');
 });
-test('close frees resource immediately; undo restores draft/backups/order but history stays metadata-only',()=>{
- const h=harness(),p=h.a.get().state.panes[0];let removed=false;h.a.entries.set(p.id,{root:{remove(){}},iframe:{remove(){removed=true;}}});h.a.closePane(p);assert(removed);assert.equal(h.a.entries.size,0);assert.equal(h.a.get().closedPanes[0].draft,undefined);
+test('close retains live resource for Undo; restores draft/backups/order while history stays metadata-only',()=>{
+ const h=harness(),p=h.a.get().state.panes[0];let removed=false;h.a.entries.set(p.id,{root:{classList:{add(){},remove(){}},remove(){}},iframe:{remove(){removed=true;}}});h.a.closePane(p);assert.equal(removed,false);assert.equal(h.a.entries.size,0);assert.equal(h.a.get().closedPanes[0].draft,undefined);
  h.a.undoClose();const restored=h.a.get().state.panes[0];assert.equal(restored.draft,'keep');assert.equal(restored.draftBackups[0],'older');assert.equal(restored.width,480);assert.equal(h.a.get().closedPanes.length,0);
 });
 test('expired undo does nothing and full history restore explains remedy without consuming history',()=>{

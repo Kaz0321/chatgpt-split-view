@@ -35,13 +35,13 @@ test('parked folded restore and reorder stay unloaded, selection loads without c
 });
 test('local, provisional, new, pending branches, source panes and saved drafts retain eager behavior',async()=>{
  const cases=[{url:Core.ORIGIN+'/local/localfixture?hostId=local'},{url:Core.ORIGIN+'/c/local-chatgpt%3A12345678-1234-1234-1234-123456789abc'},{url:Core.ORIGIN+'/',newChat:true},{draft:'unsent'},{draftBackups:['older']},{branchSource:'source',branchOrigin:Core.ORIGIN+'/c/fixturesource'}];
- const panes=[saved('source'),...cases.map((x,i)=>saved('case'+i,x))],h=await harness(panes);assert.equal(h.frames.length,panes.length);assert.equal(h.p('case3').draft,'unsent');assert.deepEqual(Array.from(h.p('case4').draftBackups),['older']);
+ const panes=[saved('source'),...cases.map((x,i)=>saved('case'+i,x))],h=await harness(panes);assert.equal(h.frames.length,panes.length);assert.equal(h.p('case3').draft,'');assert.deepEqual(Array.from(h.p('case3').draftBackups),['unsent']);assert.deepEqual(Array.from(h.p('case4').draftBackups),['older']);
 });
 test('ordinary newly added folded panes are not deferred and saved project conversations qualify',async()=>{
  const h=await harness([saved('project',{url:Core.ORIGIN+'/project/projectfixture/c/fixtureproject'})]);assert.equal(h.frames.length,0);h.a.append(saved('added'));assert.equal(h.frames.length,1);h.a.selectConversation(h.p('project'));assert.equal(h.frames.length,2);
 });
 test('group restore defers new folded panes, reuses live panes and resolves branch source exclusions before render',async()=>{
- const h=await harness([saved('live',{folded:false,draft:'current'})]),frame=h.frame('live');frame.document={attachments:['fixture'],generating:true};
+ const h=await harness([saved('live',{folded:false,draft:'current'})]),frame=h.frame('live');h.p('live').draft='current';frame.document={attachments:['fixture'],generating:true};
  h.a.mergeGroupPanes({panes:[saved('old',{url:h.p('live').url,draft:'older'}),saved('new'),saved('source'),saved('branch',{branchSource:'source',branchOrigin:Core.ORIGIN+'/c/fixturesource'})],activeIndex:1});
  assert.equal(h.frame('new'),undefined);assert(h.frame('source'));assert(h.frame('branch'));assert.equal(h.frame('live'),frame);assert.equal(h.p('live').draft,'current');assert(h.p('live').draftBackups.includes('older'));assert.equal(frame.document.generating,true);
  const count=h.frames.length;h.a.selectConversation(h.p('new'));assert.equal(h.frames.length,count+1);

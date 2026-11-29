@@ -1,0 +1,196 @@
+{
+  "scope": "Synthetic native UI contracts; not live ChatGPT acceptance. OFF means extension installed with split disabled.",
+  "operations": [
+    {
+      "operation": "ARCHIVE",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "BACK-FORWARD",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "BRANCH",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "COPY",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "DELETE",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "EDIT",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "FEEDBACK",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "GPTS",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "HISTORY",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "KEYBOARD-MENU",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "LIBRARY",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "MODEL",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "MULTILINE",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "NEW-CHAT",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "PROJECT",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "RENAME",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "SEARCH-CANCEL",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "SEARCH-SELECT",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "SEND-BUTTON",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "SEND-ENTER",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "SETTINGS",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "SHARE",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "TAB-FOCUS",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "TOOL",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "operation": "UPLOAD",
+      "BASE": "PASS",
+      "OFF": "PASS",
+      "ON": "PASS",
+      "verdict": "PASS"
+    }
+  ],
+  "counts": {
+    "PASS": 25,
+    "EXTENSION_REGRESSION": 0,
+    "BASELINE_UNVERIFIED": 0,
+    "INCOMPLETE": 0
+  },
+  "exclusions": [
+    "Live DOM and backend compatibility",
+    "Authentication, billing and account changes",
+    "Voice, camera and actual upload processing",
+    "Streaming, stop/regenerate, network failures and server-side send acknowledgement",
+    "All responsive layouts, locales and accessibility combinations"
+  ],
+  "runId": "2026-11-29T05-53-14-513Z",
+  "sourceHash": "18a5d7dae34f24114dd21146a7bbb122d5ddbfd1431e74e7799f84e91ca7ac45",
+  "testSuiteHash": "cec539bce28ca3079188f7989ae80863fe6283dceea67a3898f0516cc51ce2d0"
+}

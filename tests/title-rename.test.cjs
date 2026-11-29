@@ -35,7 +35,7 @@ function fixture(options = {}) {
       }
       return result;
     }
-    closest(selector) { return matches(this, selector) ? this : (this.parent?.closest(selector) ?? null); }
+    closest(selector) { return selector.split(',').some(s=>matches(this,s.trim())) ? this : (this.parent?.closest(selector) ?? null); }
     getClientRects() { return this.hidden ? [] : [{}]; }
     cloneNode() { const copy = new Element(this.tag, { ...this.attrs }, this.textContent); copy.append(...this.children.map(c => c.cloneNode())); return copy; }
     focus() { log.push('focus'); doc.activeElement = this; options.onFocus?.(h); }
@@ -92,6 +92,24 @@ async function rejected(h, message, submitted = false) {
   h.clean();
   if (!submitted) { assert.equal(h.log.includes('set:value'), false); assert.equal(h.log.includes('save'), false); }
 }
+
+test('fresh inline header editor saves once and verifies the correct sidebar title',async()=>{
+ const h=fixture();const header=new h.Element('header');h.doc.root.append(header);
+ h.item.onClick=()=>{h.menu.remove();header.append(h.input);};
+ h.input.onEvent=e=>{if(e.type==='keydown'&&e.key==='Enter'){h.input.remove();h.row.attrs['aria-label']=h.input.value;h.link.textContent=h.input.value;}};
+ await h.run();h.clean();assert.equal(h.link.textContent,'New title');assert.equal(h.log.filter(x=>x==='input:keydown').length,1);
+});
+
+test('inline editor rejects stale, wrong-title, readonly and interrupted edits',async()=>{
+ for(const mode of ['stale','wrong-title','readonly','interrupt','no-ack']){
+  const h=fixture();const header=new h.Element('header');h.doc.root.append(header);
+  if(mode==='stale'){header.append(h.input);h.input.hidden=true;}
+  h.item.onClick=()=>{h.menu.remove();header.append(h.input);h.input.hidden=false;if(mode==='wrong-title')h.input._value='Other';if(mode==='readonly')h.input.readOnly=true;};
+  if(mode==='interrupt')h.input.onEvent=()=>h.doc.emit('input');
+  await rejected(h,/context|timeout/,['interrupt','no-ack'].includes(mode));
+  assert.equal(h.log.filter(x=>x==='input:keydown').length,mode==='no-ack'?1:0);
+ }
+});
 
 test('savedKey admits saved first-party chats and rejects non-chat/provisional/foreign URLs', () => {
   assert.equal(savedKey('/c/fixture001?ignored=yes#hash'), 'chat:fixture001');

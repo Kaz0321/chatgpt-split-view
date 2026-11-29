@@ -1,327 +1,1119 @@
 {
   "status": "RECORDED",
-  "sampleCount": 107,
+  "sampleCount": 280,
   "intervalMs": 2000,
   "metric": "Windows process WorkingSet64 and PrivateMemorySize64. Not Chrome Task Manager Memory footprint; working sets may double-count shared physical pages across distinct PIDs. Private bytes are committed memory, not resident RAM. No addition of JS heap to process totals. Sampled maxima can miss short peaks.",
   "groups": {
-    "source-check/": {
+    "browser/PREFLIGHT": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 579723264,
+      "maxBrowserPrivateSumBytes": 290938880,
+      "maxAllWorkingSetSumBytes": 930480128,
+      "maxAllPrivateSumBytes": 624119808,
+      "maxBrowserProcesses": 10
+    },
+    "qa-negative-checks/": {
       "samples": 1,
       "maxBrowserWorkingSetSumBytes": 0,
       "maxBrowserPrivateSumBytes": 0,
-      "maxAllWorkingSetSumBytes": 91877376,
-      "maxAllPrivateSumBytes": 46895104,
+      "maxAllWorkingSetSumBytes": 322158592,
+      "maxAllPrivateSumBytes": 261218304,
       "maxBrowserProcesses": 0
     },
-    "node/": {
+    "browser/NEGATIVE-FIRST-FAIL": {
+      "samples": 4,
+      "maxBrowserWorkingSetSumBytes": 526508032,
+      "maxBrowserPrivateSumBytes": 258961408,
+      "maxAllWorkingSetSumBytes": 1072799744,
+      "maxAllPrivateSumBytes": 780230656,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NEGATIVE-TIMEOUT": {
+      "samples": 4,
+      "maxBrowserWorkingSetSumBytes": 592605184,
+      "maxBrowserPrivateSumBytes": 286138368,
+      "maxAllWorkingSetSumBytes": 1140039680,
+      "maxAllPrivateSumBytes": 817819648,
+      "maxBrowserProcesses": 10
+    },
+    "source-check/": {
       "samples": 3,
       "maxBrowserWorkingSetSumBytes": 0,
       "maxBrowserPrivateSumBytes": 0,
-      "maxAllWorkingSetSumBytes": 316477440,
-      "maxAllPrivateSumBytes": 200318976,
+      "maxAllWorkingSetSumBytes": 106573824,
+      "maxAllPrivateSumBytes": 56590336,
       "maxBrowserProcesses": 0
     },
-    "known-gaps/": {
-      "samples": 1,
+    "node/": {
+      "samples": 2,
       "maxBrowserWorkingSetSumBytes": 0,
       "maxBrowserPrivateSumBytes": 0,
-      "maxAllWorkingSetSumBytes": 90411008,
-      "maxAllPrivateSumBytes": 45658112,
+      "maxAllWorkingSetSumBytes": 268382208,
+      "maxAllPrivateSumBytes": 144412672,
       "maxBrowserProcesses": 0
     },
     "browser-inventory/": {
       "samples": 1,
       "maxBrowserWorkingSetSumBytes": 0,
       "maxBrowserPrivateSumBytes": 0,
-      "maxAllWorkingSetSumBytes": 109608960,
-      "maxAllPrivateSumBytes": 67764224,
+      "maxAllWorkingSetSumBytes": 122744832,
+      "maxAllPrivateSumBytes": 73117696,
       "maxBrowserProcesses": 0
     },
     "browser/": {
-      "samples": 2,
+      "samples": 1,
       "maxBrowserWorkingSetSumBytes": 0,
       "maxBrowserPrivateSumBytes": 0,
-      "maxAllWorkingSetSumBytes": 191401984,
-      "maxAllPrivateSumBytes": 207482880,
+      "maxAllWorkingSetSumBytes": 313544704,
+      "maxAllPrivateSumBytes": 308953088,
       "maxBrowserProcesses": 0
+    },
+    "browser/EVIDENCE-001": {
+      "samples": 4,
+      "maxBrowserWorkingSetSumBytes": 526401536,
+      "maxBrowserPrivateSumBytes": 254615552,
+      "maxAllWorkingSetSumBytes": 1011195904,
+      "maxAllPrivateSumBytes": 768221184,
+      "maxBrowserProcesses": 10
+    },
+    "browser/TITLE-SPLIT-004": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 531333120,
+      "maxBrowserPrivateSumBytes": 258015232,
+      "maxAllWorkingSetSumBytes": 1182478336,
+      "maxAllPrivateSumBytes": 899211264,
+      "maxBrowserProcesses": 10
+    },
+    "browser/BRANCH-SPLIT-004": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 610549760,
+      "maxBrowserPrivateSumBytes": 315035648,
+      "maxAllWorkingSetSumBytes": 1226289152,
+      "maxAllPrivateSumBytes": 920141824,
+      "maxBrowserProcesses": 9
     },
     "browser/MENU-IFRAME-001": {
       "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 449290240,
-      "maxBrowserPrivateSumBytes": 177999872,
-      "maxAllWorkingSetSumBytes": 765444096,
-      "maxAllPrivateSumBytes": 529309696,
-      "maxBrowserProcesses": 9
-    },
-    "browser/MENU-BASE-001": {
-      "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 411914240,
-      "maxBrowserPrivateSumBytes": 154361856,
-      "maxAllWorkingSetSumBytes": 731762688,
-      "maxAllPrivateSumBytes": 474898432,
+      "maxBrowserWorkingSetSumBytes": 612532224,
+      "maxBrowserPrivateSumBytes": 315883520,
+      "maxAllWorkingSetSumBytes": 1251676160,
+      "maxAllPrivateSumBytes": 946376704,
       "maxBrowserProcesses": 9
     },
     "browser/MENU-SPLIT-001": {
       "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 412672000,
-      "maxBrowserPrivateSumBytes": 166494208,
-      "maxAllWorkingSetSumBytes": 745709568,
-      "maxAllPrivateSumBytes": 553545728,
-      "maxBrowserProcesses": 9
+      "maxBrowserWorkingSetSumBytes": 532402176,
+      "maxBrowserPrivateSumBytes": 258629632,
+      "maxAllWorkingSetSumBytes": 1143488512,
+      "maxAllPrivateSumBytes": 861319168,
+      "maxBrowserProcesses": 10
     },
     "browser/MENU-BASE-002": {
       "samples": 1,
-      "maxBrowserWorkingSetSumBytes": 382513152,
-      "maxBrowserPrivateSumBytes": 147517440,
-      "maxAllWorkingSetSumBytes": 716312576,
-      "maxAllPrivateSumBytes": 538845184,
-      "maxBrowserProcesses": 8
+      "maxBrowserWorkingSetSumBytes": 98942976,
+      "maxBrowserPrivateSumBytes": 25804800,
+      "maxAllWorkingSetSumBytes": 711311360,
+      "maxAllPrivateSumBytes": 627597312,
+      "maxBrowserProcesses": 3
     },
     "browser/MENU-SPLIT-002": {
-      "samples": 5,
-      "maxBrowserWorkingSetSumBytes": 518635520,
-      "maxBrowserPrivateSumBytes": 195842048,
-      "maxAllWorkingSetSumBytes": 874631168,
-      "maxAllPrivateSumBytes": 592830464,
-      "maxBrowserProcesses": 9
-    },
-    "browser/MENU-BASE-003": {
       "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 216055808,
-      "maxBrowserPrivateSumBytes": 67448832,
-      "maxAllWorkingSetSumBytes": 505176064,
-      "maxAllPrivateSumBytes": 383340544,
-      "maxBrowserProcesses": 5
+      "maxBrowserWorkingSetSumBytes": 511946752,
+      "maxBrowserPrivateSumBytes": 263225344,
+      "maxAllWorkingSetSumBytes": 1146544128,
+      "maxAllPrivateSumBytes": 888721408,
+      "maxBrowserProcesses": 9
     },
     "browser/MENU-SPLIT-003": {
-      "samples": 5,
-      "maxBrowserWorkingSetSumBytes": 533381120,
-      "maxBrowserPrivateSumBytes": 204754944,
-      "maxAllWorkingSetSumBytes": 843403264,
-      "maxAllPrivateSumBytes": 525979648,
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 589651968,
+      "maxBrowserPrivateSumBytes": 289726464,
+      "maxAllWorkingSetSumBytes": 1237090304,
+      "maxAllPrivateSumBytes": 927932416,
+      "maxBrowserProcesses": 10
+    },
+    "browser/MENU-BASE-004": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 489897984,
+      "maxBrowserPrivateSumBytes": 243167232,
+      "maxAllWorkingSetSumBytes": 1143201792,
+      "maxAllPrivateSumBytes": 887623680,
       "maxBrowserProcesses": 9
     },
-    "browser/BRANCH-BASE-001": {
+    "browser/MENU-SPLIT-004": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 632459264,
+      "maxBrowserPrivateSumBytes": 320147456,
+      "maxAllWorkingSetSumBytes": 1295491072,
+      "maxAllPrivateSumBytes": 974544896,
+      "maxBrowserProcesses": 10
+    },
+    "browser/MENU-BASE-005": {
       "samples": 1,
-      "maxBrowserWorkingSetSumBytes": 408383488,
-      "maxBrowserPrivateSumBytes": 151302144,
-      "maxAllWorkingSetSumBytes": 694091776,
-      "maxAllPrivateSumBytes": 467365888,
+      "maxBrowserWorkingSetSumBytes": 370159616,
+      "maxBrowserPrivateSumBytes": 186572800,
+      "maxAllWorkingSetSumBytes": 1032364032,
+      "maxAllPrivateSumBytes": 840318976,
+      "maxBrowserProcesses": 7
+    },
+    "browser/MENU-SPLIT-005": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 514793472,
+      "maxBrowserPrivateSumBytes": 255520768,
+      "maxAllWorkingSetSumBytes": 1177333760,
+      "maxAllPrivateSumBytes": 908152832,
       "maxBrowserProcesses": 9
     },
     "browser/BRANCH-SPLIT-001": {
-      "samples": 5,
-      "maxBrowserWorkingSetSumBytes": 530067456,
-      "maxBrowserPrivateSumBytes": 204906496,
-      "maxAllWorkingSetSumBytes": 856080384,
-      "maxAllPrivateSumBytes": 530083840,
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 524763136,
+      "maxBrowserPrivateSumBytes": 259551232,
+      "maxAllWorkingSetSumBytes": 1172590592,
+      "maxAllPrivateSumBytes": 898555904,
       "maxBrowserProcesses": 9
     },
     "browser/BRANCH-SPLIT-002": {
-      "samples": 3,
-      "maxBrowserWorkingSetSumBytes": 536674304,
-      "maxBrowserPrivateSumBytes": 202674176,
-      "maxAllWorkingSetSumBytes": 844148736,
-      "maxAllPrivateSumBytes": 523296768,
-      "maxBrowserProcesses": 10
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 521310208,
+      "maxBrowserPrivateSumBytes": 259293184,
+      "maxAllWorkingSetSumBytes": 1183383552,
+      "maxAllPrivateSumBytes": 911732736,
+      "maxBrowserProcesses": 9
     },
     "browser/DOTS-BASE-001": {
-      "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 358428672,
-      "maxBrowserPrivateSumBytes": 131895296,
-      "maxAllWorkingSetSumBytes": 688439296,
-      "maxAllPrivateSumBytes": 459079680,
-      "maxBrowserProcesses": 7
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 10547200,
+      "maxBrowserPrivateSumBytes": 6897664,
+      "maxAllWorkingSetSumBytes": 680742912,
+      "maxAllPrivateSumBytes": 667213824,
+      "maxBrowserProcesses": 1
     },
     "browser/BRANCH-SPLIT-003": {
-      "samples": 3,
-      "maxBrowserWorkingSetSumBytes": 510128128,
-      "maxBrowserPrivateSumBytes": 188325888,
-      "maxAllWorkingSetSumBytes": 840773632,
-      "maxAllPrivateSumBytes": 516317184,
-      "maxBrowserProcesses": 10
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 598437888,
+      "maxBrowserPrivateSumBytes": 306266112,
+      "maxAllWorkingSetSumBytes": 1274245120,
+      "maxAllPrivateSumBytes": 973209600,
+      "maxBrowserProcesses": 9
     },
     "browser/DOTS-SPLIT-001": {
-      "samples": 8,
-      "maxBrowserWorkingSetSumBytes": 572010496,
-      "maxBrowserPrivateSumBytes": 276746240,
-      "maxAllWorkingSetSumBytes": 855597056,
-      "maxAllPrivateSumBytes": 592744448,
-      "maxBrowserProcesses": 9
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 611958784,
+      "maxBrowserPrivateSumBytes": 306708480,
+      "maxAllWorkingSetSumBytes": 1247883264,
+      "maxAllPrivateSumBytes": 936046592,
+      "maxBrowserProcesses": 10
     },
     "browser/PROJECT-BASE-001": {
       "samples": 1,
-      "maxBrowserWorkingSetSumBytes": 428843008,
-      "maxBrowserPrivateSumBytes": 206880768,
-      "maxAllWorkingSetSumBytes": 713142272,
-      "maxAllPrivateSumBytes": 523567104,
+      "maxBrowserWorkingSetSumBytes": 491642880,
+      "maxBrowserPrivateSumBytes": 248442880,
+      "maxAllWorkingSetSumBytes": 1124995072,
+      "maxAllPrivateSumBytes": 871825408,
       "maxBrowserProcesses": 8
     },
     "browser/PROJECT-SPLIT-001": {
-      "samples": 3,
-      "maxBrowserWorkingSetSumBytes": 583319552,
-      "maxBrowserPrivateSumBytes": 298065920,
-      "maxAllWorkingSetSumBytes": 911405056,
-      "maxAllPrivateSumBytes": 624791552,
-      "maxBrowserProcesses": 10
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 643371008,
+      "maxBrowserPrivateSumBytes": 345600000,
+      "maxAllWorkingSetSumBytes": 1293979648,
+      "maxAllPrivateSumBytes": 986570752,
+      "maxBrowserProcesses": 9
     },
     "browser/PROJECT-BASE-002": {
       "samples": 1,
-      "maxBrowserWorkingSetSumBytes": 447410176,
-      "maxBrowserPrivateSumBytes": 210620416,
-      "maxAllWorkingSetSumBytes": 790626304,
-      "maxAllPrivateSumBytes": 620445696,
-      "maxBrowserProcesses": 9
+      "maxBrowserWorkingSetSumBytes": 259678208,
+      "maxBrowserPrivateSumBytes": 143699968,
+      "maxAllWorkingSetSumBytes": 910151680,
+      "maxAllPrivateSumBytes": 785272832,
+      "maxBrowserProcesses": 3
     },
     "browser/PROJECT-SPLIT-002": {
-      "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 580042752,
-      "maxBrowserPrivateSumBytes": 301543424,
-      "maxAllWorkingSetSumBytes": 958861312,
-      "maxAllPrivateSumBytes": 720797696,
-      "maxBrowserProcesses": 9
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 521920512,
+      "maxBrowserPrivateSumBytes": 253747200,
+      "maxAllWorkingSetSumBytes": 1191612416,
+      "maxAllPrivateSumBytes": 915763200,
+      "maxBrowserProcesses": 10
     },
     "browser/PROJECT-SPLIT-003": {
       "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 561278976,
-      "maxBrowserPrivateSumBytes": 287055872,
-      "maxAllWorkingSetSumBytes": 983171072,
-      "maxAllPrivateSumBytes": 723816448,
-      "maxBrowserProcesses": 9
+      "maxBrowserWorkingSetSumBytes": 521719808,
+      "maxBrowserPrivateSumBytes": 251711488,
+      "maxAllWorkingSetSumBytes": 1200123904,
+      "maxAllPrivateSumBytes": 921112576,
+      "maxBrowserProcesses": 10
     },
     "browser/PROJECT-SPLIT-004": {
-      "samples": 6,
-      "maxBrowserWorkingSetSumBytes": 602738688,
-      "maxBrowserPrivateSumBytes": 308449280,
-      "maxAllWorkingSetSumBytes": 1037127680,
-      "maxAllPrivateSumBytes": 758415360,
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 530145280,
+      "maxBrowserPrivateSumBytes": 259301376,
+      "maxAllWorkingSetSumBytes": 1157046272,
+      "maxAllPrivateSumBytes": 878505984,
       "maxBrowserProcesses": 10
     },
     "browser/PROJECT-SPLIT-005": {
       "samples": 5,
-      "maxBrowserWorkingSetSumBytes": 542420992,
-      "maxBrowserPrivateSumBytes": 276688896,
-      "maxAllWorkingSetSumBytes": 874188800,
-      "maxAllPrivateSumBytes": 607911936,
+      "maxBrowserWorkingSetSumBytes": 618450944,
+      "maxBrowserPrivateSumBytes": 329236480,
+      "maxAllWorkingSetSumBytes": 1297625088,
+      "maxAllPrivateSumBytes": 999358464,
       "maxBrowserProcesses": 9
     },
     "browser/TITLE-BASE-001": {
       "samples": 1,
-      "maxBrowserWorkingSetSumBytes": 425967616,
-      "maxBrowserPrivateSumBytes": 207204352,
-      "maxAllWorkingSetSumBytes": 758767616,
-      "maxAllPrivateSumBytes": 539205632,
+      "maxBrowserWorkingSetSumBytes": 521670656,
+      "maxBrowserPrivateSumBytes": 271798272,
+      "maxAllWorkingSetSumBytes": 1203290112,
+      "maxAllPrivateSumBytes": 944201728,
       "maxBrowserProcesses": 8
     },
     "browser/TITLE-SPLIT-001": {
       "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 525475840,
-      "maxBrowserPrivateSumBytes": 250634240,
-      "maxAllWorkingSetSumBytes": 861761536,
-      "maxAllPrivateSumBytes": 653271040,
-      "maxBrowserProcesses": 9
+      "maxBrowserWorkingSetSumBytes": 648511488,
+      "maxBrowserPrivateSumBytes": 339251200,
+      "maxAllWorkingSetSumBytes": 1290465280,
+      "maxAllPrivateSumBytes": 975163392,
+      "maxBrowserProcesses": 10
     },
     "browser/TITLE-BASE-002": {
-      "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 477720576,
-      "maxBrowserPrivateSumBytes": 237965312,
-      "maxAllWorkingSetSumBytes": 834490368,
-      "maxAllPrivateSumBytes": 643788800,
-      "maxBrowserProcesses": 8
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 524046336,
+      "maxBrowserPrivateSumBytes": 258834432,
+      "maxAllWorkingSetSumBytes": 1170571264,
+      "maxAllPrivateSumBytes": 896462848,
+      "maxBrowserProcesses": 9
     },
     "browser/TITLE-SPLIT-002": {
-      "samples": 5,
-      "maxBrowserWorkingSetSumBytes": 582254592,
-      "maxBrowserPrivateSumBytes": 287801344,
-      "maxAllWorkingSetSumBytes": 941150208,
-      "maxAllPrivateSumBytes": 683966464,
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 588144640,
+      "maxBrowserPrivateSumBytes": 313008128,
+      "maxAllWorkingSetSumBytes": 1250295808,
+      "maxAllPrivateSumBytes": 964874240,
       "maxBrowserProcesses": 10
     },
     "browser/TITLE-SPLIT-003": {
-      "samples": 7,
-      "maxBrowserWorkingSetSumBytes": 573755392,
-      "maxBrowserPrivateSumBytes": 284389376,
-      "maxAllWorkingSetSumBytes": 885301248,
-      "maxAllPrivateSumBytes": 607825920,
-      "maxBrowserProcesses": 9
+      "samples": 6,
+      "maxBrowserWorkingSetSumBytes": 649351168,
+      "maxBrowserPrivateSumBytes": 329916416,
+      "maxAllWorkingSetSumBytes": 1325637632,
+      "maxAllPrivateSumBytes": 997015552,
+      "maxBrowserProcesses": 10
     },
     "browser/TITLE-IFRAME-001": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 624070656,
+      "maxBrowserPrivateSumBytes": 317878272,
+      "maxAllWorkingSetSumBytes": 1275437056,
+      "maxAllPrivateSumBytes": 958816256,
+      "maxBrowserProcesses": 10
+    },
+    "browser/MV3-001": {
       "samples": 3,
-      "maxBrowserWorkingSetSumBytes": 550891520,
-      "maxBrowserPrivateSumBytes": 271142912,
-      "maxAllWorkingSetSumBytes": 869834752,
-      "maxAllPrivateSumBytes": 595509248,
+      "maxBrowserWorkingSetSumBytes": 617381888,
+      "maxBrowserPrivateSumBytes": 321970176,
+      "maxAllWorkingSetSumBytes": 1280466944,
+      "maxAllPrivateSumBytes": 977240064,
+      "maxBrowserProcesses": 10
+    },
+    "browser/MEM-LOCAL-001": {
+      "samples": 17,
+      "maxBrowserWorkingSetSumBytes": 633729024,
+      "maxBrowserPrivateSumBytes": 324722688,
+      "maxAllWorkingSetSumBytes": 1282772992,
+      "maxAllPrivateSumBytes": 966705152,
       "maxBrowserProcesses": 9
     },
-    "browser/NATIVE-001": {
-      "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 441270272,
-      "maxBrowserPrivateSumBytes": 215539712,
-      "maxAllWorkingSetSumBytes": 775061504,
-      "maxAllPrivateSumBytes": 543121408,
-      "maxBrowserProcesses": 8
-    },
-    "browser/NATIVE-002": {
+    "browser/NATIVE-BASE-RENAME": {
       "samples": 1,
-      "maxBrowserWorkingSetSumBytes": 531423232,
-      "maxBrowserPrivateSumBytes": 253919232,
-      "maxAllWorkingSetSumBytes": 883810304,
-      "maxAllPrivateSumBytes": 643649536,
-      "maxBrowserProcesses": 10
+      "maxBrowserWorkingSetSumBytes": 332595200,
+      "maxBrowserPrivateSumBytes": 182439936,
+      "maxAllWorkingSetSumBytes": 978341888,
+      "maxAllPrivateSumBytes": 816996352,
+      "maxBrowserProcesses": 6
     },
-    "browser/NATIVE-003": {
-      "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 542261248,
-      "maxBrowserPrivateSumBytes": 269307904,
-      "maxAllWorkingSetSumBytes": 911433728,
-      "maxAllPrivateSumBytes": 666058752,
+    "browser/NATIVE-BASE-TAB-FOCUS": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 47087616,
+      "maxBrowserPrivateSumBytes": 14270464,
+      "maxAllWorkingSetSumBytes": 693002240,
+      "maxAllPrivateSumBytes": 649809920,
+      "maxBrowserProcesses": 2
+    },
+    "browser/NATIVE-BASE-BACK-FORWARD": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 277590016,
+      "maxBrowserPrivateSumBytes": 119812096,
+      "maxAllWorkingSetSumBytes": 922046464,
+      "maxAllPrivateSumBytes": 753381376,
+      "maxBrowserProcesses": 7
+    },
+    "browser/NATIVE-BASE-NEW-CHAT": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 504229888,
+      "maxBrowserPrivateSumBytes": 248573952,
+      "maxAllWorkingSetSumBytes": 1150627840,
+      "maxAllPrivateSumBytes": 884424704,
       "maxBrowserProcesses": 9
     },
-    "browser/NATIVE-004": {
-      "samples": 1,
-      "maxBrowserWorkingSetSumBytes": 546107392,
-      "maxBrowserPrivateSumBytes": 271863808,
-      "maxAllWorkingSetSumBytes": 949579776,
-      "maxAllPrivateSumBytes": 685674496,
-      "maxBrowserProcesses": 9
-    },
-    "browser/NATIVE-005": {
-      "samples": 1,
-      "maxBrowserWorkingSetSumBytes": 518471680,
-      "maxBrowserPrivateSumBytes": 247173120,
-      "maxAllWorkingSetSumBytes": 930451456,
-      "maxAllPrivateSumBytes": 670117888,
-      "maxBrowserProcesses": 10
-    },
-    "browser/DRAFT-001": {
-      "samples": 4,
-      "maxBrowserWorkingSetSumBytes": 556666880,
-      "maxBrowserPrivateSumBytes": 266108928,
-      "maxAllWorkingSetSumBytes": 969437184,
-      "maxAllPrivateSumBytes": 689254400,
-      "maxBrowserProcesses": 10
-    },
-    "browser/DRAFT-002": {
-      "samples": 4,
-      "maxBrowserWorkingSetSumBytes": 538288128,
-      "maxBrowserPrivateSumBytes": 261345280,
-      "maxAllWorkingSetSumBytes": 955363328,
-      "maxAllPrivateSumBytes": 688861184,
-      "maxBrowserProcesses": 10
-    },
-    "browser/DRAFT-003": {
-      "samples": 2,
-      "maxBrowserWorkingSetSumBytes": 554369024,
-      "maxBrowserPrivateSumBytes": 269766656,
-      "maxAllWorkingSetSumBytes": 968970240,
-      "maxAllPrivateSumBytes": 694726656,
-      "maxBrowserProcesses": 10
-    },
-    "package-check/": {
+    "browser/NATIVE-BASE-SEARCH-SELECT": {
       "samples": 1,
       "maxBrowserWorkingSetSumBytes": 0,
       "maxBrowserPrivateSumBytes": 0,
-      "maxAllWorkingSetSumBytes": 68595712,
-      "maxAllPrivateSumBytes": 36044800,
+      "maxAllWorkingSetSumBytes": 645255168,
+      "maxAllPrivateSumBytes": 634638336,
+      "maxBrowserProcesses": 0
+    },
+    "browser/NATIVE-BASE-KEYBOARD-MENU": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 8138752,
+      "maxBrowserPrivateSumBytes": 2564096,
+      "maxAllWorkingSetSumBytes": 652152832,
+      "maxAllPrivateSumBytes": 635588608,
+      "maxBrowserProcesses": 1
+    },
+    "browser/NATIVE-BASE-SETTINGS": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 417341440,
+      "maxBrowserPrivateSumBytes": 189534208,
+      "maxAllWorkingSetSumBytes": 1061093376,
+      "maxAllPrivateSumBytes": 822222848,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-BASE-MODEL": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 497319936,
+      "maxBrowserPrivateSumBytes": 244867072,
+      "maxAllWorkingSetSumBytes": 1143099392,
+      "maxAllPrivateSumBytes": 880099328,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-BASE-TOOL": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 528293888,
+      "maxBrowserPrivateSumBytes": 265527296,
+      "maxAllWorkingSetSumBytes": 1173532672,
+      "maxAllPrivateSumBytes": 900243456,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-BASE-SEND-BUTTON": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 90460160,
+      "maxBrowserPrivateSumBytes": 31207424,
+      "maxAllWorkingSetSumBytes": 734482432,
+      "maxAllPrivateSumBytes": 664449024,
+      "maxBrowserProcesses": 4
+    },
+    "browser/NATIVE-BASE-MULTILINE": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 57151488,
+      "maxBrowserPrivateSumBytes": 16629760,
+      "maxAllWorkingSetSumBytes": 703070208,
+      "maxAllPrivateSumBytes": 652107776,
+      "maxBrowserProcesses": 3
+    },
+    "browser/NATIVE-BASE-UPLOAD": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 154025984,
+      "maxBrowserPrivateSumBytes": 72847360,
+      "maxAllWorkingSetSumBytes": 798732288,
+      "maxAllPrivateSumBytes": 707125248,
+      "maxBrowserProcesses": 3
+    },
+    "browser/NATIVE-BASE-EDIT": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 407166976,
+      "maxBrowserPrivateSumBytes": 190738432,
+      "maxAllWorkingSetSumBytes": 1053143040,
+      "maxAllPrivateSumBytes": 826503168,
+      "maxBrowserProcesses": 8
+    },
+    "browser/NATIVE-BASE-COPY": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 467152896,
+      "maxBrowserPrivateSumBytes": 228696064,
+      "maxAllWorkingSetSumBytes": 1112694784,
+      "maxAllPrivateSumBytes": 863801344,
+      "maxBrowserProcesses": 8
+    },
+    "browser/NATIVE-BASE-FEEDBACK": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 308531200,
+      "maxBrowserPrivateSumBytes": 163028992,
+      "maxAllWorkingSetSumBytes": 953532416,
+      "maxAllPrivateSumBytes": 796987392,
+      "maxBrowserProcesses": 5
+    },
+    "browser/NATIVE-BASE-ARCHIVE": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 0,
+      "maxBrowserPrivateSumBytes": 0,
+      "maxAllWorkingSetSumBytes": 646311936,
+      "maxAllPrivateSumBytes": 635432960,
+      "maxBrowserProcesses": 0
+    },
+    "browser/NATIVE-BASE-DELETE": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 34902016,
+      "maxBrowserPrivateSumBytes": 11804672,
+      "maxAllWorkingSetSumBytes": 681500672,
+      "maxAllPrivateSumBytes": 647565312,
+      "maxBrowserProcesses": 2
+    },
+    "browser/NATIVE-BASE-GPTS": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 0,
+      "maxBrowserPrivateSumBytes": 0,
+      "maxAllWorkingSetSumBytes": 640036864,
+      "maxAllPrivateSumBytes": 629260288,
+      "maxBrowserProcesses": 0
+    },
+    "browser/NATIVE-BASE-LIBRARY": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 16818176,
+      "maxBrowserPrivateSumBytes": 7733248,
+      "maxAllWorkingSetSumBytes": 662691840,
+      "maxAllPrivateSumBytes": 643006464,
+      "maxBrowserProcesses": 1
+    },
+    "browser/NATIVE-BASE-HISTORY": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 385921024,
+      "maxBrowserPrivateSumBytes": 167051264,
+      "maxAllWorkingSetSumBytes": 1032474624,
+      "maxAllPrivateSumBytes": 803422208,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-BASE-PROJECT": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 468279296,
+      "maxBrowserPrivateSumBytes": 228061184,
+      "maxAllWorkingSetSumBytes": 1117122560,
+      "maxAllPrivateSumBytes": 866807808,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-RENAME": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 498143232,
+      "maxBrowserPrivateSumBytes": 246448128,
+      "maxAllWorkingSetSumBytes": 1146044416,
+      "maxAllPrivateSumBytes": 884031488,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-BRANCH": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 522227712,
+      "maxBrowserPrivateSumBytes": 254238720,
+      "maxAllWorkingSetSumBytes": 1152290816,
+      "maxAllPrivateSumBytes": 874405888,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-TAB-FOCUS": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 522489856,
+      "maxBrowserPrivateSumBytes": 262459392,
+      "maxAllWorkingSetSumBytes": 1166704640,
+      "maxAllPrivateSumBytes": 897794048,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-BACK-FORWARD": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 559087616,
+      "maxBrowserPrivateSumBytes": 273035264,
+      "maxAllWorkingSetSumBytes": 1230618624,
+      "maxAllPrivateSumBytes": 936435712,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-NEW-CHAT": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 513888256,
+      "maxBrowserPrivateSumBytes": 254885888,
+      "maxAllWorkingSetSumBytes": 1189122048,
+      "maxAllPrivateSumBytes": 920629248,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-SEARCH-CANCEL": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 568479744,
+      "maxBrowserPrivateSumBytes": 276656128,
+      "maxAllWorkingSetSumBytes": 1216286720,
+      "maxAllPrivateSumBytes": 913174528,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-SEARCH-SELECT": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 502472704,
+      "maxBrowserPrivateSumBytes": 242053120,
+      "maxAllWorkingSetSumBytes": 1151143936,
+      "maxAllPrivateSumBytes": 879443968,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-KEYBOARD-MENU": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 524328960,
+      "maxBrowserPrivateSumBytes": 256102400,
+      "maxAllWorkingSetSumBytes": 1193349120,
+      "maxAllPrivateSumBytes": 914427904,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-SETTINGS": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 489701376,
+      "maxBrowserPrivateSumBytes": 238501888,
+      "maxAllWorkingSetSumBytes": 1161498624,
+      "maxAllPrivateSumBytes": 899555328,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-MODEL": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 520400896,
+      "maxBrowserPrivateSumBytes": 252686336,
+      "maxAllWorkingSetSumBytes": 1151320064,
+      "maxAllPrivateSumBytes": 874106880,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-TOOL": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 433958912,
+      "maxBrowserPrivateSumBytes": 201293824,
+      "maxAllWorkingSetSumBytes": 1078730752,
+      "maxAllPrivateSumBytes": 837316608,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-SEND-BUTTON": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 514629632,
+      "maxBrowserPrivateSumBytes": 257462272,
+      "maxAllWorkingSetSumBytes": 1184825344,
+      "maxAllPrivateSumBytes": 917716992,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-SEND-ENTER": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 587431936,
+      "maxBrowserPrivateSumBytes": 286855168,
+      "maxAllWorkingSetSumBytes": 1274687488,
+      "maxAllPrivateSumBytes": 964767744,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-MULTILINE": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 511733760,
+      "maxBrowserPrivateSumBytes": 253116416,
+      "maxAllWorkingSetSumBytes": 1202753536,
+      "maxAllPrivateSumBytes": 934002688,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-UPLOAD": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 521621504,
+      "maxBrowserPrivateSumBytes": 252944384,
+      "maxAllWorkingSetSumBytes": 1186021376,
+      "maxAllPrivateSumBytes": 906260480,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-EDIT": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 615419904,
+      "maxBrowserPrivateSumBytes": 313896960,
+      "maxAllWorkingSetSumBytes": 1290936320,
+      "maxAllPrivateSumBytes": 978702336,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-COPY": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 508571648,
+      "maxBrowserPrivateSumBytes": 249495552,
+      "maxAllWorkingSetSumBytes": 1185239040,
+      "maxAllPrivateSumBytes": 915349504,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-FEEDBACK": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 526422016,
+      "maxBrowserPrivateSumBytes": 259084288,
+      "maxAllWorkingSetSumBytes": 1176682496,
+      "maxAllPrivateSumBytes": 897994752,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-SHARE": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 539136000,
+      "maxBrowserPrivateSumBytes": 266682368,
+      "maxAllWorkingSetSumBytes": 1206505472,
+      "maxAllPrivateSumBytes": 923254784,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-ARCHIVE": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 516218880,
+      "maxBrowserPrivateSumBytes": 256237568,
+      "maxAllWorkingSetSumBytes": 1194303488,
+      "maxAllPrivateSumBytes": 923680768,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-DELETE": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 533114880,
+      "maxBrowserPrivateSumBytes": 264728576,
+      "maxAllWorkingSetSumBytes": 1222832128,
+      "maxAllPrivateSumBytes": 943837184,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-GPTS": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 484065280,
+      "maxBrowserPrivateSumBytes": 241348608,
+      "maxAllWorkingSetSumBytes": 1143832576,
+      "maxAllPrivateSumBytes": 895672320,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-LIBRARY": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 524800000,
+      "maxBrowserPrivateSumBytes": 256581632,
+      "maxAllWorkingSetSumBytes": 1176576000,
+      "maxAllPrivateSumBytes": 896675840,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-OFF-HISTORY": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 572604416,
+      "maxBrowserPrivateSumBytes": 283418624,
+      "maxAllWorkingSetSumBytes": 1248014336,
+      "maxAllPrivateSumBytes": 947757056,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-OFF-PROJECT": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 510844928,
+      "maxBrowserPrivateSumBytes": 252289024,
+      "maxAllWorkingSetSumBytes": 1187459072,
+      "maxAllPrivateSumBytes": 917692416,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-RENAME": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 524570624,
+      "maxBrowserPrivateSumBytes": 257384448,
+      "maxAllWorkingSetSumBytes": 1157455872,
+      "maxAllPrivateSumBytes": 879960064,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-BRANCH": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 520327168,
+      "maxBrowserPrivateSumBytes": 252157952,
+      "maxAllWorkingSetSumBytes": 1181138944,
+      "maxAllPrivateSumBytes": 903143424,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-TAB-FOCUS": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 536252416,
+      "maxBrowserPrivateSumBytes": 261427200,
+      "maxAllWorkingSetSumBytes": 1215311872,
+      "maxAllPrivateSumBytes": 929513472,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-BACK-FORWARD": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 599752704,
+      "maxBrowserPrivateSumBytes": 304533504,
+      "maxAllWorkingSetSumBytes": 1290866688,
+      "maxAllPrivateSumBytes": 985976832,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-NEW-CHAT": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 638988288,
+      "maxBrowserPrivateSumBytes": 348258304,
+      "maxAllWorkingSetSumBytes": 1297588224,
+      "maxAllPrivateSumBytes": 996384768,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-SEARCH-CANCEL": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 556306432,
+      "maxBrowserPrivateSumBytes": 283942912,
+      "maxAllWorkingSetSumBytes": 1225703424,
+      "maxAllPrivateSumBytes": 942956544,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-SEARCH-SELECT": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 511606784,
+      "maxBrowserPrivateSumBytes": 253124608,
+      "maxAllWorkingSetSumBytes": 1174929408,
+      "maxAllPrivateSumBytes": 906420224,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-KEYBOARD-MENU": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 508305408,
+      "maxBrowserPrivateSumBytes": 249679872,
+      "maxAllWorkingSetSumBytes": 1196961792,
+      "maxAllPrivateSumBytes": 928804864,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-SETTINGS": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 513032192,
+      "maxBrowserPrivateSumBytes": 254017536,
+      "maxAllWorkingSetSumBytes": 1170198528,
+      "maxAllPrivateSumBytes": 900837376,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-MODEL": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 557981696,
+      "maxBrowserPrivateSumBytes": 272478208,
+      "maxAllWorkingSetSumBytes": 1228681216,
+      "maxAllPrivateSumBytes": 933179392,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-TOOL": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 525078528,
+      "maxBrowserPrivateSumBytes": 257798144,
+      "maxAllWorkingSetSumBytes": 1211244544,
+      "maxAllPrivateSumBytes": 933957632,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-SEND-BUTTON": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 526757888,
+      "maxBrowserPrivateSumBytes": 264974336,
+      "maxAllWorkingSetSumBytes": 1220599808,
+      "maxAllPrivateSumBytes": 948965376,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-SEND-ENTER": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 523841536,
+      "maxBrowserPrivateSumBytes": 257318912,
+      "maxAllWorkingSetSumBytes": 1162694656,
+      "maxAllPrivateSumBytes": 887615488,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-MULTILINE": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 528838656,
+      "maxBrowserPrivateSumBytes": 256905216,
+      "maxAllWorkingSetSumBytes": 1195593728,
+      "maxAllPrivateSumBytes": 913985536,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-UPLOAD": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 567033856,
+      "maxBrowserPrivateSumBytes": 278859776,
+      "maxAllWorkingSetSumBytes": 1247436800,
+      "maxAllPrivateSumBytes": 949383168,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-EDIT": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 609865728,
+      "maxBrowserPrivateSumBytes": 310870016,
+      "maxAllWorkingSetSumBytes": 1301831680,
+      "maxAllPrivateSumBytes": 993075200,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-COPY": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 631840768,
+      "maxBrowserPrivateSumBytes": 325099520,
+      "maxAllWorkingSetSumBytes": 1292697600,
+      "maxAllPrivateSumBytes": 975208448,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-FEEDBACK": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 526749696,
+      "maxBrowserPrivateSumBytes": 263270400,
+      "maxAllWorkingSetSumBytes": 1188630528,
+      "maxAllPrivateSumBytes": 923471872,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-SHARE": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 525533184,
+      "maxBrowserPrivateSumBytes": 258199552,
+      "maxAllWorkingSetSumBytes": 1204600832,
+      "maxAllPrivateSumBytes": 926650368,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-ARCHIVE": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 608530432,
+      "maxBrowserPrivateSumBytes": 314265600,
+      "maxAllWorkingSetSumBytes": 1301970944,
+      "maxAllPrivateSumBytes": 997363712,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-DELETE": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 624664576,
+      "maxBrowserPrivateSumBytes": 322060288,
+      "maxAllWorkingSetSumBytes": 1328979968,
+      "maxAllPrivateSumBytes": 1016274944,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-GPTS": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 603918336,
+      "maxBrowserPrivateSumBytes": 311046144,
+      "maxAllWorkingSetSumBytes": 1269714944,
+      "maxAllPrivateSumBytes": 965791744,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-ON-LIBRARY": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 522772480,
+      "maxBrowserPrivateSumBytes": 257339392,
+      "maxAllWorkingSetSumBytes": 1190424576,
+      "maxAllPrivateSumBytes": 913711104,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-HISTORY": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 550334464,
+      "maxBrowserPrivateSumBytes": 266526720,
+      "maxAllWorkingSetSumBytes": 1237245952,
+      "maxAllPrivateSumBytes": 942735360,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-ON-PROJECT": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 563806208,
+      "maxBrowserPrivateSumBytes": 281612288,
+      "maxAllWorkingSetSumBytes": 1218199552,
+      "maxAllPrivateSumBytes": 925421568,
+      "maxBrowserProcesses": 10
+    },
+    "browser/PANES-UNDO-ATTACHMENT-001": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 540327936,
+      "maxBrowserPrivateSumBytes": 263811072,
+      "maxAllWorkingSetSumBytes": 1206882304,
+      "maxAllPrivateSumBytes": 920416256,
+      "maxBrowserProcesses": 9
+    },
+    "browser/PANES-UNDO-ATTACHMENT-002": {
+      "samples": 3,
+      "maxBrowserWorkingSetSumBytes": 653725696,
+      "maxBrowserPrivateSumBytes": 339759104,
+      "maxAllWorkingSetSumBytes": 1342304256,
+      "maxAllPrivateSumBytes": 1019174912,
+      "maxBrowserProcesses": 10
+    },
+    "browser/PANES-UNDO-ATTACHMENT-003": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 617828352,
+      "maxBrowserPrivateSumBytes": 309604352,
+      "maxAllWorkingSetSumBytes": 1283764224,
+      "maxAllPrivateSumBytes": 966303744,
+      "maxBrowserProcesses": 10
+    },
+    "browser/PANES-UNDO-ATTACHMENT-004": {
+      "samples": 3,
+      "maxBrowserWorkingSetSumBytes": 651378688,
+      "maxBrowserPrivateSumBytes": 337076224,
+      "maxAllWorkingSetSumBytes": 1303506944,
+      "maxAllPrivateSumBytes": 978685952,
+      "maxBrowserProcesses": 10
+    },
+    "browser/PANES-UNDO-ATTACHMENT-005": {
+      "samples": 3,
+      "maxBrowserWorkingSetSumBytes": 647974912,
+      "maxBrowserPrivateSumBytes": 329687040,
+      "maxAllWorkingSetSumBytes": 1312120832,
+      "maxAllPrivateSumBytes": 983236608,
+      "maxBrowserProcesses": 10
+    },
+    "browser/PANES-UNDO-ATTACHMENT-006": {
+      "samples": 3,
+      "maxBrowserWorkingSetSumBytes": 636321792,
+      "maxBrowserPrivateSumBytes": 326643712,
+      "maxAllWorkingSetSumBytes": 1314721792,
+      "maxAllPrivateSumBytes": 995041280,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-001": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 477749248,
+      "maxBrowserPrivateSumBytes": 235139072,
+      "maxAllWorkingSetSumBytes": 1157828608,
+      "maxAllPrivateSumBytes": 905236480,
+      "maxBrowserProcesses": 8
+    },
+    "browser/NATIVE-002": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 590532608,
+      "maxBrowserPrivateSumBytes": 305250304,
+      "maxAllWorkingSetSumBytes": 1285537792,
+      "maxAllPrivateSumBytes": 989884416,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-003": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 631369728,
+      "maxBrowserPrivateSumBytes": 319016960,
+      "maxAllWorkingSetSumBytes": 1294848000,
+      "maxAllPrivateSumBytes": 971243520,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-004": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 618692608,
+      "maxBrowserPrivateSumBytes": 310366208,
+      "maxAllWorkingSetSumBytes": 1284386816,
+      "maxAllPrivateSumBytes": 967094272,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-005": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 515301376,
+      "maxBrowserPrivateSumBytes": 255188992,
+      "maxAllWorkingSetSumBytes": 1192742912,
+      "maxAllPrivateSumBytes": 922374144,
+      "maxBrowserProcesses": 9
+    },
+    "browser/DRAFT-001": {
+      "samples": 4,
+      "maxBrowserWorkingSetSumBytes": 588910592,
+      "maxBrowserPrivateSumBytes": 300376064,
+      "maxAllWorkingSetSumBytes": 1245528064,
+      "maxAllPrivateSumBytes": 948375552,
+      "maxBrowserProcesses": 9
+    },
+    "browser/DRAFT-002": {
+      "samples": 5,
+      "maxBrowserWorkingSetSumBytes": 604803072,
+      "maxBrowserPrivateSumBytes": 301936640,
+      "maxAllWorkingSetSumBytes": 1293930496,
+      "maxAllPrivateSumBytes": 983228416,
+      "maxBrowserProcesses": 10
+    },
+    "browser/DRAFT-003": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 514199552,
+      "maxBrowserPrivateSumBytes": 255307776,
+      "maxAllWorkingSetSumBytes": 1181839360,
+      "maxAllPrivateSumBytes": 912998400,
+      "maxBrowserProcesses": 9
+    },
+    "browser/DRAFT-004": {
+      "samples": 7,
+      "maxBrowserWorkingSetSumBytes": 624492544,
+      "maxBrowserPrivateSumBytes": 318414848,
+      "maxAllWorkingSetSumBytes": 1325920256,
+      "maxAllPrivateSumBytes": 1014628352,
+      "maxBrowserProcesses": 9
+    },
+    "browser/DRAFT-005": {
+      "samples": 6,
+      "maxBrowserWorkingSetSumBytes": 645787648,
+      "maxBrowserPrivateSumBytes": 332161024,
+      "maxAllWorkingSetSumBytes": 1310326784,
+      "maxAllPrivateSumBytes": 985665536,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-RETURN-006": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 526544896,
+      "maxBrowserPrivateSumBytes": 258433024,
+      "maxAllWorkingSetSumBytes": 1204613120,
+      "maxAllPrivateSumBytes": 925667328,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-RETURN-007": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 521961472,
+      "maxBrowserPrivateSumBytes": 254017536,
+      "maxAllWorkingSetSumBytes": 1218543616,
+      "maxAllPrivateSumBytes": 940560384,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-RETURN-001": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 545873920,
+      "maxBrowserPrivateSumBytes": 271392768,
+      "maxAllWorkingSetSumBytes": 1205927936,
+      "maxAllPrivateSumBytes": 920358912,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-RETURN-002": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 610648064,
+      "maxBrowserPrivateSumBytes": 307507200,
+      "maxAllWorkingSetSumBytes": 1286316032,
+      "maxAllPrivateSumBytes": 972763136,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-RETURN-003": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 613994496,
+      "maxBrowserPrivateSumBytes": 317919232,
+      "maxAllWorkingSetSumBytes": 1303060480,
+      "maxAllPrivateSumBytes": 996720640,
+      "maxBrowserProcesses": 9
+    },
+    "browser/NATIVE-RETURN-004": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 619261952,
+      "maxBrowserPrivateSumBytes": 319283200,
+      "maxAllWorkingSetSumBytes": 1318215680,
+      "maxAllPrivateSumBytes": 1007828992,
+      "maxBrowserProcesses": 10
+    },
+    "browser/NATIVE-RETURN-005": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 520056832,
+      "maxBrowserPrivateSumBytes": 258281472,
+      "maxAllWorkingSetSumBytes": 1179480064,
+      "maxAllPrivateSumBytes": 906395648,
+      "maxBrowserProcesses": 9
+    },
+    "browser/SIDEBAR-FLEX-001": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 511488000,
+      "maxBrowserPrivateSumBytes": 253632512,
+      "maxAllWorkingSetSumBytes": 1179582464,
+      "maxAllPrivateSumBytes": 911638528,
+      "maxBrowserProcesses": 9
+    },
+    "browser/VISUAL-ja-1280": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 635363328,
+      "maxBrowserPrivateSumBytes": 322265088,
+      "maxAllWorkingSetSumBytes": 1320783872,
+      "maxAllPrivateSumBytes": 998137856,
+      "maxBrowserProcesses": 10
+    },
+    "browser/VISUAL-en-800": {
+      "samples": 2,
+      "maxBrowserWorkingSetSumBytes": 615804928,
+      "maxBrowserPrivateSumBytes": 312504320,
+      "maxAllWorkingSetSumBytes": 1308090368,
+      "maxAllPrivateSumBytes": 996225024,
+      "maxBrowserProcesses": 9
+    },
+    "package-check/": {
+      "samples": 6,
+      "maxBrowserWorkingSetSumBytes": 0,
+      "maxBrowserPrivateSumBytes": 0,
+      "maxAllWorkingSetSumBytes": 195944448,
+      "maxAllPrivateSumBytes": 160772096,
+      "maxBrowserProcesses": 0
+    },
+    "mutation/": {
+      "samples": 1,
+      "maxBrowserWorkingSetSumBytes": 0,
+      "maxBrowserPrivateSumBytes": 0,
+      "maxAllWorkingSetSumBytes": 121884672,
+      "maxAllPrivateSumBytes": 68308992,
       "maxBrowserProcesses": 0
     }
   },

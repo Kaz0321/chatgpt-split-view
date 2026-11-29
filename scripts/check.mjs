@@ -1,3 +1,4 @@
+import {fileTree} from './qa/contracts.mjs';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,8 +14,7 @@ for (const entry of [manifest.background.service_worker, manifest.action.default
   manifest.options_ui.page, ...manifest.content_scripts.flatMap(script => script.js)]) {
   assert(statSync(join(extension, entry)).isFile(), `Missing manifest entry: ${entry}`);
 }
-const scripts = [...readdirSync(extension).filter(name => name.endsWith('.js')).map(name => `extension/${name}`),
-  ...readdirSync(join(root, 'scripts')).filter(name => name.endsWith('.mjs')).map(name => `scripts/${name}`)];
+const scripts = ['extension','scripts','tests'].flatMap(p=>fileTree(root,p)).filter(p=>/\.(js|mjs|cjs)$/.test(p));
 for (const script of scripts) {
   const result = spawnSync(process.execPath, ['--check', script], { cwd: root, stdio: 'inherit' });
   if (result.error) throw result.error;

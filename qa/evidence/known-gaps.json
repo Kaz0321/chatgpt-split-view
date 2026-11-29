@@ -1,6 +1,6 @@
 {
-  "runId": "2026-11-28T06-01-25-429Z",
-  "sourceHash": "aad4b5d914171c0efd0233509bb4b373d4426184bbdcc639de05d5a33337f649",
+  "runId": "2026-11-29T05-53-14-513Z",
+  "sourceHash": "18a5d7dae34f24114dd21146a7bbb122d5ddbfd1431e74e7799f84e91ca7ac45",
   "scenarios": [
     {
       "scenario": "pending-clear",
@@ -27,14 +27,71 @@
       "after": {
         "phase": "read",
         "kind": "node-synthetic",
-        "auto": "synthetic message",
-        "group": "synthetic message",
-        "backup": [],
+        "auto": "",
+        "group": "",
+        "backup": [
+          "synthetic message"
+        ],
         "other": "synthetic message",
-        "groupBackup": [],
+        "otherAuto": "",
+        "otherBackup": [
+          "synthetic message"
+        ],
+        "groupBackup": [
+          "synthetic message"
+        ],
         "groupOther": "synthetic message",
-        "groupOtherBackup": []
-      }
+        "groupOtherAuto": "",
+        "groupOtherBackup": [
+          "synthetic message"
+        ]
+      },
+      "again": [
+        {
+          "phase": "read",
+          "kind": "node-synthetic",
+          "auto": "",
+          "group": "",
+          "backup": [
+            "synthetic message"
+          ],
+          "other": "",
+          "otherAuto": "",
+          "otherBackup": [
+            "synthetic message"
+          ],
+          "groupBackup": [
+            "synthetic message"
+          ],
+          "groupOther": "synthetic message",
+          "groupOtherAuto": "",
+          "groupOtherBackup": [
+            "synthetic message"
+          ]
+        },
+        {
+          "phase": "read",
+          "kind": "node-synthetic",
+          "auto": "",
+          "group": "",
+          "backup": [
+            "synthetic message"
+          ],
+          "other": "",
+          "otherAuto": "",
+          "otherBackup": [
+            "synthetic message"
+          ],
+          "groupBackup": [
+            "synthetic message"
+          ],
+          "groupOther": "synthetic message",
+          "groupOtherAuto": "",
+          "groupOtherBackup": [
+            "synthetic message"
+          ]
+        }
+      ]
     },
     {
       "scenario": "mixed-old-group",
@@ -49,19 +106,70 @@
         "phase": "read",
         "kind": "node-synthetic",
         "auto": "",
-        "group": "synthetic sent",
+        "group": "",
         "backup": [
           "synthetic sent"
         ],
         "other": "synthetic genuinely unsent",
+        "otherAuto": "",
+        "otherBackup": [
+          "synthetic genuinely unsent"
+        ],
         "groupBackup": [
           "synthetic sent"
         ],
         "groupOther": "synthetic genuinely unsent",
+        "groupOtherAuto": "",
         "groupOtherBackup": [
           "synthetic genuinely unsent"
         ]
-      }
+      },
+      "again": [
+        {
+          "phase": "read",
+          "kind": "node-synthetic",
+          "auto": "",
+          "group": "",
+          "backup": [
+            "synthetic sent"
+          ],
+          "other": "",
+          "otherAuto": "",
+          "otherBackup": [
+            "synthetic genuinely unsent"
+          ],
+          "groupBackup": [
+            "synthetic sent"
+          ],
+          "groupOther": "synthetic genuinely unsent",
+          "groupOtherAuto": "",
+          "groupOtherBackup": [
+            "synthetic genuinely unsent"
+          ]
+        },
+        {
+          "phase": "read",
+          "kind": "node-synthetic",
+          "auto": "",
+          "group": "",
+          "backup": [
+            "synthetic sent"
+          ],
+          "other": "",
+          "otherAuto": "",
+          "otherBackup": [
+            "synthetic genuinely unsent"
+          ],
+          "groupBackup": [
+            "synthetic sent"
+          ],
+          "groupOther": "synthetic genuinely unsent",
+          "groupOtherAuto": "",
+          "groupOtherBackup": [
+            "synthetic genuinely unsent"
+          ]
+        }
+      ]
     }
   ],
   "gate": {
@@ -69,29 +177,26 @@
     "results": [
       {
         "name": "pending clear: submitted text must not auto-restore",
-        "status": "UNMET",
-        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'synthetic message'\n- ''\n"
+        "status": "PASS"
       },
       {
         "name": "pending clear: uncertain text must remain available for manual recovery",
-        "status": "UNMET",
-        "reason": "The expression evaluated to a falsy value:\n\n  assert(pending.after.backup.includes('synthetic message'))\n"
+        "status": "PASS"
       },
       {
-        "name": "pending clear: separate unsent pane survives",
+        "name": "pending clear: separate unsent pane remains recoverable without replay",
         "status": "PASS"
       },
       {
         "name": "old group: submitted pane must not auto-restore sent text",
-        "status": "UNMET",
-        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'synthetic sent'\n- ''\n"
+        "status": "PASS"
       },
       {
         "name": "old group: submitted pane backup is manually available",
         "status": "PASS"
       },
       {
-        "name": "old group: truly unsent pane auto-restores exactly",
+        "name": "old group: truly unsent pane remains recoverable without replay",
         "status": "PASS"
       },
       {

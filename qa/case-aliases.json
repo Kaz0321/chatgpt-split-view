@@ -1,0 +1,13 @@
+{
+  "reason": "Preserve scenario identity across reviewed behavior corrections: four cases change uncertain saved drafts from automatic insertion to manual recovery; two cases leave unidentifiable native branch actions to the site. Original text, no-send and owner protections remain checked. These are expectation changes, not only title renames. Two close/Undo cases retain the live document for the existing 30-second Undo window. Immediate cleanup changes to bounded one-document retention with expiry and next-close cleanup; metadata-only history and exact draft ownership remain required.",
+  "aliases": {
+    "NODE-7bb9dc4d17f7": "NODE-3ad274eaab91",
+    "NODE-092ab2a5af80": "NODE-675685cc7e76",
+    "NODE-1f086909b7ff": "NODE-6153052f3820",
+    "NODE-02f5c33a441c": "NODE-86c51cc8a4e7",
+    "NODE-958475fe8606": "NODE-39af8617382c",
+    "NODE-0353eca5936f": "NODE-0bfae2d8898d",
+    "NODE-e1a1c6ef62d0": "NODE-2284573e2325",
+    "NODE-2f435391a722": "NODE-6f93ae4c643d"
+  }
+}

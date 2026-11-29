@@ -28,17 +28,26 @@
   }
   function unique(items){if(items.length!==1)throw Error('ambiguous');return items[0];}
   function targetRow(doc,key){
-    return unique(Array.from(doc.querySelectorAll('[role="group"][aria-label]')).filter(row=>{
+    const groups=Array.from(doc.querySelectorAll('[role="group"][aria-label]')).filter(row=>{
       const keys=Array.from(row.querySelectorAll('a[href]')).filter(a=>a.closest('[role="group"][aria-label]')===row).map(a=>savedKey(a.href)).filter(Boolean);
       return keys.length===1&&keys[0]===key;
-    }));
+    });
+    if(groups.length)return unique(groups);
+    const link=unique(Array.from(doc.querySelectorAll('a[href]')).filter(a=>savedKey(a.href)===key&&a.closest('nav,aside,[data-testid="sidebar"]')));
+    const row=link.parentElement;if(!row||row.querySelectorAll('a[href]').length!==1)throw Error('ambiguous');return row;
   }
+  function rowTitle(row){return (row.getAttribute('aria-label')||text(unique(Array.from(row.querySelectorAll('a[href]'))))).trim();}
   function triggerFor(doc,row,oldTitle){
     const own=Array.from(row.querySelectorAll('button[aria-haspopup="menu"]')).filter(visible);
     if(own.length)return unique(own);
+    const named=Array.from(doc.querySelectorAll('header button[aria-haspopup="menu"], [role="banner"] button[aria-haspopup="menu"]'))
+      .filter(b=>visible(b)&&['Chat actions','チャットのアクション'].includes(b.getAttribute('aria-label')));
+    if(named.length)return unique(named);
     // A hidden sidebar is never revealed or clicked. The current conversation's
     // header title menu is accepted only when its text matches the exact row.
-    if(row.getAttribute('aria-current')!=='page')throw Error('unavailable');
+    if(row.getAttribute('role')==='group'){
+      if(row.getAttribute('aria-current')!=='page')throw Error('unavailable');
+    }else if(!Array.from(row.querySelectorAll('a[href]')).some(a=>savedKey(a.href)===savedKey(doc.location.href)))throw Error('unavailable');
     return unique(Array.from(doc.querySelectorAll('header[data-app-shell-titlebar="true"][data-app-shell-header-layout="thread-edge-scroll"] button[aria-haspopup="menu"]'))
       .filter(b=>visible(b)&&text(b)===oldTitle));
   }
@@ -59,7 +68,7 @@
     busy.add(doc);
     for(const event of ['pointerdown','keydown','input'])doc.addEventListener(event,stop,true);
     try{
-      guard();const row=targetRow(doc,key),oldTitle=row.getAttribute('aria-label').trim();
+      guard();const row=targetRow(doc,key),oldTitle=rowTitle(row);
       if(!oldTitle)throw Error('unavailable');
       if(oldTitle===title){if(readTitle()!==title)throw Error('unconfirmed');return;}
       const trigger=triggerFor(doc,row,oldTitle),triggerId=trigger.id;
@@ -77,11 +86,33 @@
       const item=unique(Array.from(menu.querySelectorAll('[role="menuitem"]')).filter(el=>visible(el)&&
         ['Rename','名前を変更'].includes(text(el))&&el.getAttribute('aria-disabled')!=='true'));
       const previousDialogs=new Set(doc.querySelectorAll('[role="dialog"]'));
+      const previousInputs=new Set(doc.querySelectorAll('input'));
       guard();if(!visible(menu)||!visible(item))throw Error('context');item.click();
-      const dialog=await wait(()=>{
+      const editor=await wait(()=>{
         const dialogs=Array.from(doc.querySelectorAll('[role="dialog"]')).filter(d=>!previousDialogs.has(d)&&visible(d)&&renameHeading(doc,d));
-        return dialogs.length?unique(dialogs):null;
+        const inputs=Array.from(doc.querySelectorAll('input')).filter(i=>!previousInputs.has(i)&&visible(i)&&i.type==='text'&&
+          ['Chat title','チャットのタイトル'].includes(i.getAttribute('aria-label'))&&i.closest('header,[role="banner"]')&&!i.disabled&&!i.readOnly);
+        const choices=[...dialogs.map(dialog=>({dialog})),...inputs.map(input=>({input}))];
+        return choices.length?unique(choices):null;
       });
+      if(editor.input){
+        const input=editor.input;
+        if(input.value!==oldTitle)throw Error('context');
+        const set=Object.getOwnPropertyDescriptor(doc.defaultView.HTMLInputElement.prototype,'value')?.set;
+        if(!set)throw Error('unavailable');
+        guard();input.focus();guard();
+        submitted=true;set.call(input,title);
+        input.dispatchEvent(new doc.defaultView.Event('input',{bubbles:true}));
+        input.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));
+        guard();if(!visible(input)||input.disabled||input.readOnly||input.value!==title)throw Error('context');
+        input.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));
+        await wait(()=>{
+          if(visible(input))return false;
+          try{return rowTitle(targetRow(doc,key))===title&&readTitle()===title;}catch{return false;}
+        },160);
+        guard();return;
+      }
+      const {dialog}=editor;
       const input=unique(Array.from(dialog.querySelectorAll('input')).filter(i=>visible(i)&&i.type==='text'&&
         ['Chat title','チャットのタイトル'].includes(i.getAttribute('aria-label'))&&!i.disabled&&!i.readOnly));
       const form=input.closest('form');
@@ -99,7 +130,7 @@
       save.click();
       await wait(()=>{
         if(visible(dialog))return false;
-        try{return targetRow(doc,key).getAttribute('aria-label').trim()===title&&readTitle()===title;}catch{return false;}
+        try{return rowTitle(targetRow(doc,key))===title&&readTitle()===title;}catch{return false;}
       },160);
       guard();
     }catch(error){

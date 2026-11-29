@@ -257,7 +257,7 @@ test('original view hides the entire toolbar and menu but preserves accessible t
 
 test('original return button uses native flow and split restores the same button and draft',()=>{
  const h=harness();h.doc.body=new h.Element('body');const header=new h.Element('header');h.doc.body.appendChild(header);
- h.doc.querySelectorAll=()=>[header];h.doc.querySelector=()=>null;
+ h.doc.querySelectorAll=selector=>selector==='header, [role="banner"]'?[header]:[];h.doc.querySelector=()=>null;
  h.Element.prototype.attachShadow=function(){return new h.Element('shadow');};
  h.a.makeOverlay();const u=h.a.ui(),mount=header.children[0];
  assert.equal(mount.id,'cgww-return');assert.equal(u.overlay.hidden,true);assert.notEqual(u.viewToggle.parentElement,u.overlay);assert.equal(mount.style.display,'inline-flex');
@@ -274,7 +274,7 @@ test('workspace host has no layout box or stacking context that traps the toolba
 
 test('missing header puts return button before the conversation rather than after the composer',()=>{
  const h=harness();h.doc.body=new h.Element('body');const main=new h.Element('main'),conversation=new h.Element('div'),composer=new h.Element('textarea');main.append(conversation,composer);h.doc.body.appendChild(main);
- h.doc.querySelectorAll=()=>[];h.doc.querySelector=()=>main;h.Element.prototype.attachShadow=function(){return new h.Element('shadow');};
+ h.doc.querySelectorAll=selector=>selector==='main'?[main]:[];h.doc.querySelector=()=>main;h.Element.prototype.attachShadow=function(){return new h.Element('shadow');};
  h.a.makeOverlay();const mount=main.firstChild,u=h.a.ui();assert.equal(mount.id,'cgww-return');assert.equal(main.children[1],conversation);assert.equal(main.children[2],composer);assert.equal(mount.style.position,'sticky');assert.equal(mount.style.pointerEvents,'auto');
  u.viewToggle.emit('click');assert.equal(h.a.state().enabled,true);assert.equal(mount.hidden,true);
 });
@@ -500,8 +500,8 @@ test('unarmed or cancelled navigation is never treated as branch; authentication
  frame.contentWindow.location.href=pending.branchOrigin;h.a.handleBranchClick(branchEvent(),pending);frame.contentWindow.location.href='https://auth.openai.com/';h.a.checkBranchLocation(pending);
  frame.contentWindow.location.href=Core.ORIGIN+'/c/branched123';h.a.checkBranchLocation(pending);assert.ok(pending.branchSource);
 });
-test('branching original native menu is redirected to safe preparation, roots rejected, source navigation not overwritten',()=>{
- const {h,p,pending,frame,original}=branchFixture(),e=branchEvent();assert.equal(h.a.handleBranchClick(e,p),true);assert.ok(e.prevented);assert.equal(h.a.state().panes.length,2);
+test('unidentified native branch stays native, roots rejected, source navigation not overwritten',()=>{
+ const {h,p,pending,frame,original}=branchFixture(),e=branchEvent();assert.equal(h.a.handleBranchClick(e,p),false);assert.equal(e.prevented,undefined);assert.equal(h.a.state().panes.length,2);
  assert.equal(h.a.prepareBranch({id:'draft',url:Core.ORIGIN+'/',newChat:true}),undefined);
  h.a.handleBranchClick(branchEvent(),pending);original.contentWindow.location.href=Core.ORIGIN+'/c/different123';frame.contentWindow.location.href=Core.ORIGIN+'/c/branched123';frame.contentDocument=nativeBranchEvidence(frame.contentWindow.location.href,pending.branchOrigin);h.a.checkBranchLocation(pending);assert.ok(pending.branchSource);
 });
@@ -668,10 +668,10 @@ test('verified attribution still refuses source navigation or source removal',()
  }
 });
 
-test('observed nested branch submenu stays native and new-chat leaf is intercepted and armed',()=>{
+test('unidentified branch leaf is not swallowed while preparation action stays native and armed',()=>{
  const {h,p,pending,frame,original}=branchFixture();
  assert.equal(Core.isBranchLabel('会話を分岐する'),false);assert.equal(h.a.handleBranchClick(branchEvent('会話を分岐する'),p),false);assert.equal(Core.isBranchLabel('会話を分岐する設定'),false);
- const sourceEvent=branchEvent('新しいチャットに分岐');assert.equal(h.a.handleBranchClick(sourceEvent,p),true);assert.ok(sourceEvent.prevented);
+ const sourceEvent=branchEvent('新しいチャットに分岐');assert.equal(h.a.handleBranchClick(sourceEvent,p),false);assert.equal(sourceEvent.prevented,undefined);
  const prepEvent=branchEvent('新しいチャットに分岐');assert.equal(h.a.handleBranchClick(prepEvent,pending),false);assert.equal(prepEvent.prevented,undefined);
  frame.contentWindow.location.href=Core.ORIGIN+'/c/branched123';frame.contentDocument=nativeBranchEvidence(frame.contentWindow.location.href,pending.branchOrigin);h.a.checkBranchLocation(pending);
  assert.equal(pending.url,Core.ORIGIN+'/c/branched123');assert.equal(pending.branchSource,undefined);assert.equal(original.contentWindow.location.href,p.url);
@@ -740,13 +740,13 @@ test('known-gap recovered snapshots distinguish absent recovery UI from per-pane
  const copied=[],h=harness({navigator:{clipboard:{writeText:async value=>copied.push(value)}}});
  // Durable state after termination before the clear/backups write commits.
  const stale={id:'stale',title:'Stale',url:Core.ORIGIN+'/c/stale001',draft:'synthetic message',visible:true};
- h.a.init([stale]);h.a.makeOverlay();assert.equal(h.a.ui().menuControls.parkedList.children[0].children.length,3);
+ Core.holdDraftForRecovery(stale);h.a.init([stale]);h.a.makeOverlay();assert.equal(h.a.ui().menuControls.parkedList.children[0].children.length,4);
  // An old group with two independent drafts and already-saved backups.
  const sent={id:'sent',title:'Sent fixture',url:Core.ORIGIN+'/c/sent001',draft:'synthetic sent',draftBackups:['synthetic sent'],visible:true};
  const unsent={id:'unsent',title:'Unsent fixture',url:Core.ORIGIN+'/c/unsent001',draft:'synthetic genuinely unsent',draftBackups:['synthetic genuinely unsent'],visible:true};
  h.a.useRealRender();h.a.realRender(stale);h.a.mergeGroupPanes({panes:[sent,unsent]});h.a.syncOverlay();
  const rows=h.a.ui().menuControls.parkedList.children;
- for(const index of [1,2]){const details=rows[index].children[3];assert.equal(details.children[3].readOnly,true);await details.children[4].listeners.click[0]();}
- assert.deepEqual(copied,['synthetic sent','synthetic genuinely unsent']);
- assert.deepEqual(Array.from(h.a.state().panes,p=>p.draft),['synthetic message','synthetic sent','synthetic genuinely unsent']);
+ for(const index of [0,1,2]){const details=rows[index].children[3];assert.equal(details.children[3].readOnly,true);await details.children[4].listeners.click[0]();}
+ assert.deepEqual(copied,['synthetic message','synthetic sent','synthetic genuinely unsent']);
+ assert.deepEqual(Array.from(h.a.state().panes,p=>p.draft),['','','']);for(let n=0;n<3;n++)h.a.mergeGroupPanes({panes:[sent,unsent]});assert.deepEqual(Array.from(h.a.state().panes,p=>p.draftBackups.length),[1,1,1]);
 });

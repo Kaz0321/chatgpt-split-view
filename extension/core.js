@@ -68,9 +68,16 @@
     const path=url.pathname.replace(/\/$/,'');
     return /^\/g\/g-[A-Za-z0-9]{3,}(?:-[A-Za-z0-9_-]+)?$/.test(path)?ORIGIN+path:null;
   }
-  function paneUrl(input) { return chatUrl(input)||gptUrl(input); }
+  function dotsUrl(input) {
+    if(typeof input!=='string'||input.length>2048)return null;
+    try{const u=new URL(input,ORIGIN);if(u.origin!==ORIGIN||u.username||u.password||u.search||u.hash)return null;
+      const p=u.pathname.replace(/\/$/,'');return /^\/dots(?:\/[A-Za-z0-9_-]+)?$/.test(p)?ORIGIN+p:null;
+    }catch{return null;}
+  }
+  function paneUrl(input) { return chatUrl(input)||gptUrl(input)||dotsUrl(input); }
   function paneKey(input) {
     const chat=conversationKey(input);if(chat)return chat;
+    const dots=dotsUrl(input);if(dots)return 'dots:'+new URL(dots).pathname;
     const gpt=gptUrl(input);
     return gpt?'gpt:'+new URL(gpt).pathname.slice(5).split('-')[0]:null;
   }
@@ -153,6 +160,14 @@
       settings: normalizeSettings(value.settings),
       panes: normalizePanes(value.panes)
     };
+  }
+
+  function holdDraftForRecovery(pane){
+    if(typeof pane.draft==='string'&&pane.draft){
+      pane.draftBackups=[...new Set([...(pane.draftBackups||[]),pane.draft].filter(x=>typeof x==='string'&&x))];
+      pane.draft='';
+    }
+    return pane;
   }
 
   // Workspace restoration: drafts never enter settings exports or closed history.
@@ -239,7 +254,7 @@
 
   function isBranchLabel(label){return /^(?:Branch in new chat|新しいチャットに分岐|新しいチャットで分岐|チャットを分岐)$/i.test(label);}
 
-  const api = { projectNewChatUrl, isProvisionalChat, isBranchLabel, createTitleTracker, applyNativeTitle, gptUrl, paneUrl, paneKey, conversationKey, restoredActiveIndex, restoreWorkspacePanes, PANE_DRAG_TYPE, isPaneReorderDrag, movePane, ORIGIN, DEFAULTS, SCHEMA_VERSION, boundedNumber, normalizeSettings, calculateEqualWidth, chatUrl, newChatUrl, normalizeTitle, normalizePanes, normalizeSessionPanes, importConfig };
+  const api = { holdDraftForRecovery, projectNewChatUrl, isProvisionalChat, isBranchLabel, createTitleTracker, applyNativeTitle, gptUrl, paneUrl, paneKey, conversationKey, restoredActiveIndex, restoreWorkspacePanes, PANE_DRAG_TYPE, isPaneReorderDrag, movePane, ORIGIN, DEFAULTS, SCHEMA_VERSION, boundedNumber, normalizeSettings, calculateEqualWidth, chatUrl, newChatUrl, normalizeTitle, normalizePanes, normalizeSessionPanes, importConfig };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CGWWCore = api;
 })(globalThis);

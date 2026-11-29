@@ -1,20 +1,35 @@
+import {validateLiveEvidence} from './live-contract.mjs';
+import {validateBrowserEvidence} from './evidence-check.mjs';
+import os from 'node:os';
+import {identity,acquireLock,browserStatus,gate,sha256,classify} from './contracts.mjs';
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {spawnSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
 import {startMemory} from './memory.mjs';
 import {exportPublic} from './export-public.mjs';
 import {auditHistory} from './audit-history.mjs';
+import {compareNativeUI,nativeUIMarkdown} from './native-ui-comparison.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const id=new Date().toISOString().replace(/[:.]/g,'-');const dir=path.join(root,'artifacts','qa',id);fs.mkdirSync(dir,{recursive:true});const temp=path.join(dir,'temp');fs.mkdirSync(temp);
-const requirements=JSON.parse(fs.readFileSync(path.join(root,'qa/requirements.json'),'utf8'));
-const hash=crypto.createHash('sha256');for(const n of fs.readdirSync(path.join(root,'extension')).sort()){const p=path.join(root,'extension',n);if(fs.statSync(p).isFile()){hash.update(n+'\0');hash.update(fs.readFileSync(p));}}
-const sourceHash=hash.digest('hex'),cases=[],stages=[];
-const suiteHash=crypto.createHash('sha256');
-function hashSuite(relative){const full=path.join(root,relative);if(fs.statSync(full).isDirectory()){for(const n of fs.readdirSync(full).sort())hashSuite(path.posix.join(relative,n));}else{suiteHash.update(relative+'\0');suiteHash.update(fs.readFileSync(full));}}
-for(const relative of ['tests','scripts/qa','qa/requirements.json','qa/history-requirements.json'])hashSuite(relative);
-const testSuiteHash=suiteHash.digest('hex');
-const memoryCollector=startMemory(root,dir);
-const env={...process.env,TEMP:temp,TMP:temp,TMPDIR:temp,SV_QA_MEMORY_MARKER:memoryCollector.marker,SV_QA_JS_MEMORY:path.join(dir,'memory-js.jsonl'),SV_QA_BROWSER_REPORT:path.join(dir,'browser.json'),SV_QA_BROWSER_OUTPUT:path.join(dir,'browser-output')};
-function stage(name,exe,args){const start=Date.now();fs.writeFileSync(memoryCollector.marker,JSON.stringify({stage:name}));const r=spawnSync(exe,args,{cwd:root,env,encoding:'utf8',timeout:600000,maxBuffer:32*1024*1024,windowsHide:true});fs.writeFileSync(path.join(dir,name+'.log'),(r.stdout||'')+(r.stderr||'')+(r.error?'\n'+r.error.stack:''));const s={name,status:r.status===0?'PASS':r.error?'ERROR':'FAIL',exitCode:r.status,startedAt:new Date(start).toISOString(),durationMs:Date.now()-start};stages.push(s);console.log(JSON.stringify(s));return r;}
-function add(id,name,status,layer,evidence,details={}){cases.push({id,name,status,layer,evidence,...details});}
+const currentFile=path.join(root,'artifacts/qa/current.json');
+const writeCurrent=value=>fs.writeFileSync(currentFile,JSON.stringify({runId:id,...value},null,2)+'\n');
+let unlock;
+fs.writeFileSync(path.join(dir,'attempt.json'),JSON.stringify({runId:id,status:'STARTED',startedAt:new Date().toISOString()},null,2));
+let memoryCollector,env,candidateIdentity,requirements;
+const cases=[],stages=[];
+try {
+unlock=acquireLock(path.join(root,'artifacts/qa/.run-lock'),{runId:id});
+writeCurrent({status:'RUNNING',releaseReady:false});
+requirements=JSON.parse(fs.readFileSync(path.join(root,'qa/requirements.json'),'utf8'));
+candidateIdentity=identity(root);
+const {sourceHash,testSuiteHash}=candidateIdentity;
+fs.writeFileSync(path.join(dir,'identity.json'),JSON.stringify(candidateIdentity,null,2));
+const candidateDirectory=path.join(dir,'candidate/extension');fs.cpSync(path.join(root,'extension'),candidateDirectory,{recursive:true,errorOnExist:true});
+memoryCollector=startMemory(root,dir);
+env={...process.env,TEMP:temp,TMP:temp,TMPDIR:temp,SV_QA_RUN_DIR:dir,SV_QA_EXTENSION_DIR:candidateDirectory,SV_QA_MEMORY_MARKER:memoryCollector.marker,SV_QA_JS_MEMORY:path.join(dir,'memory-js.jsonl'),SV_QA_BROWSER_REPORT:path.join(dir,'browser.json'),SV_QA_BROWSER_OUTPUT:path.join(dir,'browser-output')};
+function stage(name,exe,args){const start=Date.now();fs.writeFileSync(memoryCollector.marker,JSON.stringify({stage:name}));const r=spawnSync(exe,args,{cwd:root,env,encoding:'utf8',timeout:name==="browser"?1800000:600000,maxBuffer:32*1024*1024,windowsHide:true});fs.writeFileSync(path.join(dir,name+'.log'),(r.stdout||'')+(r.stderr||'')+(r.error?'\n'+r.error.stack:''));const s={name,status:r.status===0?'PASS':r.error?'ERROR':'FAIL',exitCode:r.status,startedAt:new Date(start).toISOString(),durationMs:Date.now()-start};stages.push(s);console.log(JSON.stringify(s));return r;}
+const aliases=JSON.parse(fs.readFileSync(path.join(root,'qa/case-aliases.json'),'utf8')).aliases;
+function add(id,name,status,layer,evidence,details={}){id=aliases[id]||id;cases.push({id,name,status,layer,evidence,...details});}
+const preflight=stage('preflight',process.execPath,['scripts/qa/preflight.mjs']);if(preflight.status!==0)throw Object.assign(Error('Preflight failed; product cases were not run'),{code:'PREFLIGHT_BLOCKED'});
+const negative=stage('qa-negative-checks',process.execPath,['scripts/qa/negative-checks.mjs']);add('QA-NEGATIVE','First-failure retention and real failed-attempt evidence',negative.status===0?'PASS':'FAIL','static','qa-negative-checks.log');
 const check=stage('source-check',process.execPath,['scripts/check.mjs']);add('BUILD-CHECK','Manifest, syntax and version consistency',check.status===0?'PASS':'FAIL','static','source-check.log');
 const files=fs.readdirSync(path.join(root,'tests')).filter(n=>n.endsWith('.test.cjs')).sort();
 const unit=stage('node',process.execPath,['--test','--test-reporter=./scripts/qa/node-reporter.mjs',...files.map(n=>'tests/'+n)]);
@@ -30,25 +45,48 @@ const inventoryResult=stage('browser-inventory',process.execPath,['node_modules/
 let browserInventory=[];
 try{browserInventory=browserSpecs(JSON.parse(inventoryResult.stdout));if(!browserInventory.length)throw Error('Empty browser inventory');}
 catch(e){add('BROWSER-INVENTORY','Browser discovery failed','ERROR','chromium-local-mv3','browser-inventory.log',{reason:e.message});}
-if(!skipBrowser){stage('browser',process.execPath,['node_modules/@playwright/test/cli.js','test']);try{const report=JSON.parse(fs.readFileSync(path.join(dir,'browser.json'),'utf8'));function visit(s){for(const spec of s.specs||[])for(const t of spec.tests||[]){const r=t.results.at(-1);add(spec.title.split(' ')[0],spec.title,r?.status==='passed'?'PASS':r?.status==='skipped'?'SKIP':r?.status?'FAIL':'ERROR','chromium-local-mv3','browser.json',{error:r?.error,durationMs:r?.duration,requirements:requirements.requirements.filter(q=>(q.browserPrefixes||[q.browserPrefix]).some(prefix=>prefix&&spec.title.startsWith(prefix))).map(q=>q.id)});}for(const child of s.suites||[])visit(child);}visit(report);if(report.errors?.length)add('BROWSER-RUNNER','Browser configuration errors','ERROR','chromium-local-mv3','browser.json',{errors:report.errors});}catch(e){add('BROWSER-RUNNER','Browser report unavailable','ERROR','chromium-local-mv3','browser.log',{reason:e.message});}}
+if(!skipBrowser){stage('browser',process.execPath,['node_modules/@playwright/test/cli.js','test']);try{const report=JSON.parse(fs.readFileSync(path.join(dir,'browser.json'),'utf8'));function visit(s){for(const spec of s.specs||[])for(const t of spec.tests||[]){const r=t.results.at(-1);add(spec.title.split(' ')[0],spec.title,browserStatus(t),'chromium-local-mv3','browser.json',{error:t.results.find(x=>x.error)?.error,attempts:t.results,startedAt:t.results[0]?.startTime,endedAt:r?.startTime?new Date(Date.parse(r.startTime)+(r.duration||0)).toISOString():null,durationMs:r?.duration,requirements:requirements.requirements.filter(q=>(q.browserPrefixes||[q.browserPrefix]).some(prefix=>prefix&&spec.title.startsWith(prefix))).map(q=>q.id)});}for(const child of s.suites||[])visit(child);}visit(report);if(report.errors?.length)add('BROWSER-RUNNER','Browser configuration errors','ERROR','chromium-local-mv3','browser.json',{errors:report.errors});}catch(e){add('BROWSER-RUNNER','Browser report unavailable','ERROR','chromium-local-mv3','browser.log',{reason:e.message});}}
 for(const spec of browserInventory){const caseId=spec.title.split(' ')[0];if(!cases.some(c=>c.id===caseId))add(caseId,spec.title,'NOT_RUN','chromium-local-mv3',null,{reason:skipBrowser?'Explicit --skip-browser':'Discovered but no executed browser result',requirements:requirements.requirements.filter(q=>(q.browserPrefixes||[q.browserPrefix]).some(prefix=>prefix&&spec.title.startsWith(prefix))).map(q=>q.id)});}
-let live=null;const liveArg=process.argv.indexOf('--live-file');
-if(liveArg>=0){try{live=JSON.parse(fs.readFileSync(path.resolve(process.argv[liveArg+1]),'utf8'));if(live.sourceHash!==sourceHash||live.extensionVersion!==JSON.parse(fs.readFileSync(path.join(root,'extension/manifest.json'))).version||!live.chromeVersion||!live.testedAt||!live.operator||!Array.isArray(live.cases))throw Error('Live evidence must match exact source/version and identify Chrome version, date and operator');const ids=new Set();for(const c of live.cases){if(ids.has(c.id)||!requirements.liveCases.some(q=>q.id===c.id)||!['PASS','FAIL','BLOCKED','NOT_RUN'].includes(c.status)||typeof c.result!=='string'||!c.result.trim())throw Error('Invalid or duplicate live result');ids.add(c.id);}fs.writeFileSync(path.join(dir,'live.json'),JSON.stringify(live,null,2));}catch(e){live=null;add('LIVE-EVIDENCE','Live evidence validation','ERROR','live-chatgpt',null,{reason:e.message});}}
-for(const q of requirements.liveCases){const c=live?.cases.find(c=>c.id===q.id);add(q.id,q.steps,c?.status||'NOT_RUN','live-chatgpt',c?'live.json':null,{reason:c?.result||'Requires final live acceptance of this exact source. Earlier login/setup is not an acceptance result.'});}
 stage('package',process.env.PYTHON||'python',['scripts/package.py']);stage('package-check',process.env.PYTHON||'python',['scripts/package.py','--check']);
-const memory=await memoryCollector.finish();
+const livePackagePath=path.join(root,'dist',`chatgpt-split-view-v${JSON.parse(fs.readFileSync(path.join(root,'extension/manifest.json'))).version}-candidate.zip`);
+let live=null;const liveArg=process.argv.indexOf('--live-file');
+if(liveArg>=0){try{live=JSON.parse(fs.readFileSync(path.resolve(process.argv[liveArg+1]),'utf8'));validateLiveEvidence(live,{sourceHash,testSuiteHash,packageHash:fs.existsSync(livePackagePath)?sha256(fs.readFileSync(livePackagePath)):null},path.dirname(path.resolve(process.argv[liveArg+1])));fs.writeFileSync(path.join(dir,'live.json'),JSON.stringify(live,null,2));}catch(e){live=null;add('LIVE-EVIDENCE','Live evidence validation','ERROR','live-chatgpt',null,{reason:e.message});}}
+for(const q of requirements.liveCases){const c=live?.cases.find(c=>c.id===q.id);add(q.id,q.steps,c?.status||'NOT_RUN','live-chatgpt',c?'live.json':null,{reason:c?.result||'Requires final live acceptance of this exact source. Earlier login/setup is not an acceptance result.'});}
+
+const evidence=validateBrowserEvidence(dir,{cases,identity:candidateIdentity});add('BROWSER-EVIDENCE','Per-context trace, screenshot, runtime identity and artifact integrity',evidence.ok?'PASS':'ERROR','static','browser-output',{reason:evidence.failures.join('; ')});
+const mutation=stage('mutation',process.execPath,['scripts/qa/mutation.mjs']);add('MUTATION-GATE','Owner, deduplication and failed-save mutations detected by assertions',mutation.status===0?'PASS':'FAIL','node-synthetic','mutation.log');
+const memory=await memoryCollector.finish();memoryCollector=null;
 if(process.platform==='win32')add('MEM-INSTRUMENTATION','Read-only test-process memory samples were recorded',memory.status==='RECORDED'?'PASS':'ERROR','windows-process-counters','memory-summary.json');
 const counts={};for(const c of cases)counts[c.status]=(counts[c.status]||0)+1;
-const releaseReady=stages.every(s=>s.status==='PASS')&&cases.every(c=>c.status==='PASS');
+const finalIdentity=identity(root);const integrity=finalIdentity.sourceHash===sourceHash&&finalIdentity.testSuiteHash===testSuiteHash;
+const requiredIds=JSON.parse(fs.readFileSync(path.join(root,'qa/required-cases.json'),'utf8')).ids;
+const evaluation={stages,cases,integrity};const automated=gate(evaluation,requiredIds),release=gate(evaluation,[...requiredIds,...requirements.liveCases.map(c=>c.id)],true);
+const releaseReady=release.ok;
 const report={schemaVersion:1,runId:id,sourceHash,extensionVersion:JSON.parse(fs.readFileSync(path.join(root,'extension/manifest.json'))).version,operator:'Codex / test engineer',scope:'Synthetic automated regression; live acceptance remains separate',releaseReady,counts,memory,stages,cases,requirements:requirements.requirements.map(q=>({...q,caseIds:cases.filter(c=>c.requirements?.includes(q.id)||q.liveIds.includes(c.id)).map(c=>c.id)}))};
-report.testSuiteHash=testSuiteHash;
+report.testSuiteHash=testSuiteHash;report.integrity=integrity;report.automated=automated;report.identity={...candidateIdentity,os:os.platform(),osVersion:os.release(),node:process.version};
+const packagePath=path.join(root,'dist',`chatgpt-split-view-v${report.extensionVersion}-candidate.zip`);report.packageHash=fs.existsSync(packagePath)?sha256(fs.readFileSync(packagePath)):null;
+if(report.packageHash)fs.copyFileSync(packagePath,path.join(dir,'candidate.zip'));
+report.nativeUI=compareNativeUI(cases);
+Object.assign(report.nativeUI,{runId:id,sourceHash,testSuiteHash});
+fs.writeFileSync(path.join(dir,'native-ui-comparison.json'),JSON.stringify(report.nativeUI,null,2)+'\n');
+fs.writeFileSync(path.join(dir,'native-ui-comparison.md'),nativeUIMarkdown(report.nativeUI,id));
 auditHistory(report,dir);
 fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');
 const md=['# Split View test status',`Run: ${id}`,`Source SHA256: ${sourceHash}`,`Product release: ${releaseReady?'READY':'BLOCKED'}`,`Counts: ${JSON.stringify(counts)}`,'','| ID | Layer | Status | Test |','| --- | --- | --- | --- |',...cases.map(c=>`| ${c.id} | ${c.layer} | ${c.status} | ${c.name.replaceAll('|','/').replaceAll('\n',' ')} |`)];fs.writeFileSync(path.join(dir,'report.md'),md.join('\n')+'\n');
 fs.writeFileSync(path.join(root,'artifacts','qa','latest.json'),JSON.stringify({runId:id,report:path.relative(root,path.join(dir,'report.json')),sourceHash,releaseReady},null,2));console.log(JSON.stringify({report:path.join(dir,'report.json'),counts,releaseReady}));
 // Keep a shareable synthetic status snapshot; raw per-run evidence stays immutable.
 exportPublic(dir);
-// qa:run completes the report even when acceptance is blocked. qa:gate fails closed.
-if(process.argv.includes('--gate')&&!releaseReady)process.exitCode=1;
-else if(process.argv.includes('--automated-gate')&&(stages.some(s=>s.status!=='PASS')||cases.some(c=>c.layer!=='live-chatgpt'&&c.status!=='PASS')))process.exitCode=1;
-else if(stages.some(s=>s.status==='ERROR'))process.exitCode=1;
+// Report completion is never confused with successful automated assertions.
+writeCurrent({status:'COMPLETE',report:path.relative(root,path.join(dir,'report.json')),sourceHash,testSuiteHash,automatedReady:automated.ok,releaseReady});
+process.exitCode=(process.argv.includes('--gate')?releaseReady:automated.ok)?0:1;
+} catch(error) {
+ const reason=error.code==='PREFLIGHT_BLOCKED'?{status:'BLOCKED',reasonCode:'ENVIRONMENT'}:classify(error);
+ const blockedCases=[...cases,{id:'QA-SETUP',layer:'environment',...reason}];const counts={};for(const c of blockedCases)counts[c.status]=(counts[c.status]||0)+1;
+ const report={schemaVersion:1,runId:id,sourceHash:candidateIdentity?.sourceHash||null,testSuiteHash:candidateIdentity?.testSuiteHash||null,releaseReady:false,stages,cases:blockedCases,counts,reasonCode:reason.reasonCode};
+ fs.writeFileSync(path.join(dir,'setup-error.log'),error.stack||String(error));fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');
+ fs.writeFileSync(path.join(dir,'report.md'),`# QA blocked\nRun: ${id}\nReason: ${reason.reasonCode}\nProduct tests are incomplete.\n`);
+ if(unlock){fs.copyFileSync(path.join(dir,'report.json'),path.join(root,'qa/latest-report.json'));fs.copyFileSync(path.join(dir,'report.md'),path.join(root,'qa/latest-report.md'));
+ writeCurrent({status:'BLOCKED',reasonCode:reason.reasonCode,report:path.relative(root,path.join(dir,'report.json')),releaseReady:false});}
+ fs.writeFileSync(path.join(dir,'attempt.json'),JSON.stringify({runId:id,status:'BLOCKED',reasonCode:reason.reasonCode,report:path.join(dir,'report.json')},null,2));
+ console.error(error.message);process.exitCode=2;
+} finally {try{await memoryCollector?.finish();}finally{unlock?.();}}

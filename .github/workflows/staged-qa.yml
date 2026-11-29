@@ -7,7 +7,7 @@ permissions:
 jobs:
   regression:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/artifacts/playwright-browsers
     steps:
@@ -18,18 +18,34 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
+      - name: Record this CI attempt before dependency setup
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/ci | Out-Null
+          @{ status = 'SETUP_STARTED'; commit = '${{ github.sha }}'; run = '${{ github.run_id }}' } | ConvertTo-Json | Set-Content artifacts/ci/attempt.json
       - run: npm ci
       - run: npx playwright install chromium
       - run: node scripts/qa/run.mjs --automated-gate
+        env:
+          SV_QA_CONTRACT_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+      - name: Copy only this completed run's public results
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path artifacts/qa/current.json) {
+            Copy-Item artifacts/qa/current.json artifacts/ci/current.json
+            $current = Get-Content artifacts/qa/current.json -Raw | ConvertFrom-Json
+            if ($current.status -in @('COMPLETE', 'BLOCKED')) {
+              $report = Get-Content qa/latest-report.json -Raw | ConvertFrom-Json
+              if ($report.runId -ne $current.runId) { throw 'Current run and public report do not match' }
+              Copy-Item qa/latest-report.json artifacts/ci/report.json
+              Copy-Item qa/latest-report.md artifacts/ci/report.md
+            }
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: staged-qa-results
           # Exported, sanitized evidence only. No profiles or raw private logs.
-          path: |
-            qa/latest-report.json
-            qa/latest-report.md
-            qa/evidence/
-            qa/history-audit.json
-            qa/reported-issues.json
+          path: artifacts/ci/
           if-no-files-found: error

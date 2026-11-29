@@ -6,6 +6,7 @@
       "id": "REQ-NATIVE",
       "description": "標準の検索・検索結果・メニュー・プロジェクト・入力・元画面を拡張が隠さず操作可能に保つ",
       "nodeFiles": [
+        "native-ui-comparison.test.cjs",
         "native-menu.test.cjs",
         "workspace-regression.test.cjs",
         "ui.test.cjs",
@@ -66,6 +67,9 @@
       ],
       "liveIds": [
         "LIVE-PANES"
+      ],
+      "browserPrefixes": [
+        "PANES-"
       ]
     },
     {

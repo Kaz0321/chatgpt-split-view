@@ -61,9 +61,13 @@ function editor(value=''){
   const group=await store.handle({action:'readGroup',id:groupId},1);
   const restored=claim.snapshot.panes[0],e=editor();D.connect(e.doc,restored,()=>{});
   const ge=editor();D.connect(ge.doc,group.snapshot.panes[0],()=>{});
+  const other=claim.snapshot.panes[1].draft,groupOther=group.snapshot.panes[1].draft;
+  const oe=editor(),goe=editor();D.connect(oe.doc,claim.snapshot.panes[1],()=>{});D.connect(goe.doc,group.snapshot.panes[1],()=>{});
+  // Commit the migrated candidates, then allow another process to restart.
+  await store.handle({action:'save',id:claim.id,token:claim.token,sequence:1,snapshot:claim.snapshot},1);
   console.log(JSON.stringify({phase,pid:process.pid,kind:'node-synthetic',auto:e.el.value,group:ge.el.value,
-   backup:restored.draftBackups||[],other:claim.snapshot.panes[1].draft,
-   groupBackup:group.snapshot.panes[0].draftBackups||[],groupOther:group.snapshot.panes[1].draft,
+   backup:restored.draftBackups||[],other,otherAuto:oe.el.value,otherBackup:claim.snapshot.panes[1].draftBackups||[],
+   groupBackup:group.snapshot.panes[0].draftBackups||[],groupOther,groupOtherAuto:goe.el.value,
    groupOtherBackup:group.snapshot.panes[1].draftBackups||[]}));
  }
 })().catch(e=>{console.error(e);process.exitCode=1;});

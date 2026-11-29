@@ -61,7 +61,7 @@ test('group restore reuses folded and parked live documents, adds only missing c
 test('group restoration keeps separate unsent chats and repeated restoration reuses their stable pane IDs',()=>{
  const first={id:'draft-1',url:base+'/',newChat:true,visible:true,draft:'first'},a=harness([first]);
  const group={panes:[{...first,draft:'saved first'},{id:'draft-2',url:base+'/',newChat:true,visible:true,draft:'second'}]};
- a.mergeGroupPanes(group);a.mergeGroupPanes(group);assert.equal(a.get().panes.length,2);assert.equal(first.draft,'first');assert.equal(a.get().panes[1].draft,'second');assert.notEqual(first.id,a.get().panes[1].id);
+ a.mergeGroupPanes(group);a.mergeGroupPanes(group);assert.equal(a.get().panes.length,2);assert.equal(first.draft,'first');assert.equal(a.get().panes[1].draft,'');assert.deepEqual(Array.from(a.get().panes[1].draftBackups),['second']);assert.notEqual(first.id,a.get().panes[1].id);
 });
 test('rapid incoming URL operations share one pane and limit failure does not partially merge groups',async()=>{
  const a=harness([]);await Promise.all(Array.from({length:8},async()=>a.assignToActive(base+'/c/same123','Same',true)));assert.equal(a.get().panes.length,1);
@@ -99,8 +99,8 @@ test('legacy parked group panes remain recoverable without creating new parked d
  const a=harness([]),url=base+'/c/legacy123';
  const group={panes:[{id:'old',url,visible:false,draft:'legacy draft',width:480}]};
  a.mergeGroupPanes(group);a.mergeGroupPanes(group);assert.equal(a.get().panes.length,1);
- const p=a.get().panes[0];assert.equal(p.visible,false);assert.equal(p.draft,'legacy draft');
- a.selectConversation(p);assert.equal(p.visible,true);assert.equal(p.folded,false);assert.equal(p.draft,'legacy draft');
+ const p=a.get().panes[0];assert.equal(p.visible,false);assert.equal(p.draft,'');assert.deepEqual(Array.from(p.draftBackups),['legacy draft']);
+ a.selectConversation(p);assert.equal(p.visible,true);assert.equal(p.folded,false);assert.equal(p.draft,'');assert.deepEqual(Array.from(p.draftBackups),['legacy draft']);
 });
 
 test('incoming deduplication adopts native saved route through draft ownership guard',()=>{

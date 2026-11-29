@@ -19,7 +19,10 @@ function openMenu(trigger,id,kind='chat',index=1){
   b.onclick=async()=>{const child=await post('branch',{id,messageIndex:index});closeMenu();const url='/c/'+child.id;if(model.contract.branch==='new-window')window.open(url,'_blank');else await navigate(url);};
  }else{
   const rename=element('button',{role:'menuitem',id:'native-rename'},'名前を変更');menu.append(rename);rename.onclick=()=>{closeMenu();renameDialog(id);};
-  const inert=element('button',{role:'menuitem'},'共有（模擬）');menu.append(inert);
+  for(const [action,label] of [['share','共有'],['archive','アーカイブ'],['delete','削除']]){
+   const b=element('button',{role:'menuitem',id:'native-'+action},label);menu.append(b);
+   b.onclick=()=>{closeMenu();const d=nativeDialog(label,trigger);const confirm=element('button',{id:'confirm-'+action},'確定');d.append(confirm);confirm.onclick=async()=>{await post('native',{action,id});d.parentElement.remove();await render();};};
+  }
  }
  document.body.append(menu);menu.firstChild.focus();
 }
@@ -30,6 +33,11 @@ function bindMenu(button,id){
  button.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}};
 }
 function renameDialog(id){
+ if(model.contract.rename==='inline'){
+  const header=document.querySelector('header'),input=element('input',{type:'text','aria-label':'チャットのタイトル'});input.value=model.chats[id].title;header.append(input);input.focus();
+  input.onkeydown=async e=>{if(e.key==='Escape'){input.remove();return;}if(e.key!=='Enter')return;e.preventDefault();try{await post('rename',{id,title:input.value});await fetchState();const title=model.chats[id].title;document.getElementById('history-'+id).textContent=title;document.querySelector('#route-title').textContent=title;document.title=title;input.remove();}catch{input.setAttribute('aria-invalid','true');}};
+  return;
+ }
  const layer=element('div',{id:'dialog-layer'}),dialog=element('div',{role:'dialog','aria-labelledby':'rename-heading'});
  dialog.append(element('h2',{id:'rename-heading'},model.contract.renameHeading||'チャット名を変更'));
  const form=element('form'),input=element('input',{type:'text','aria-label':'チャットのタイトル',id:'rename-input'});input.value=model.chats[id].title;
@@ -37,12 +45,12 @@ function renameDialog(id){
  cancel.onclick=()=>layer.remove();form.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{await post('rename',{id,title:input.value});layer.remove();await fetchState();const title=model.chats[id].title,link=document.getElementById('history-'+id);link.textContent=title;if(link.parentElement.getAttribute('role')==='group')link.parentElement.setAttribute('aria-label',title);if(document.querySelector('#route-title')?.dataset.chatId===id){document.querySelector('#route-title').textContent=title;document.querySelector('#header-menu').textContent=title;document.title=title;}}catch{save.disabled=false;dialog.append(element('p',{role:'alert'},'保存できませんでした'));}};
 }
 function link(label,href,id){const a=element('a',{href,...(id?{id}:{})},label);return a;}
-async function navigate(url){history.pushState({},'',url);closeMenu();await render();}
+async function navigate(url){history.pushState({},'',url);closeMenu();document.querySelector('#dialog-layer')?.remove();await render();}
 async function render(){
  const sequence=++renderSequence;await fetchState();if(sequence!==renderSequence)return;
  const chatId=location.pathname.match(/\/c\/([^/]+)$/)?.[1],chat=model.chats[chatId],projectId=location.pathname.match(/\/g\/(g-p-[^/]+)\/project$/)?.[1];
  nav.replaceChildren();
- for(const c of Object.values(model.chats)){
+ for(const c of Object.values(model.chats).filter(c=>!c.archived)){
   const row=element('section',model.contract.rename==='group'?{role:'group','aria-label':c.title,...(chatId===c.id?{'aria-current':'page'}:{})}:{'data-history-row':c.id});
   row.append(link(c.title,'/c/'+c.id,'history-'+c.id));
   const trigger=element('button',{id:'row-menu-'+c.id,'aria-haspopup':'menu','aria-label':'Conversation options'},'…');bindMenu(trigger,c.id);row.append(trigger);nav.append(row);
@@ -55,7 +63,7 @@ async function render(){
  main.replaceChildren();
  const header=element('header',{'data-app-shell-titlebar':'true','data-app-shell-header-layout':'thread-edge-scroll'});main.append(header);
  if(chat){
-  const label=model.contract.menu==='title'?{}:{'aria-label':'Conversation options'};
+  const label=model.contract.menu==='title'?{}:{'aria-label':model.contract.menu==='actions-ja'?'チャットのアクション':model.contract.menu==='actions-en'?'Chat actions':'Conversation options'};
   const trigger=element('button',{id:'header-menu','aria-haspopup':'menu',...label},chat.title);bindMenu(trigger,chat.id);header.append(trigger);
   main.append(element('h1',{id:'route-title','data-chat-id':chat.id},chat.title));document.title=chat.title;
   const transcript=element('section',{id:'transcript','data-chatgpt-conversation-selection-target':chat.id,'data-thread-find-target':'conversation','aria-label':'会話'});
@@ -68,16 +76,59 @@ async function render(){
    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#codex-icon-arrow-branch-light-16');icon.append(use);
    footer.append(source,document.createTextNode('からの続き'),icon);origin.append(footer);transcript.append(origin);
   }
-  chat.messages.forEach((message,index)=>{const article=element('article',{'data-message-index':index,'data-message-author-role':index%2?'assistant':'user'});article.append(element('p',{},message));const more=element('button',{id:'message-menu-'+index,'aria-label':'メッセージの操作','aria-haspopup':'menu'},'…');more.onclick=()=>openMenu(more,chat.id,'message',index);article.append(more);transcript.append(article);});main.append(transcript);
+  chat.messages.forEach((message,index)=>{
+   const modern=model.contract.messageLayout==='turn-key';
+   const article=element(modern?'div':'article',{'data-message-index':index,'data-message-author-role':index%2?'assistant':'user',...(modern?{'data-turn-key':'turn-'+index}:{})});
+   const content=modern?element('div',{'data-talvt-turn-state':'complete'}):article;if(modern)article.append(content);
+   content.append(element('p',{},message));const more=element('button',{id:'message-menu-'+index,'aria-label':modern?'その他のアクション':'メッセージの操作','aria-haspopup':'menu'},'…');
+   const show=()=>openMenu(more,chat.id,'message',index);
+   if(modern){more.onpointerdown=e=>{if(e.button===0){e.preventDefault();show();}};more.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();show();}};}else more.onclick=show;
+   content.append(more);transcript.append(article);
+  });main.append(transcript);
   const composer=element('div',{class:'composer'}),editor=element('div',{id:'prompt-textarea',class:'ProseMirror',role:'textbox','aria-label':'ChatGPT に聞く',contenteditable:'true'});composer.append(editor);main.append(composer);
  }else if(projectId&&model.projects[projectId]){
   const project=model.projects[projectId];main.append(element('h1',{id:'route-title','data-project-id':project.id},project.title));main.append(element('div',{class:'project-card',id:'project-resources'},project.files.join(', ')));main.append(link('プロジェクト内の会話','/g/'+project.id+'/c/fixture001','project-chat'));
  }else if(location.pathname==='/dots'){
   main.append(element('h1',{id:'route-title','data-dot-id':'dot001'},model.dots.dot001.title));main.append(element('p',{id:'dot-content'},model.dots.dot001.body));
  }else{main.append(element('h1',{id:'route-title'},'新しいチャット'));const editor=element('div',{id:'prompt-textarea',contenteditable:'true',role:'textbox'});main.append(editor);}
+ enhanceNativeUI(chat);
  main.dataset.ready='true';
 }
+// Explicit behavioral contracts, not a captured or exhaustive replica of ChatGPT.
+// Site actions persist independently of the extension, making swallowed events observable.
+function nativeDialog(title,trigger){
+ document.querySelector('#dialog-layer')?.remove();
+ const layer=element('div',{id:'dialog-layer'}),d=element('div',{role:'dialog','aria-label':title});
+ const close=element('button',{id:'native-close'},'閉じる');close.onclick=()=>{layer.remove();trigger?.focus();};
+ d.append(element('h2',{},title),close);layer.append(d);document.body.append(layer);close.focus();return d;
+}
+function enhanceNativeUI(chat){
+ const button=(parent,id,label,fn)=>{const b=element('button',{id,type:'button'},label);b.onclick=()=>fn(b);parent.append(b);return b;};
+ const addUpload=composer=>{const upload=element('input',{type:'file',id:'native-upload','aria-label':'ファイルを添付'}),fileName=element('output',{id:'native-file-name'});upload.onchange=()=>fileName.textContent=upload.files[0]?.name||'';composer.append(upload,fileName);};
+ const search=button(nav,'native-search','チャットを検索',trigger=>{
+  const d=nativeDialog('チャットを検索',trigger),input=element('input',{id:'native-query','aria-label':'検索'}),results=element('div',{id:'native-results'});
+  d.append(input,results);input.oninput=()=>{results.replaceChildren();for(const c of Object.values(model.chats).filter(c=>c.title.toLowerCase().includes(input.value.toLowerCase())))results.append(link(c.title,'/c/'+c.id));};input.focus();
+ });
+ button(nav,'native-settings','設定',trigger=>{const d=nativeDialog('設定',trigger);button(d,'theme-dark','ダーク',async()=>{await post('native',{action:'theme',value:'dark'});d.dataset.saved='dark';});});
+ nav.append(link('新しいチャット','/','native-new'),link('GPT を探す','/gpts','native-gpts'),link('ライブラリ','/library','native-library'));
+ if(['/gpts','/library'].includes(location.pathname)){main.replaceChildren(element('h1',{id:'feature-page'},location.pathname==='/gpts'?'GPT を探す':'ライブラリ'));return;}
+ if(!chat){const editor=main.querySelector('#prompt-textarea');if(editor)addUpload(editor.parentElement);return;}
+ main.append(link('関連する会話','/c/fixture002','native-related'));
+ const header=main.querySelector('header');
+ for(const [action,label,values] of [['model','モデル',['standard','reasoning']],['tool','ツール',['none','search']]]){
+  button(header,'native-'+action,label,trigger=>{const d=nativeDialog(label,trigger);for(const value of values)button(d,action+'-'+value,value,async()=>{await post('native',{action,value});d.parentElement.remove();trigger.textContent=value;trigger.focus();});});
+ }
+ const editor=main.querySelector('#prompt-textarea'),composer=editor.parentElement;
+ button(composer,'native-send','送信',async()=>{if(!editor.textContent.trim())return;await post('native',{action:'send',id:chat.id,value:editor.textContent});editor.textContent='';await render();});
+ editor.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.querySelector('#native-send').click();}};
+ addUpload(composer);
+ main.querySelectorAll('article').forEach((article,index)=>{
+  button(article,'native-copy-'+index,'コピー',async()=>{await navigator.clipboard.writeText(chat.messages[index]);await post('native',{action:'copy',id:chat.id,index});});
+  button(article,'native-feedback-'+index,'評価',async b=>{await post('native',{action:'feedback',id:chat.id,index,value:'positive'});b.setAttribute('aria-pressed','true');});
+  button(article,'native-edit-'+index,'編集',trigger=>{const d=nativeDialog('メッセージを編集',trigger),input=element('textarea',{id:'native-edit-input'});input.value=chat.messages[index];d.append(input);button(d,'native-edit-save','変更を保存',async()=>{await post('native',{action:'edit',id:chat.id,index,value:input.value});d.parentElement.remove();await render();});input.focus();});
+ });
+}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(a.getAttribute('href'));});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();document.querySelector('#dialog-layer')?.remove();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();const close=document.querySelector('#native-close');if(close)close.click();else document.querySelector('#dialog-layer')?.remove();}});
 window.addEventListener('popstate',render);render();
 </script></body></html>

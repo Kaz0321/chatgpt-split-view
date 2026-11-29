@@ -88,11 +88,13 @@
         if(conflict)report('既存の入力を上書きせず、保存した下書きを保持しています。');
         return;
       }
-      restoring=true;
-      try{done=restore(el,pane.draft);if(!done){done=true;conflict=true;report('この入力欄へ自動復元できません。保存した下書きはタブ一覧の「退避テキスト」から取り出せます。');}}
-      catch{done=true;conflict=true;report('下書きの自動復元に失敗しました。保存した下書きはタブ一覧の「退避テキスト」から取り出せます。');}
-      finally{restoring=false;}
-      if(conflict){pane.draftBackups=[...new Set([...(pane.draftBackups||[]),pane.draft].filter(Boolean))];pane.draft=text(el);save();}
+      // A durable draft can predate a successful send whose clear was never
+      // observed or committed. Those bytes are indistinguishable from unsent
+      // text. Preserve them for explicit recovery, never replay into a new
+      // empty editor (including old groups, reloads and legacy snapshots).
+      pane.draftBackups=[...new Set([...(pane.draftBackups||[]),pane.draft].filter(Boolean))];
+      pane.draft='';done=true;conflict=false;save();
+      report('保存した文面は送信状態を確認できないため、入力欄へ戻していません。タブ一覧の「退避テキスト」からコピーできます。');
     };
     const capture=()=>{
       attempt();
@@ -105,7 +107,11 @@
       navigation();
       const el=composer(doc);if(routeKey===undefined||!el||restoring||!(event.target===el||el.contains?.(event.target)))return;
       if(conflict&&pane.draft&&text(el)!==pane.draft)pane.draftBackups=[...new Set([...(pane.draftBackups||[]),pane.draft])];
-      ignored=null;current=el;done=true;conflict=false;pane.draft=text(el);save();
+      const value=text(el);
+      // Clearing via an input event is no stronger proof of submission than a
+      // mutation-only clear. Keep the last captured text in either case.
+      if(pane.draft&&!value)pane.draftBackups=[...new Set([...(pane.draftBackups||[]),pane.draft])];
+      ignored=null;current=el;done=true;conflict=false;pane.draft=value;save();
     };
     doc.addEventListener('input',input,true);
     const win=doc.defaultView;win.addEventListener('pagehide',capture);

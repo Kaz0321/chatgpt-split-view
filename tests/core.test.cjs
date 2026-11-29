@@ -2,6 +2,20 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const C = require('../extension/core.js');
 
+test('Dots resources have separate canonical identities and reject foreign or mode-bearing URLs',()=>{
+ for(const route of ['/dots','/dots/dot001']){
+  assert.equal(C.paneUrl(route+'/'),C.ORIGIN+route);
+  assert.equal(C.paneKey(route),C.paneKey(route+'/'));
+  assert.notEqual(C.paneKey(route),C.paneKey('/c/dot001'));
+ }
+ for(const route of ['/dots?mode=other','/dots#section','/dots/dot001/edit','https://other.example/dots','https://user@chatgpt.com/dots'])assert.equal(C.paneUrl(route),null);
+});
+
+test('Dots restoration deduplicates resources without merging conversations or their drafts',()=>{
+ const panes=C.restoreWorkspacePanes([{url:C.ORIGIN+'/dots',title:'Dots'},{url:C.ORIGIN+'/dots/',title:'Dots again'},{url:C.ORIGIN+'/c/dot001',draft:'Keep chat'}],()=>Math.random().toString());
+ assert.equal(panes.length,2);assert.equal(panes.find(p=>C.conversationKey(p.url)).draft,'Keep chat');
+});
+
 test('native width migration and lock remain typed and survive workspace restoration',()=>{
  assert.equal(C.normalizeSettings().nativePaneWidth,true);assert.equal(C.normalizeSettings({paneWidth:620}).nativePaneWidth,true);assert.equal(C.normalizeSettings({paneWidth:500}).nativePaneWidth,false);assert.equal(C.normalizeSettings({sidebarLocked:'true'}).sidebarLocked,false);
  const p=C.restoreWorkspacePanes([{url:C.ORIGIN+'/',newChat:true,autoWidth:true,width:794,visible:false,draft:'keep'}],()=> 'id')[0];assert.equal(p.autoWidth,true);assert.equal(p.visible,false);assert.equal(p.draft,'keep');

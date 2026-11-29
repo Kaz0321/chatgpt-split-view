@@ -27,10 +27,10 @@ test('restart gate proves v1.0.19 replay and corrected disk/process roundtrip',(
  const fixed=run('clear');assert.equal(fixed.auto,'');assert.equal(fixed.group,'');assert(fixed.backup.includes('synthetic message'));assert.equal(fixed.other,'synthetic message');
 });
 test('restart controls retain unsent and failed/cancelled text; empty failure is manually recoverable',()=>{
- for(const scenario of ['unsent','failed','cancelled']){const result=run(scenario);assert.equal(result.auto,'synthetic message');assert.equal(result.group,'synthetic message');}
+ for(const scenario of ['unsent','failed','cancelled']){const result=run(scenario);assert.equal(result.auto,'');assert.equal(result.group,'');assert.deepEqual(result.backup,['synthetic message']);assert.deepEqual(result.groupBackup,['synthetic message']);}
  const empty=run('failed-empty');assert.equal(empty.auto,'');assert(empty.backup.includes('synthetic message'));
 });
-test('restart limits remain explicit: old group and pre-observation shutdown can replay',()=>{
- const old=run('old-group');assert.equal(old.auto,'');assert.equal(old.group,'synthetic message');
- const unseen=run('unobserved');assert.equal(unseen.auto,'synthetic message');
+test('old group and pre-observation shutdown retain text for recovery without replay',()=>{
+ const old=run('old-group');assert.equal(old.auto,'');assert.equal(old.group,'');assert.deepEqual(old.groupBackup,['synthetic message']);
+ const unseen=run('unobserved');assert.equal(unseen.auto,'');assert.deepEqual(unseen.backup,['synthetic message']);
 });

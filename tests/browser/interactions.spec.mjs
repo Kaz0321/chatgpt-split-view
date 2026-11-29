@@ -1,4 +1,5 @@
-import {test,expect} from '@playwright/test';
+import {expect} from '@playwright/test';
+import {test} from './harness.mjs';
 import {fixture,split,saved} from './harness.mjs';
 
 async function site(info,options={}) {
@@ -27,7 +28,34 @@ async function titleEdit(pane,name) {
   return input;
 }
 const renameCount=f=>f.siteState().events.filter(e=>e.type==='rename').length;
+test('TITLE-SPLIT-004 current inline header rename persists without changing other chats or drafts',async({},info)=>{
+ const f=await site(info,{contract:{rename:'inline',menu:'actions-ja'}});try{
+  const {pane,frame}=await openSplit(f);await frame.locator('#prompt-textarea').fill('Retain inline rename draft');
+  await frame.locator('#header-menu').evaluate(el=>el.textContent='…');
+  const input=await titleEdit(pane,'Inline renamed Alpha');
+  await expect.poll(()=>f.siteState().chats.fixture001.title).toBe('Inline renamed Alpha');
+  await expect(input).toHaveValue('Inline renamed Alpha');await expect(frame.locator('#prompt-textarea')).toHaveText('Retain inline rename draft');
+  expect(f.siteState().chats.fixture002.title).toBe('Fixture Beta');expect(renameCount(f)).toBe(1);
+  const verification=await f.context.newPage();await verification.goto(f.origin+'/c/fixture001');await expect(verification.locator('#route-title')).toHaveText('Inline renamed Alpha');await verification.close();
+ }finally{await f.close();}
+});
 const branchEvents=f=>f.siteState().events.filter(e=>e.type==='branch');
+
+test('BRANCH-SPLIT-004 current keyed turns and pointer menus keep the source and select the exact turn',async({},info)=>{
+ const f=await site(info,{contract:{messageLayout:'turn-key'}});try{
+  const {frame}=await openSplit(f);await frame.locator('#prompt-textarea').fill('Retain keyed source draft');
+  const editor=await frame.locator('#prompt-textarea').elementHandle();
+  await nativeBranch(frame);
+  await expect.poll(()=>branchEvents(f).length).toBe(1);
+  const panes=f.page.locator('#cgww-host .pane');await expect(panes).toHaveCount(2);
+  await expect(frame.locator('#route-title')).toHaveAttribute('data-chat-id','fixture001');
+  await expect(panes.nth(1).frameLocator('iframe').locator('#route-title')).toHaveAttribute('data-chat-id','branch0001');
+  expect(branchEvents(f)[0].messageIndex).toBe(1);
+  expect(f.siteState().chats.branch0001.messages).toEqual(['Alpha question','Alpha answer']);
+  await expect(frame.locator('#prompt-textarea')).toHaveText('Retain keyed source draft');
+  expect(await editor.evaluate(e=>e.isConnected)).toBe(true);
+ }finally{await f.close();}
+});
 
 test('MENU-IFRAME-001 native title menu is usable inside the same split document',async({},info)=>{
  const f=await site(info);try{
@@ -38,7 +66,7 @@ test('MENU-IFRAME-001 native title menu is usable inside the same split document
  }finally{await f.close();}
 });
 
-for(const [number,menu] of [['001','aria'],['002','title'],['003','pointer']]){
+for(const [number,menu] of [['001','aria'],['002','title'],['003','pointer'],['004','actions-ja'],['005','actions-en']]){
  test(`MENU-BASE-${number} no extension: ${menu} menu opens for the selected conversation`,async({},info)=>{
   const f=await site(info,{extension:false,contract:{menu}});try{
    await f.page.locator('#header-menu').click();
@@ -73,12 +101,16 @@ test('BRANCH-BASE-001 no extension: native branch persists selected-message line
 test('BRANCH-SPLIT-001 native branch click opens the actual child beside the unchanged source',async({},info)=>{
  const f=await site(info);try{
   const {frame}=await openSplit(f);await frame.locator('#prompt-textarea').fill('Keep source draft');
+  const originalEditor=await frame.locator('#prompt-textarea').elementHandle();
+  await frame.locator('#native-upload').setInputFiles({name:'branch-source.txt',mimeType:'text/plain',buffer:Buffer.from('source-only attachment')});
   await nativeBranch(frame);
   await expect.poll(()=>branchEvents(f).length,{message:'One native branch request must reach the site, not only create a source copy'}).toBe(1);
   const event=branchEvents(f)[0],panes=f.page.locator('#cgww-host .pane');await expect(panes).toHaveCount(2);
   await expect(panes.nth(1).frameLocator('iframe').locator('#route-title')).toHaveAttribute('data-chat-id',event.id);
   await expect(frame.locator('#route-title')).toHaveAttribute('data-chat-id','fixture001');
   await expect(frame.locator('#prompt-textarea')).toHaveText('Keep source draft');
+  expect(await originalEditor.evaluate(node=>node.isConnected)).toBe(true);
+  await expect(frame.locator('#native-file-name')).toHaveText('branch-source.txt');
   expect(f.siteState().chats[event.id].messages).toEqual(['Alpha question','Alpha answer']);
  }finally{await f.close();}
 });

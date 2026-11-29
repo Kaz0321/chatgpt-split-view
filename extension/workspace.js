@@ -190,7 +190,9 @@
     if(!native){if(pinnedMaster&&!pinnedMaster.isConnected)releaseMasterSidebar();return;}
     if(pinnedMaster!==native){pinnedMaster?.removeAttribute('data-cgww-master-sidebar');pinnedMaster=native;native.setAttribute('data-cgww-master-sidebar','true');}
     if(!masterStyle){masterStyle=document.createElement('style');masterStyle.id='cgww-master-pin';document.documentElement.appendChild(masterStyle);}
-    const css=`[data-cgww-master-sidebar="true"]{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0 auto 0 40px!important;transform:none!important;translate:none!important;width:${sidebarWidth()}px!important;min-width:0!important;max-width:${sidebarWidth()}px!important;height:100dvh!important;max-height:100dvh!important;overflow:auto!important;z-index:2147483644!important;pointer-events:auto!important}`;
+    // The app-shell sidebar relies on flex stretch to size its overflow wrapper.
+    // Forcing it to block collapses the height of its contained/absolute content.
+    const css=`[data-cgww-master-sidebar="true"]{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0 auto 0 40px!important;transform:none!important;translate:none!important;width:${sidebarWidth()}px!important;min-width:0!important;max-width:${sidebarWidth()}px!important;height:100dvh!important;max-height:100dvh!important;overflow:auto!important;z-index:2147483644!important;pointer-events:auto!important}.app-shell-left-panel[data-cgww-master-sidebar="true"]{display:flex!important}`;
     if(masterStyle.textContent!==css)masterStyle.textContent=css;
   }
 
@@ -269,7 +271,7 @@
     // without an anchor click. Reveal their destination instead of covering it.
     const project=Core.newChatUrl(href);
     if(project&&project!==Core.ORIGIN+'/'){
-      if(!addNewChat(project))setEnabled(false);return;
+      if(!openProjectHome(project))setEnabled(false);return;
     }
     const chat=Core.paneUrl(href);
     if(chat){if(!assignToActive(chat,'ChatGPT チャット'))setEnabled(false);return;}
@@ -510,14 +512,19 @@
 
   function mergeGroupPanes(snapshot) {
     const incoming=Core.restoreWorkspacePanes(snapshot.panes,newId),used=new Set(state.panes.map(p=>p.id)),plans=[];
+    if(pendingClose())used.add(lastClosed.pane.id);
     for(const saved of incoming){
       const key=Core.paneKey(saved.url);
       const existing=saved.branchSource?state.panes.find(p=>p.branchSource&&Core.conversationKey(p.branchOrigin)===Core.conversationKey(saved.branchOrigin)):key?findConversation(saved.url):state.panes.find(p=>p.id===saved.id&&(saved.newChat||(!Core.paneKey(p.url)&&p.url===saved.url)));
-      if(existing){plans.push({saved,pane:existing,existing:true});continue;}
+      const held=pendingClose()?.pane;
+      const retained=!existing&&(key&&!saved.branchSource?findRetainedConversation(saved.url):
+        held?.id===saved.id&&held.url===saved.url&&held.branchSource===saved.branchSource?held:null);
+      if(existing||retained){plans.push({saved,pane:existing||retained,existing:true,retained:!!retained});continue;}
       const pane={...saved};if(used.has(pane.id))pane.id=newId();used.add(pane.id);plans.push({saved,pane,existing:false});
     }
-    if(state.panes.length+plans.filter(x=>!x.existing).length>200)throw Error('200列の上限です。現在のタブは変更していません。');
-    for(const {saved,pane,existing} of plans){
+    if(state.panes.length+plans.filter(x=>!x.existing||x.retained).length>200)throw Error('200列の上限です。現在のタブは変更していません。');
+    for(const {saved,pane,existing,retained} of plans){
+      if(retained)resumeClosedPane();
       if(!existing&&saved.branchSource)pane.branchSource=plans.find(x=>x.saved.id===saved.branchSource)?.pane.id||saved.branchSource;
       if(existing){
         // Never replace a live document or its current input with an older snapshot.
@@ -694,6 +701,23 @@
   }
 
   let returnHost=null,returnRoot=null,returnObserver=null;
+  function returnTargetVisible(element) {
+    if(!element)return false;
+    const rect=element.getBoundingClientRect();
+    if(rect.width<=0||rect.height<=0||rect.bottom<=0||rect.top>=window.innerHeight)return false;
+    for(let node=element;node;node=node.parentElement){
+      if(node.hidden||node.inert||node.getAttribute?.('aria-hidden')==='true')return false;
+      const css=typeof getComputedStyle==='function'?getComputedStyle(node):null;
+      if(css?.visibility==='hidden'||css?.visibility==='collapse'||css?.display==='none')return false;
+    }
+    return true;
+  }
+  function returnMountTarget() {
+    // Keep the native modal's focus boundary intact. Retry after it closes.
+    if(Array.from(document.querySelectorAll('dialog[open], [aria-modal="true"]')).some(returnTargetVisible))return null;
+    const header=Array.from(document.querySelectorAll('header, [role="banner"]')).find(returnTargetVisible);
+    return {header,target:header||Array.from(document.querySelectorAll('main')).find(returnTargetVisible)||document.body};
+  }
   function mountReturnButton() {
     if(!viewToggle||!document.body)return;
     if(!returnHost){
@@ -702,19 +726,24 @@
       returnRoot=returnHost.attachShadow({mode:'open'});
       const css=document.createElement('style');css.textContent='button{font:12px system-ui;min-height:32px;padding:4px 10px;border:1px solid #c8d3df;border-radius:6px;background:#fff;color:#243b51;cursor:pointer;pointer-events:auto}button:focus-visible{outline:2px solid #448af0;outline-offset:1px}';returnRoot.appendChild(css);
     }
+    if(!returnObserver&&typeof MutationObserver==='function'){
+      // A route may retain a hidden header, replace body, or reveal its header
+      // after a temporary fallback. Reparent only when the native target changes.
+      returnObserver=new MutationObserver(records=>{
+        if(state.enabled||records.every(record=>record.target===returnHost))return;
+        const next=returnMountTarget();
+        if(next&&(!returnHost.isConnected||returnHost.parentElement!==next.target))mountReturnButton();
+      });
+      returnObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden','inert','aria-hidden','open','aria-modal']});
+    }
     returnHost.hidden=state.enabled;returnHost.style.display=state.enabled?'none':'inline-flex';
     if(state.enabled){if(viewToggle.parentElement!==overlay)overlay.appendChild(viewToggle);return;}
-    const candidates=Array.from(document.querySelectorAll('header, [role="banner"]'));
-    const header=candidates.find(el=>{const rect=el.getBoundingClientRect();const css=typeof getComputedStyle==='function'?getComputedStyle(el):null;return rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<window.innerHeight&&css?.visibility!=='hidden'&&css?.display!=='none';});
-    const target=header||document.querySelector('main')||document.body;
+    const next=returnMountTarget();if(!next)return;
+    const {header,target}=next;
     returnHost.style.position=header?'static':'sticky';returnHost.style.top='0px';returnHost.style.zIndex=header?'auto':'1';returnHost.style.pointerEvents='auto';
     // Use native flow, never a fixed overlay or viewport-height offset.
     if(returnHost.parentElement!==target){if(header)target.appendChild(returnHost);else target.insertBefore(returnHost,target.firstChild);}
     if(viewToggle.parentNode!==returnRoot)returnRoot.appendChild(viewToggle);
-    if(!returnObserver&&typeof MutationObserver==='function'){
-      returnObserver=new MutationObserver(()=>{if(!state.enabled&&!returnHost.isConnected)mountReturnButton();});
-      returnObserver.observe(document.body,{childList:true,subtree:true});
-    }
   }
 
   function placeOverlay() {
@@ -846,7 +875,7 @@
     const query=menuControls.search.value.trim().toLocaleLowerCase();
     menuControls.historyList.replaceChildren();
     for(const p of closedPanes.filter(p=>(p.title+' '+p.url).toLocaleLowerCase().includes(query))){
-      const item=button(p.title+' — '+p.url,'再読み込みで復元',()=>restoreClosedPane(p.id));
+      const item=button(p.title+' — '+p.url,'保持中なら同じページに戻り、それ以外は再読み込みで復元',()=>restoreClosedPane(p.id));
       item.disabled=!state.enabled;
       item.style.whiteSpace='normal';item.style.overflowWrap='anywhere';menuControls.historyList.appendChild(item);
     }
@@ -856,6 +885,7 @@
   function restoreClosedPane(id) {
     if(!state.enabled)return;
     const index=closedPanes.findIndex(p=>p.id===id);if(index<0)return;
+    if(pendingClose()?.historyId===id){if(undoClose())selectConversation(state.panes.find(p=>p.id===state.activeId));return;}
     const existing=findConversation(closedPanes[index].url);
     if(existing){closedPanes.splice(index,1);selectConversation(existing);return;}
     if(state.panes.length>=200){setStatus('200列の上限です。不要な列を閉じてから復元してください。退避だけでは列数は減りません。',true);return;}
@@ -877,10 +907,10 @@
     finally{detaching.delete(p.id);}
   }
 
-  function closePane(p) {
-    const entry=paneNodes.get(p.id),frame=entry?.iframe;
-    frame?._cgwwDraftRecovery?.capture();
-    const undo={pane:{...p,draftBackups:p.draftBackups?[...p.draftBackups]:undefined},index:state.panes.indexOf(p),expires:Date.now()+30000};
+  function releaseClosedPane() {
+    if(typeof clearTimeout==='function')clearTimeout(undoTimer);undoTimer=null;
+    const undo=lastClosed;lastClosed=null;if(!undo)return;
+    const entry=undo.entry,frame=entry?.iframe;
     if(frame){
       frame._cgwwClosed=true;
       frame._cgwwFrameObserver?.disconnect();frame._cgwwFrameCleanup?.();frame._cgwwNavigationCleanup?.();frame._cgwwDraftRecovery?.dispose();
@@ -889,31 +919,73 @@
       frame._cgwwClosed=true;
       entry.iframe=null;
     }
-    entry?.root.remove();paneNodes.delete(p.id);splitWidths.delete(p);
+    entry?.root.remove();splitWidths.delete(undo.pane);deferredRestoredPanes.delete(undo.pane);
+  }
+
+  function pendingClose() {
+    if(lastClosed&&Date.now()>=lastClosed.expires){releaseClosedPane();updateRecoveryUI();}
+    return lastClosed;
+  }
+
+  function findRetainedConversation(url) {
+    const undo=pendingClose(),key=Core.paneKey(url);
+    if(!undo||!key||undo.pane.branchSource)return null;
+    if(undo.entry?.iframe)syncNewChatLocation(undo.entry.iframe);
+    return Core.paneKey(undo.pane.url)===key?undo.pane:null;
+  }
+
+  function resumeClosedPane() {
+    const undo=pendingClose();if(!undo)return null;
+    if(typeof clearTimeout==='function')clearTimeout(undoTimer);undoTimer=null;lastClosed=null;
+    const p=undo.pane;p.visible=true;
+    state.panes.splice(Math.max(0,undo.index),0,p);state.activeId=p.id;
+    if(undo.entry){
+      // Moving even the same iframe node destroys its browsing context. Keep its
+      // original DOM position and use the existing CSS order for visible panes.
+      undo.entry.root.classList.remove('closed-pane');undo.entry.root.classList.add('pane');
+      undo.entry.root.inert=false;undo.entry.root.hidden=false;paneNodes.set(p.id,undo.entry);
+    }else deferredRestoredPanes.delete(p);
+    closedPanes=closedPanes.filter(x=>x.id!==undo.historyId);
+    renderPane(p);syncPaneOrder();updateRecoveryUI();return p;
+  }
+
+  function closePane(p) {
+    const entry=paneNodes.get(p.id),frame=entry?.iframe;
+    frame?._cgwwDraftRecovery?.capture();
+    releaseClosedPane();
+    // Text recovery remains explicit and metadata-only history stays durable.
+    // The live document (including attachments) is owned only by this undo slot.
+    if(p.draft)p.draftBackups=[...new Set([...(p.draftBackups||[]),p.draft])];
+    const undo={pane:p,entry:frame?entry:null,index:state.panes.indexOf(p),expires:Date.now()+30000};
+    if(frame){entry.root.hidden=true;entry.root.inert=true;entry.root.classList.remove('pane');entry.root.classList.add('closed-pane');}
+    else entry?.root.remove();
+    paneNodes.delete(p.id);
     state.panes=state.panes.filter(x=>x.id!==p.id);
     if(p.url&&!p.branchSource)closedPanes.unshift({id:newId(),url:p.url,title:p.title,titleMode:p.titleMode,width:p.width,...(typeof p.autoWidth==='boolean'?{autoWidth:p.autoWidth}:{}),...(p.newChat?{newChat:true}:{})});
     closedPanes=closedPanes.slice(0,200);
     undo.historyId=p.url&&!p.branchSource?closedPanes[0]?.id:null;lastClosed=undo;
-    if(typeof setTimeout==='function'){clearTimeout(undoTimer);undoTimer=setTimeout(()=>{lastClosed=null;updateRecoveryUI();},30000);}
+    if(typeof setTimeout==='function')undoTimer=setTimeout(()=>{releaseClosedPane();updateRecoveryUI();},30000);
     updateRecoveryUI();
     state.activeId=state.panes.find(x=>x.visible)?.id||null;
     syncPaneOrder();markActive();applyColumnWidths();safeSave();syncOverlay();updateFallbackDock();
-    setStatus('列を閉じました。30秒以内は「閉じた列を元に戻す」でテキストを復元できます。添付・生成中状態は対象外です。');
+    setStatus('列を閉じました。30秒以内は「閉じた列を元に戻す」で入力・添付を含むページに戻れます。次の列を閉じるか、この画面を再読み込みすると保持を終了します。');
   }
 
   function undoClose() {
-    if(!lastClosed||Date.now()>lastClosed.expires)return;
-    const undo=lastClosed,p=undo.pane,existing=findConversation(p.url);
-    if(!existing&&state.panes.length>=200){setStatus('200列の上限です。列を閉じてから元に戻してください。',true);return;}
-    if(existing){existing.draftBackups=[...new Set([...(existing.draftBackups||[]),...(p.draftBackups||[]),p.draft].filter(x=>x&&x!==existing.draft))];selectConversation(existing);}
-    else{p.id=newId();p.visible=true;state.panes.splice(Math.max(0,undo.index),0,p);state.activeId=p.id;renderPane(p);syncPaneOrder();markActive();applyColumnWidths();}
-    closedPanes=closedPanes.filter(x=>x.id!==undo.historyId);lastClosed=null;safeSave();syncOverlay();updateRecoveryUI();
+    const undo=pendingClose();if(!undo)return false;
+    const p=undo.pane,existing=findConversation(p.url);
+    if((!existing||undo.entry)&&state.panes.length>=200){setStatus('200列の上限です。列を閉じてから元に戻してください。',true);return false;}
+    // A live duplicate may have acquired the same URL while this pane was held.
+    // Do not silently discard either document's input or attachments.
+    if(existing&&!undo.entry){existing.draftBackups=[...new Set([...(existing.draftBackups||[]),...(p.draftBackups||[]),p.draft].filter(x=>x&&x!==existing.draft))];closedPanes=closedPanes.filter(x=>x.id!==undo.historyId);releaseClosedPane();selectConversation(existing);}
+    else{resumeClosedPane();markActive();applyColumnWidths();}
+    safeSave();syncOverlay();updateRecoveryUI();return true;
   }
 
   function makeOverlay() {
     overlay=create('div','overlay');overlay.setAttribute('role','group');overlay.setAttribute('aria-label','Split View 操作');
     saveBadge=button('未保存・再試行','最新状態の保存を再試行',retryWorkspaceSave);saveBadge.className='overlay-save';saveBadge.setAttribute('aria-label','未保存・再試行');saveBadge.setAttribute('aria-live','polite');
-    undoButton=button('閉じた列を元に戻す','30秒以内のテキスト復元。添付・生成中状態は対象外',undoClose);
+    undoButton=button('閉じた列を元に戻す','直近1列を30秒間保持。入力・添付を含む同じページに戻る',undoClose);
     restoreBadge=create('div','overlay-note');const restoredText=create('p','','前回の作業を復元しました。');restoredText.setAttribute('role','status');restoreBadge.append(restoredText,button('通知を閉じる','復元の通知だけを閉じる。作業はそのまま保持',()=>{autoRestored=false;updateRecoveryUI();menuControls.close.focus();}));
     const grip=button('⠿','操作ボタンをドラッグで移動。矢印キーでも移動できます。',()=>{},'overlay-grip');grip.setAttribute('aria-label','操作ボタンの位置を移動');overlay.appendChild(grip);
     launcher=button('▥ メニュー','タブ管理',()=>{const open=overlayMenu.hidden;overlayMenu.hidden=!open;launcher.setAttribute('aria-expanded',String(open));if(open){syncOverlay();void showSavedWorkspaces();menuControls.close.focus();}},'overlay-launcher');launcher.setAttribute('aria-label','タブ管理');launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','cgww-overlay-menu');overlay.appendChild(launcher);
@@ -937,7 +1009,7 @@
     sideRow.append(create('label','','左一覧幅 (px)'),sidebar,sidebarApply);row().append(sidebarReset,sidebarLock);
     const parkedHeading=create('h3','','タブ一覧 (0)'),parkedList=create('div');tabsSection.replaceChildren(parkedHeading,parkedList,url);overlayMenu.append(tabsSection,restoreBadge,groupsSection);groupsSection.appendChild(create('h3','','タブグループ'));rowTarget=tabsSection;
     const historyEntry=button('閉じた履歴 (0)','このワークスペースで閉じた列を検索',()=>{historyPanel.hidden=!historyPanel.hidden;historyEntry.setAttribute('aria-expanded',String(!historyPanel.hidden));});historyEntry.setAttribute('aria-expanded','false');row().appendChild(historyEntry);
-    const historyPanel=create('div'),search=create('input'),historyList=create('div');historyPanel.hidden=true;search.type='search';search.setAttribute('aria-label','閉じた履歴をタイトル・URLで検索');search.placeholder='タイトル・URLで検索';search.addEventListener('input',renderClosedHistory);historyPanel.append(create('p','','このワークスペースで閉じた列のみ。復元は再読み込みです。未送信入力は戻りません。'),search,historyList);tabsSection.appendChild(historyPanel);rowTarget=groupsSection;
+    const historyPanel=create('div'),search=create('input'),historyList=create('div');historyPanel.hidden=true;search.type='search';search.setAttribute('aria-label','閉じた履歴をタイトル・URLで検索');search.placeholder='タイトル・URLで検索';search.addEventListener('input',renderClosedHistory);historyPanel.append(create('p','','このワークスペースで閉じた列のみ。直近1列は30秒間、入力・添付を含むページを保持します。それ以外は再読み込みで開き、未送信入力は戻りません。'),search,historyList);tabsSection.appendChild(historyPanel);rowTarget=groupsSection;
     const groupSaveDetails=create('div','group-save-form');groupSaveDetails.hidden=true;groupSaveDetails.id='cgww-group-save-form';
     const groupStart=button('グループを保存','名前を入力して現在のタブグループを保存',()=>{if(switching)return;const date=new Date();groupName.value=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;groupStatus.textContent='';groupSaveDetails.hidden=false;groupStart.setAttribute('aria-expanded','true');groupName.focus();});groupStart.setAttribute('aria-expanded','false');groupStart.setAttribute('aria-controls',groupSaveDetails.id);groupsSection.appendChild(groupStart);rowTarget=groupSaveDetails;
     const groupName=create('input');groupName.type='text';groupName.maxLength=100;groupName.setAttribute('aria-label','タブグループ名');groupName.placeholder='タブグループ名';
@@ -1081,7 +1153,16 @@
     if(isNativeActionMenuEvent(event))return false;
     if(!state.enabled||!settings.interceptSidebar||event.button!==0||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return false;
     const control=newChatControl(event);if(!control)return false;
-    event.preventDefault();event.stopImmediatePropagation();if(event.detail>1)return true;addNewChat(newChatDestination(control));return true;
+    event.preventDefault();event.stopImmediatePropagation();if(event.detail>1)return true;
+    const url=newChatDestination(control),label=(control.getAttribute?.('aria-label')||control.textContent||'').trim();
+    if(control.tagName==='A'&&url?.endsWith('/project')&&!/^(?:New chat|新しいチャット|新規チャット|.+ で新しいチャット|New chat in .+)$/i.test(label))openProjectHome(url);
+    else addNewChat(url);return true;
+  }
+
+  function openProjectHome(url){
+    const existing=state.panes.find(p=>Core.newChatUrl(p.url)===url&&!p.branchSource);
+    if(existing){selectConversation(existing);return true;}
+    return addNewChat(url);
   }
 
   function emptyPane() {
@@ -1124,6 +1205,7 @@
     if (!url) { setStatus('ChatGPTの会話URL（/c/...）を指定してください。', true); return false; }
     const exists = findConversation(url);
     if (exists) { selectConversation(exists); return true; }
+    if(findRetainedConversation(url)){if(!undoClose())return false;selectConversation(state.panes.find(p=>p.id===state.activeId));return true;}
     const active = state.panes.find(p => p.id === state.activeId);
     if (active && !active.url && !forceNew) {
       active.url = url;
@@ -1144,6 +1226,7 @@
 
   function assignToActive(url, title, forceNew = false) {
     const existing=findConversation(url);if(existing){selectConversation(existing);return true;}
+    if(findRetainedConversation(url))return addPane(url,title,forceNew);
     // Incoming conversations never replace a selected/left-hand document.
     const last=state.panes[state.panes.length-1];
     if(last&&last.visible&&!last.url&&!forceNew){last.url=Core.paneUrl(url);if(!last.url)return false;last.title=Core.normalizeTitle(title);state.activeId=last.id;renderPane(last);markActive();safeSave();return true;}
@@ -1257,8 +1340,15 @@
         frame._cgwwFrameObserver?.disconnect();
         frame._cgwwFrameCleanup?.();
         frame._cgwwObservedDocument = doc;
-        const observer = new MutationObserver(() => {
+        const observer = new MutationObserver((mutations=[]) => {
           syncNewChatLocation(frame);attachDraftRecovery(frame);scheduleContentLayout();
+          // Sample initial native labels before a fast user rename. A periodic
+          // first observation after the rename cannot distinguish it from a
+          // stale newly loaded document and would retain the old master title.
+          if(initialized&&mutations.some(m=>{
+            const node=m.target?.nodeType===1?m.target:m.target?.parentElement;
+            return node?.closest?.(SIDE_NAV)||Array.from(m.addedNodes||[]).some(n=>n.nodeType===1&&(n.matches?.(SIDE_NAV)||n.querySelector?.(SIDE_NAV)));
+          }))syncNativeTitles();
           const existing = doc.getElementById('cgww-frame-nav-hide');
           if (!existing) applyIframeSidebarRule(frame);
           else if (settings.hideFrameSidebar) tagEmbeddedNavigation(frame);
@@ -1268,6 +1358,7 @@
         observer.observe(doc.documentElement, { childList: true, subtree: true, characterData: true,
           attributes: true, attributeFilter: ['class', 'style', 'hidden', 'data-app-shell-trailing-sidebar-visible', 'data-app-shell-tab-panel-controller', 'aria-hidden'] });
         frame._cgwwFrameObserver = observer;
+        if(initialized)syncNativeTitles();
         // A new stylesheet may finish loading after the DOM mutation callback.
         // Recheck once layout is ready, independently of parent-sidebar pinning.
         const afterLayout = () => {
@@ -1352,6 +1443,7 @@
     setStatus('まだ分岐は作成していません。隣の準備列で、分岐したいメッセージの「…」から本体の分岐を選んでください。元列の未送信入力・添付はコピーしません。');
     return p;
   }
+  const nativeBranchForwards=new WeakSet();
   function handleBranchClick(event,p){
     if(event.button!==0||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return false;
     const control=event.target?.closest?.('[role="menuitem"],button,a');
@@ -1366,7 +1458,69 @@
       return false; // The native action is executed only in the preparation document.
     }
     if(!branch)return false;
-    event.preventDefault();event.stopImmediatePropagation();prepareBranch(p);return true;
+    if(nativeBranchForwards.has(p)){event.preventDefault();event.stopImmediatePropagation();return true;}
+    // Only redirect when the selected message can be identified unambiguously.
+    // Otherwise leave the native command alone rather than swallowing it.
+    const doc=control.ownerDocument,menu=control.closest?.('[role="menu"]');
+    const ids=(menu?.getAttribute?.('aria-labelledby')||'').trim().split(/\s+/);
+    const trigger=ids.length===1?doc?.getElementById(ids[0]):null;
+    const message=trigger?.closest?.('[data-turn-key], article');
+    if(!message||state.panes.some(x=>x.branchSource===p.id))return false;
+    const identity={text:branchMessageText(message),turnKey:message.getAttribute('data-turn-key')};
+    if(!identity.text||findBranchMessage(doc,identity)!==message)return false;
+    const pending=prepareBranch(p);if(!pending)return false;
+    event.preventDefault();event.stopImmediatePropagation();
+    nativeBranchForwards.add(p);
+    menu.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));
+    void forwardNativeBranch(p,pending,identity,trigger.getAttribute('aria-label'),label,doc);
+    return true;
+  }
+  function branchMessageText(message){
+    const copy=message.cloneNode(true);for(const node of copy.querySelectorAll('button,[role="button"],svg,[role="menu"],[data-markdown-copy="exclude"]'))node.remove();
+    return (copy.textContent||'').replace(/\s+/g,' ').trim();
+  }
+  function findBranchMessage(doc,identity){
+    // Current ChatGPT uses keyed divs rather than articles. Match the key only
+    // inside the current conversation, and verify the content as a second guard.
+    let candidates;
+    if(identity.turnKey!==null){
+      if(!identity.turnKey)return null;
+      const key=Core.conversationKey(doc.location.href);
+      const roots=Array.from(doc.querySelectorAll('[data-chatgpt-conversation-selection-target][data-thread-find-target="conversation"]'))
+        .filter(root=>Core.conversationKey(Core.ORIGIN+'/c/'+encodeURIComponent(root.getAttribute('data-chatgpt-conversation-selection-target')||''))===key);
+      if(!key||roots.length!==1)return null;
+      candidates=Array.from(roots[0].querySelectorAll('[data-turn-key]')).filter(node=>node.getAttribute('data-turn-key')===identity.turnKey);
+      if(candidates.length!==1)return null;
+    }else candidates=Array.from(doc.querySelectorAll('article'));
+    const matches=candidates.filter(node=>branchMessageText(node)===identity.text);
+    return matches.length===1?matches[0]:null;
+  }
+  async function forwardNativeBranch(source,pending,identity,triggerLabel,actionLabel,sourceDoc){
+    try{
+      const origin=pending.branchOrigin;
+      const valid=()=>state.enabled&&state.panes.includes(pending)&&pending.branchSource===source.id&&branchSourceMatches(source,pending)&&paneNodes.get(source.id)?.iframe?.contentDocument===sourceDoc;
+      async function wait(find){for(let i=0;i<100;i++){if(!valid())throw Error('context');const value=find();if(value)return value;await new Promise(r=>setTimeout(r,50));}throw Error('timeout');}
+      const target=await wait(()=>{
+        const doc=paneNodes.get(pending.id)?.iframe?.contentDocument;
+        if(!doc||Core.conversationKey(doc.location.href)!==Core.conversationKey(origin))return null;
+        const message=findBranchMessage(doc,identity);if(!message)return null;
+        const buttons=Array.from(message.querySelectorAll('button[aria-haspopup="menu"]')).filter(b=>b.getAttribute('aria-label')===triggerLabel&&!b.disabled&&b.getClientRects().length);
+        return buttons.length===1?buttons[0]:null;
+      });
+      const doc=target.ownerDocument;
+      // Radix triggers can listen to pointerdown instead of click. Its native
+      // keyboard path opens either variant without synthesizing a pointer sequence.
+      if(identity.turnKey!==null)target.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));
+      else target.click();
+      const action=await wait(()=>{
+        const menus=Array.from(doc.querySelectorAll('[role="menu"]')).filter(m=>(m.getAttribute('aria-labelledby')||'').split(/\s+/).includes(target.id)&&m.getClientRects().length);
+        if(menus.length!==1)return null;
+        const items=Array.from(menus[0].querySelectorAll('[role="menuitem"]')).filter(b=>(b.textContent||'').trim()===actionLabel&&b.getAttribute('aria-disabled')!=='true');
+        return items.length===1?items[0]:null;
+      });
+      if(!valid())throw Error('context');action.click(); // Exactly one native action; never retry submission.
+    }catch{setStatus('分岐操作を引き継げませんでした。隣の準備列で対象メッセージの本体メニューを操作してください。自動再試行はしません。',true);}
+    finally{nativeBranchForwards.delete(source);}
   }
   function finishBranch(p,raw){
     const url=Core.chatUrl(raw),key=Core.conversationKey(url),source=state.panes.find(x=>x.id===p.branchSource);
@@ -1443,6 +1597,9 @@
   }
 
   function deferRestoredPane(p) {
+    // Recovery must be available even for parked/authentication/loading panes
+    // whose native composer has not mounted. Existing live panes never enter here.
+    Core.holdDraftForRecovery(p);
     if(canDeferRestoredPane(p))deferredRestoredPanes.add(p);
   }
 
@@ -1502,7 +1659,7 @@
     const branchButton=button(p.branchSource?'分岐先URL':'分岐準備',p.branchSource?'分岐先URLを指定して隣に追加':'元の列を保持して隣で分岐を準備',()=>p.branchSource?importBranchUrl(p):prepareBranch(p),'pane-control pane-branch');head.appendChild(branchButton);
     const foldButton=button('_','この列を折りたたむ（ページと入力を保持）',()=>setPaneFolded(p,true),'pane-control pane-fold');foldButton.setAttribute('aria-label','この列を折りたたむ');head.appendChild(foldButton);
     const wideButton=button('↔','レビュー・分割画面用にこの列だけ広げる',()=>toggleSplitWidth(p),'pane-control');wideButton.setAttribute('aria-label','この列を広げる');wideButton.setAttribute('aria-pressed','false');head.appendChild(wideButton);
-    const closeButton=button('×','この列を閉じてページを破棄',()=>closePane(p),'pane-control pane-close');closeButton.setAttribute('aria-label','この列を閉じる');head.appendChild(closeButton);
+    const closeButton=button('×','この列を閉じる。直近1列は30秒間だけUndo用に保持',()=>closePane(p),'pane-control pane-close');closeButton.setAttribute('aria-label','この列を閉じる');head.appendChild(closeButton);
     root.appendChild(head);
     const branchNotice=create('div','branch-notice');branchNotice.setAttribute('role','status');root.appendChild(branchNotice);
     const main = create('div', 'pane-main');
@@ -1610,17 +1767,20 @@
       const frame=paneNodes.get(p.id)?.iframe,doc=frame?.contentDocument;
       if(!doc||!Core.paneKey(p.url)||frame.contentWindow.location.origin!==Core.ORIGIN||Core.paneKey(frame.contentWindow.location.href)!==Core.paneKey(p.url))throw Error('unavailable');
       // Only explicitly named conversation controls, never generic ellipsis/menu buttons.
-      const names=new Set(['Conversation options','Open conversation options','Chat options','会話のオプション','チャットのオプション']);
-      const candidates=Array.from(doc.querySelectorAll('header button[aria-haspopup], [role="banner"] button[aria-haspopup]')).filter(b=>names.has(b.getAttribute('aria-label'))&&!b.disabled&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
+      const names=new Set(['Conversation options','Open conversation options','Chat options','Chat actions','会話のオプション','チャットのオプション','チャットのアクション']);
+      let currentTitle;try{currentTitle=readNativeTitles(doc,Core.conversationKey(p.url)).get(Core.conversationKey(p.url));}catch{/* A named header control can still be used without a sidebar. */}
+      const candidates=Array.from(doc.querySelectorAll('header button[aria-haspopup], [role="banner"] button[aria-haspopup]')).filter(b=>(names.has(b.getAttribute('aria-label'))||(currentTitle&&b.getAttribute('aria-haspopup')==='menu'&&b.closest?.('header[data-app-shell-titlebar="true"]')&&(b.textContent||'').trim()===currentTitle))&&!b.disabled&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
       if(candidates.length!==1)throw Error('ambiguous');
-      candidates[0].click();return true;
+      const trigger=candidates[0];trigger.focus?.();
+      if(doc.defaultView?.KeyboardEvent&&trigger.dispatchEvent)trigger.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));
+      else trigger.click();return true;
     }catch{setStatus('この画面のChatGPT会話メニューは確認できません。元画面の「…」を使用してください。',true);return false;}
   }
 
   function reloadPane(pane) {
     const entry=paneNodes.get(pane.id);if(!entry?.iframe)return;
     // Confirm attachment/streaming limits; save only supported composer text.
-    if(!confirm('この列を更新します。未送信テキストは保存して復元します。添付ファイル・生成中の状態は復元できない場合があります。続けますか？'))return;
+    if(!confirm('この列を更新します。保存テキストは「退避テキスト」から手動で回収できます。入力欄へは自動挿入しません。添付ファイル・生成中の状態は復元できない場合があります。続けますか？'))return;
     entry.iframe._cgwwDraftRecovery?.capture();safeSave();
     setPaneStatus(entry.foot,'この列を再読み込み中');
     try{entry.iframe.contentWindow.location.reload();}catch{entry.iframe.src=pane.url;}

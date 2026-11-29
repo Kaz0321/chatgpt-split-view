@@ -1,42 +1,118 @@
 {
   "schemaVersion": 1,
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "policy": "A passing synthetic test does not close a user-reported live bug. Status below is diagnostic scope, not product acceptance. Read latest-report.json for execution status.",
   "issues": [
     {
       "id": "USER-MENU",
       "report": "列の3点メニューが反応しない",
-      "status": "SYNTHETIC_REPRODUCTION_LIVE_CAUSE_UNCONFIRMED",
-      "cases": ["MENU-BASE-001", "MENU-BASE-002", "MENU-BASE-003", "MENU-IFRAME-001", "MENU-SPLIT-001", "MENU-SPLIT-002", "MENU-SPLIT-003"],
-      "finding": "タイトルだけのヘッダーメニューとpointerdown型のリレーが失敗。拡張なし・本体直接操作を対照にする。"
+      "status": "SYNTHETIC_FIXED_LIVE_UNVERIFIED",
+      "cases": [
+        "MENU-BASE-001",
+        "MENU-BASE-002",
+        "MENU-BASE-003",
+        "MENU-IFRAME-001",
+        "MENU-SPLIT-001",
+        "MENU-SPLIT-002",
+        "MENU-SPLIT-003"
+      ],
+      "finding": "タイトルを照合したヘッダーメニューとEnter経路へ対応。MENU-SPLIT-002/003は最終ソースの全体再試験で成功。実サイトの原因確認・受入れは別枠。",
+      "verificationRun": "2026-11-28T09-59-11-648Z"
     },
     {
       "id": "USER-BRANCH",
       "report": "分岐で開く新しいタブが、分岐した会話ではない",
-      "status": "SYNTHETIC_REPRODUCTION",
-      "cases": ["BRANCH-BASE-001", "BRANCH-SPLIT-001", "BRANCH-SPLIT-002", "BRANCH-SPLIT-003"],
-      "finding": "本体分岐クリックを抑止して元URLの準備列だけを作る。分岐操作が保存側へ届くか、子IDと履歴が一致するかを検査。"
+      "status": "SYNTHETIC_FIXED_LIVE_UNVERIFIED",
+      "cases": [
+        "BRANCH-BASE-001",
+        "BRANCH-SPLIT-001",
+        "BRANCH-SPLIT-002",
+        "BRANCH-SPLIT-003"
+      ],
+      "finding": "対象メッセージを一意に確認できる本体操作を準備列へ引き継ぎ、分岐要求1回・子ID・履歴・元入力欄と添付保持を確認。BRANCH-SPLIT-001とNATIVE-ON-BRANCHは成功。未特定の本体操作は抑止しない。",
+      "verificationRun": "2026-11-28T09-59-11-648Z"
     },
     {
       "id": "USER-DOTS",
       "report": "Dotsを押してもDotsのタブが開かない",
-      "status": "MISSING_INTEGRATION_CONFIRMED",
-      "cases": ["DOTS-BASE-001", "DOTS-SPLIT-001"],
-      "finding": "入口実装と専用試験がcodex/feature-pagesに残りmainに未統合。feat/dots-tabsというブランチ名は実装済みの証拠ではない。"
+      "status": "SYNTHETIC_FIXED_LIVE_UNVERIFIED",
+      "cases": [
+        "DOTS-BASE-001",
+        "DOTS-SPLIT-001"
+      ],
+      "finding": "DotsのURL検証・独立したリソース識別・列表示・重複抑止を今回の候補へ追加。DOTS-SPLIT-001は成功。別ブランチの機能ページ全体を統合済みとする意味ではない。",
+      "verificationRun": "2026-11-28T09-59-11-648Z"
     },
     {
       "id": "USER-PROJECT-HOME",
       "report": "左ペインからプロジェクトホームが表示されないことがある",
       "status": "REPORTED_NOT_YET_REPRODUCED",
-      "cases": ["PROJECT-BASE-001", "PROJECT-BASE-002", "PROJECT-SPLIT-001", "PROJECT-SPLIT-002", "PROJECT-SPLIT-003", "PROJECT-SPLIT-004", "PROJECT-SPLIT-005"],
-      "finding": "対象ID・資材・元画面切替・折りたたみ・2回再起動を検査。ホーム再訪の重複生成は別の失敗として扱い、消失報告を解決扱いにしない。"
+      "cases": [
+        "PROJECT-BASE-001",
+        "PROJECT-BASE-002",
+        "PROJECT-SPLIT-001",
+        "PROJECT-SPLIT-002",
+        "PROJECT-SPLIT-003",
+        "PROJECT-SPLIT-004",
+        "PROJECT-SPLIT-005"
+      ],
+      "finding": "ホーム再訪の重複生成は修正し、PROJECT-SPLIT-004と表示・切替・2回再起動のケースは成功。時々消失するという実サイト報告は未再現のため未解決のまま。",
+      "syntheticHomeDuplicateStatus": "FIXED_VERIFIED",
+      "verificationRun": "2026-11-28T09-59-11-648Z"
     },
     {
       "id": "USER-TITLE",
       "report": "列タイトルの変更が本体のチャット名に反映されない",
-      "status": "COMPATIBILITY_FAILURE_LIVE_CAUSE_UNCONFIRMED",
-      "cases": ["TITLE-BASE-001", "TITLE-BASE-002", "TITLE-SPLIT-001", "TITLE-SPLIT-002", "TITLE-SPLIT-003", "TITLE-IFRAME-001"],
-      "finding": "role=groupを持たない履歴行では本体改名が成功しても拡張改名は保存側へ到達しない。現在の実サイトでのDOM一致確認は未了。"
+      "status": "SYNTHETIC_FIXED_LIVE_UNVERIFIED",
+      "cases": [
+        "TITLE-BASE-001",
+        "TITLE-BASE-002",
+        "TITLE-SPLIT-001",
+        "TITLE-SPLIT-002",
+        "TITLE-SPLIT-003",
+        "TITLE-IFRAME-001"
+      ],
+      "finding": "グループ属性のない履歴行に対応し、初回の名前取得と本体改名の競合も修正。保存拒否・取消・別会話保護を含む改名ケースは成功。実サイトでの確認は別枠。",
+      "verificationRun": "2026-11-28T09-59-11-648Z"
+    },
+    {
+      "id": "QA-RETURN-NAVIGATION",
+      "report": "元画面のSPA遷移で分割表示への復帰ボタンが見えなくなる",
+      "status": "SYNTHETIC_FIXED_LIVE_UNVERIFIED",
+      "cases": [
+        "NATIVE-RETURN-001",
+        "NATIVE-RETURN-002",
+        "NATIVE-RETURN-003",
+        "NATIVE-RETURN-004",
+        "NATIVE-RETURN-005",
+        "NATIVE-RETURN-006",
+        "NATIVE-RETURN-007"
+      ],
+      "finding": "旧headerをDOMに残して非表示にする場合とbody差替えで再現。可視の配置先の選び直しとdocumentElement/属性監視で修正。native modal中は配置を保留する。実画面で観測した消失との同一原因は未確定。",
+      "evidence": "docs/alternative-qa-20261129.md",
+      "verificationRun": "2026-11-29T05-23-28-138Z",
+      "sourceHash": "4dbdec470d972b6ef93dc1e1e57772757872cee5a2b7db0fc3c60994c758d084"
+    },
+    {
+      "id": "QA-UNDO-ATTACHMENT",
+      "report": "添付付きの列を閉じて直後にUndoすると添付が失われる",
+      "status": "SYNTHETIC_FIXED_LIVE_UNVERIFIED",
+      "cases": [
+        "PANES-UNDO-ATTACHMENT-001",
+        "PANES-UNDO-ATTACHMENT-002",
+        "PANES-UNDO-ATTACHMENT-003",
+        "PANES-UNDO-ATTACHMENT-004",
+        "PANES-UNDO-ATTACHMENT-005",
+        "PANES-UNDO-ATTACHMENT-006",
+        "MEM-LOCAL-001",
+        "LIVE-PANES"
+      ],
+      "finding": "直近1列を30秒間、元DOM位置で保持し、Undoは同じpane/iframe/documentを再利用する。元の添付消失再現と追加5経路の文書・File bytes・復帰後編集保存が成功。次closeと実30秒期限後の解放も確認。全体の通常自動検査543 PASS/0 FAIL、ブラウザ136 PASS/retry0。実サイトは未確認。",
+      "evidence": "docs/attachment-undo-fix-20261129.md",
+      "beforeRun": "2026-11-29T05-23-28-138Z",
+      "beforeSourceHash": "4dbdec470d972b6ef93dc1e1e57772757872cee5a2b7db0fc3c60994c758d084",
+      "verificationRun": "2026-11-29T05-53-14-513Z",
+      "sourceHash": "18a5d7dae34f24114dd21146a7bbb122d5ddbfd1431e74e7799f84e91ca7ac45"
     }
   ]
 }

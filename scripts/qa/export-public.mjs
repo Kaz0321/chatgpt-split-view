@@ -27,7 +27,9 @@ export function exportPublic(dir) {
   const write=(name,value)=>fs.writeFileSync(path.join(out,name),JSON.stringify(scrub(value),null,2)+'\n');
   write('report.json',report);
   fs.writeFileSync(path.join(root,'qa','latest-report.json'),JSON.stringify(report,null,2)+'\n');
-  fs.copyFileSync(path.join(dir,'report.md'),path.join(root,'qa','latest-report.md'));
+  const reportMarkdown=fs.readFileSync(path.join(dir,'report.md'),'utf8');
+  fs.writeFileSync(path.join(root,'qa','latest-report.md'),reportMarkdown.replace(/^(Counts: .*\n)/m,'$1\n実サイトの後続確認と未完了条件は [実サイト受入れ進捗](live-progress.md) を参照。\n'));
+  for(const name of ['native-ui-comparison.json','native-ui-comparison.md'])if(fs.existsSync(path.join(dir,name)))fs.copyFileSync(path.join(dir,name),path.join(root,'qa',name));
   const gapLog=fs.readFileSync(path.join(dir,'known-gaps.log'),'utf8');
   const start=gapLog.lastIndexOf('{\n  "gate":');
   write('known-gaps.json',{
