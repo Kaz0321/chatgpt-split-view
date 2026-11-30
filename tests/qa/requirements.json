@@ -18,7 +18,8 @@
       ],
       "browserPrefixes": [
         "NATIVE-",
-        "MENU-"
+        "MENU-",
+        "LEFT-RETURN-"
       ]
     },
     {

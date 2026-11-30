@@ -384,21 +384,36 @@
   }
 
   function tagEmbeddedNavigation(frame) {
-    if (!settings.hideFrameSidebar) return;
+    if (!settings.hideFrameSidebar || frame._cgwwClosed) return;
     try {
       const doc = frame.contentDocument;
       if (!doc || frame.contentWindow.location.origin !== Core.ORIGIN) return;
-      const frameWidth = frame.clientWidth || 600;
-      const frameHeight = frame.clientHeight || 650;
-      const candidates = doc.querySelectorAll('aside, nav, [role="navigation"], [data-testid="sidebar"], [data-app-navigation-rail]');
-      for (const node of candidates) {
-        const r = node.getBoundingClientRect();
-        // Geometry fallback for ChatGPT variants with changing data attributes.
-        // An actual side rail must be tall, comparatively narrow and left-docked.
-        if (r.left <= 100 && r.width >= 30 && r.width < Math.min(520, Math.max(320, frameWidth * .85)) &&
-            r.height >= Math.min(220, frameHeight * .45) && r.height > r.width * 1.2 &&
-            node.getAttribute('data-cgww-embedded-nav') !== 'true')
-          node.setAttribute('data-cgww-embedded-nav', 'true');
+      if(frame._cgwwNavGeometry?.doc!==doc){frame._cgwwNavGeometry?.observer.disconnect();frame._cgwwNavGeometry=null;}
+      if(!frame._cgwwNavGeometry){
+        // Read the browser's completed layout, not getBoundingClientRect in a
+        // mutation callback. Forced style resolution there can attribute a
+        // site's native CSS deprecation warning to this extension's Errors UI.
+        // The browser still emits the original warning; no logs are filtered.
+        const pending=new Set();
+        const observer=new frame.contentWindow.IntersectionObserver(entries=>{
+          if(frame._cgwwClosed||!settings.hideFrameSidebar||frame.contentDocument!==doc){observer.disconnect();pending.clear();return;}
+          for(const entry of entries){
+            const node=entry.target;observer.unobserve(node);pending.delete(node);
+            if(!node.isConnected||node.ownerDocument!==doc||!entry.rootBounds)continue;
+            const r=entry.boundingClientRect,frameWidth=entry.rootBounds.width,frameHeight=entry.rootBounds.height;
+            // Geometry fallback: a tall, narrow, left-docked navigation rail.
+            if(r.left<=100&&r.width>=30&&r.width<Math.min(520,Math.max(320,frameWidth*.85))&&
+               r.height>=Math.min(220,frameHeight*.45)&&r.height>r.width*1.2&&
+               node.getAttribute('data-cgww-embedded-nav')!=='true')node.setAttribute('data-cgww-embedded-nav','true');
+          }
+        },{root:doc});
+        frame._cgwwNavGeometry={doc,observer,pending};
+      }
+      const {observer,pending}=frame._cgwwNavGeometry;
+      for(const node of pending)if(!node.isConnected){observer.unobserve(node);pending.delete(node);}
+      for(const node of doc.querySelectorAll('aside, nav, [role="navigation"], [data-testid="sidebar"], [data-app-navigation-rail]')){
+        if(node.getAttribute('data-cgww-embedded-nav')==='true'||pending.has(node))continue;
+        pending.add(node);observer.observe(node);
       }
     } catch { /* same-origin frames only */ }
   }
@@ -740,7 +755,15 @@
     overlayMenu.hidden=true;launcher.setAttribute('aria-expanded','false');if(restoreFocus)launcher.focus();placeOverlay();
   }
 
-  let returnHost=null,returnRoot=null,returnObserver=null;
+  let returnHost=null,returnRoot=null,returnObserver=null,returnToolbar=null;
+  function useReturnToolbar(row) {
+    if(returnToolbar?.node===row)return;
+    if(returnToolbar){for(const [key,value,priority] of returnToolbar.saved)returnToolbar.node.style.setProperty(key,value,priority);returnToolbar=null;}
+    if(!row)return;
+    const values={'flex-wrap':'wrap',height:'auto','min-height':getComputedStyle(row).height,'row-gap':'4px'};
+    returnToolbar={node:row,saved:Object.keys(values).map(key=>[key,row.style.getPropertyValue(key),row.style.getPropertyPriority(key)])};
+    for(const [key,value] of Object.entries(values))row.style.setProperty(key,value);
+  }
   function returnTargetVisible(element) {
     if(!element)return false;
     const rect=element.getBoundingClientRect();
@@ -755,6 +778,19 @@
   function returnMountTarget() {
     // Keep the native modal's focus boundary intact. Retry after it closes.
     if(Array.from(document.querySelectorAll('dialog[open], [aria-modal="true"]')).some(returnTargetVisible))return null;
+    // The current sidebar wordmark is an SVG, not a labelled home link.
+    // Share its existing flex row so native search/notification controls keep
+    // their own space; do not position a floating button over those controls.
+    const wordmark=Array.from(document.querySelectorAll('#app-shell-sidebar svg > title, .app-shell-left-panel svg > title, [data-testid="sidebar"] svg > title')).find(title=>{
+      const box=title.parentElement?.parentElement;
+      if(title.textContent.trim()!=='ChatGPT'||!returnTargetVisible(box))return false;
+      const r=box.getBoundingClientRect();return r.left<240&&r.top<120&&r.width<200&&r.height<80;
+    });
+    if(wordmark){
+      const svg=wordmark.parentElement,row=svg.closest('[class~="h-toolbar"]');
+      if(row){let brand=svg;while(brand.parentElement!==row)brand=brand.parentElement;return {header:row,target:row,after:brand,toolbar:row};}
+      return {header:svg.parentElement,target:svg.parentElement,after:svg};
+    }
     const logos=Array.from(document.querySelectorAll('[data-testid="chatgpt-logo"], [data-testid="logo"], a[href="/"], a[href="https://chatgpt.com/"], [aria-label="ChatGPT"]')).map(node=>node.closest('a,button')||node);
     const logo=logos.find(node=>{
       if(!returnTargetVisible(node))return false;
@@ -763,7 +799,16 @@
     });
     if(logo?.parentElement)return {header:logo.parentElement,target:logo.parentElement,after:logo};
     const header=Array.from(document.querySelectorAll('header, [role="banner"]')).find(returnTargetVisible);
-    return {header,target:header||Array.from(document.querySelectorAll('main')).find(returnTargetVisible)||document.body};
+    let inset=0;
+    if(header){
+      const h=header.getBoundingClientRect();
+      for(const sidebar of document.querySelectorAll('#app-shell-sidebar, .app-shell-left-panel, [data-testid="sidebar"]')){
+        if(!returnTargetVisible(sidebar))continue;
+        const r=sidebar.getBoundingClientRect();
+        if(r.left<=h.left&&r.right>h.left&&r.right<h.right&&r.top<h.bottom&&r.bottom>h.top)inset=Math.max(inset,r.right-h.left+6);
+      }
+    }
+    return {header,inset,target:header||Array.from(document.querySelectorAll('main')).find(returnTargetVisible)||document.body};
   }
   function mountReturnButton() {
     if(!viewToggle||!document.body)return;
@@ -771,7 +816,7 @@
       returnHost=document.createElement('span');returnHost.id='cgww-return';
       returnHost.style.cssText='display:inline-flex;flex:0 0 auto;align-self:center;position:static;max-width:100%;vertical-align:middle';
       returnRoot=returnHost.attachShadow({mode:'open'});
-      const css=document.createElement('style');css.textContent='button{font:12px system-ui;min-height:32px;padding:4px 10px;border:1px solid #c8d3df;border-radius:6px;background:#fff;color:#243b51;cursor:pointer;pointer-events:auto}button:focus-visible{outline:2px solid #448af0;outline-offset:1px}';returnRoot.appendChild(css);
+      const css=document.createElement('style');css.textContent='button{font:12px system-ui;min-height:32px;padding:4px 6px;white-space:nowrap;border:1px solid #c8d3df;border-radius:6px;background:#fff;color:#243b51;cursor:pointer;pointer-events:auto}button:focus-visible{outline:2px solid #448af0;outline-offset:1px}';returnRoot.appendChild(css);
     }
     if(!returnObserver&&typeof MutationObserver==='function'){
       // A route may retain a hidden header, replace body, or reveal its header
@@ -779,17 +824,19 @@
       returnObserver=new MutationObserver(records=>{
         if(state.enabled||records.every(record=>record.target===returnHost))return;
         const next=returnMountTarget();
-        if(next&&(!returnHost.isConnected||returnHost.parentElement!==next.target||(next.after&&returnHost.previousElementSibling!==next.after)))mountReturnButton();
+        if(next&&(!returnHost.isConnected||returnHost.parentElement!==next.target||(next.after&&returnHost.previousElementSibling!==next.after)||(!next.after&&returnHost.style.marginLeft!==`${next.inset||0}px`)))mountReturnButton();
       });
       returnObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden','inert','aria-hidden','open','aria-modal']});
     }
     returnHost.hidden=state.enabled;returnHost.style.display=state.enabled?'none':'inline-flex';
-    if(state.enabled){if(viewToggle.parentElement!==overlay)overlay.insertBefore(viewToggle,saveBadge);return;}
+    if(state.enabled){useReturnToolbar(null);if(viewToggle.parentElement!==overlay)overlay.insertBefore(viewToggle,saveBadge);return;}
     const next=returnMountTarget();if(!next)return;
     const {header,target,after}=next;
+    useReturnToolbar(next.toolbar||null);
     returnHost.style.position=header?'static':'sticky';returnHost.style.top='0px';returnHost.style.zIndex=header?'auto':'1';returnHost.style.pointerEvents='auto';
+    returnHost.style.marginLeft=after?'6px':`${next.inset||0}px`;returnHost.style.marginRight=next.toolbar||!after?'auto':'0px';returnHost.style.order=after?'0':'-1';
     // Use native flow, never a fixed overlay or viewport-height offset.
-    if(returnHost.parentElement!==target||(after&&returnHost.previousElementSibling!==after)){if(after)target.insertBefore(returnHost,after.nextSibling);else if(header)target.appendChild(returnHost);else target.insertBefore(returnHost,target.firstChild);}
+    if(returnHost.parentElement!==target||(after&&returnHost.previousElementSibling!==after)){if(after)target.insertBefore(returnHost,after.nextSibling);else target.insertBefore(returnHost,target.firstChild);}
     if(viewToggle.parentNode!==returnRoot)returnRoot.appendChild(viewToggle);
   }
 
@@ -1419,8 +1466,8 @@
         // Recheck once layout is ready, independently of parent-sidebar pinning.
         const afterLayout = () => {
           scheduleContentLayout();
-          // Offscreen iframe animation frames may be deferred. Inspect the now-loaded
-          // stylesheet immediately, then once more after layout for visible frames.
+          // Request new browser-provided geometry after a stylesheet or resize.
+          // The observer also supplies initial entries outside the viewport.
           if(settings.hideFrameSidebar)tagEmbeddedNavigation(frame);
           frame.contentWindow.requestAnimationFrame(()=>{if(!frame._cgwwClosed&&settings.hideFrameSidebar)tagEmbeddedNavigation(frame);});
         };
@@ -1430,6 +1477,7 @@
         doc.addEventListener('load', onStylesheetLoad, true);
         frame.contentWindow.addEventListener('resize', afterLayout);
         frame._cgwwFrameCleanup = () => {
+          if(frame._cgwwNavGeometry?.doc===doc){frame._cgwwNavGeometry.observer.disconnect();frame._cgwwNavGeometry=null;}
           doc.removeEventListener('load', onStylesheetLoad, true);
           frame.contentWindow.removeEventListener('resize', afterLayout);
         };

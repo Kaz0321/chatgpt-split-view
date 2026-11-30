@@ -152,18 +152,28 @@ test('equal-width toggle and repeated resize preserve iframe objects, URLs and d
   });
 });
 
+function geometryDelivery(doc,rect) {
+  const observers=[];
+  return {IntersectionObserver:class {
+    constructor(callback,options){assert.equal(options.root,doc);this.callback=callback;this.nodes=new Set();observers.push(this);}
+    observe(node){this.nodes.add(node);} unobserve(node){this.nodes.delete(node);} disconnect(){this.nodes.clear();}
+  },flush(){for(const observer of observers){const entries=[...observer.nodes].map(target=>({target,boundingClientRect:rect(),rootBounds:{width:600,height:800}}));if(entries.length)observer.callback(entries);}}};
+}
+
 test('descendant navigation added after load is marked when parent pinning is off',()=>{
   let callback,style; const candidates=[];
   const doc={documentElement:{appendChild(el){style=el;}},getElementById(){return style;},
     createElement(){return {};},querySelectorAll(){return candidates;}};
   const {hooks}=harness({MutationObserver:class {constructor(fn){callback=fn;} observe(){}}});
+  const geometry=geometryDelivery(doc,()=>({left:0,width:260,height:750}));
   hooks.setSettings({keepMasterSidebar:false,hideFrameSidebar:true});
-  hooks.applyIframeSidebarRule({contentDocument:doc,contentWindow:{location:{origin:C.ORIGIN}},clientWidth:600,clientHeight:800});
+  hooks.applyIframeSidebarRule({contentDocument:doc,contentWindow:{location:{origin:C.ORIGIN},IntersectionObserver:geometry.IntersectionObserver},clientWidth:600,clientHeight:800});
   const attributes={};
-  const navigation={getBoundingClientRect(){return {left:0,width:260,height:750};},
+  const navigation={isConnected:true,ownerDocument:doc,getBoundingClientRect(){throw Error('Synchronous layout read');},
     getAttribute(name){return attributes[name];},setAttribute(name,value){attributes[name]=value;}};
   candidates.push(navigation);
   callback([{type:'childList',addedNodes:[navigation]}]);
+  assert.equal(attributes['data-cgww-embedded-nav'],undefined);geometry.flush();
   assert.equal(attributes['data-cgww-embedded-nav'],'true');
 });
 
@@ -193,31 +203,35 @@ test('embedded Ctrl/Meta/Alt clicks and external links keep native browser behav
 
 function lateLayoutHarness(deferFrame=false) {
   let style,rect={left:0,width:0,height:0};const attrs={};const listeners={};
-  const nav={getBoundingClientRect(){return rect;},getAttribute(n){return attrs[n];},setAttribute(n,v){attrs[n]=v;}};
+  const nav={isConnected:true,getBoundingClientRect(){throw Error('Synchronous layout read');},getAttribute(n){return attrs[n];},setAttribute(n,v){attrs[n]=v;}};
   const doc={documentElement:{appendChild(el){style=el;}},getElementById(){return style;},createElement(){return {};},querySelectorAll(){return [nav];},
     addEventListener(type,fn){listeners['doc:'+type]=fn;},removeEventListener(){}};
-  const win={location:{origin:C.ORIGIN},requestAnimationFrame(fn){if(!deferFrame)fn();},
+  nav.ownerDocument=doc;const geometry=geometryDelivery(doc,()=>rect);
+  const win={location:{origin:C.ORIGIN},IntersectionObserver:geometry.IntersectionObserver,requestAnimationFrame(fn){if(!deferFrame)fn();},
     addEventListener(type,fn){listeners['win:'+type]=fn;},removeEventListener(){}};
   const {hooks}=harness({MutationObserver:class{constructor(fn){} observe(){} disconnect(){}}});
   hooks.setSettings({keepMasterSidebar:false,hideFrameSidebar:true});
   hooks.applyIframeSidebarRule({contentDocument:doc,contentWindow:win,clientWidth:600,clientHeight:800});
-  return {attrs,listeners,makeVisible(){rect={left:0,width:220,height:750};}};
+  geometry.flush();
+  return {attrs,listeners,flush:geometry.flush,makeVisible(){rect={left:0,width:220,height:750};}};
 }
 
 test('stylesheet finishing after DOM mutation rechecks generic iframe navigation',()=>{
   const h=lateLayoutHarness();assert.equal(h.attrs['data-cgww-embedded-nav'],undefined);h.makeVisible();
   assert.equal(typeof h.listeners['doc:load'],'function');
   h.listeners['doc:load']({target:{tagName:'LINK',rel:'stylesheet'}});
+  h.flush();
   assert.equal(h.attrs['data-cgww-embedded-nav'],'true');
 });
 
 test('iframe viewport resize rechecks navigation with parent pinning disabled',()=>{
   const h=lateLayoutHarness();h.makeVisible();
   assert.equal(typeof h.listeners['win:resize'],'function');h.listeners['win:resize']();
+  h.flush();
   assert.equal(h.attrs['data-cgww-embedded-nav'],'true');
 });
 
-test('offscreen iframe stylesheet load does not depend on animation-frame delivery',()=>{const h=lateLayoutHarness(true);h.makeVisible();h.listeners['doc:load']({target:{tagName:'LINK',rel:'stylesheet'}});assert.equal(h.attrs['data-cgww-embedded-nav'],'true');});
+test('offscreen iframe stylesheet load does not depend on animation-frame delivery',()=>{const h=lateLayoutHarness(true);h.makeVisible();h.listeners['doc:load']({target:{tagName:'LINK',rel:'stylesheet'}});h.flush();assert.equal(h.attrs['data-cgww-embedded-nav'],'true');});
 
 test('responsive measurement updates ten columns without reloading or replacing their documents',()=>{
   let inspections=0;const applied=[];
