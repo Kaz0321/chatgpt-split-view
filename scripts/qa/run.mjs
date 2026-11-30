@@ -18,7 +18,7 @@ const cases=[],stages=[];
 try {
 unlock=acquireLock(path.join(root,'artifacts/qa/.run-lock'),{runId:id});
 writeCurrent({status:'RUNNING',releaseReady:false});
-requirements=JSON.parse(fs.readFileSync(path.join(root,'qa/requirements.json'),'utf8'));
+requirements=JSON.parse(fs.readFileSync(path.join(root,'tests/qa/requirements.json'),'utf8'));
 candidateIdentity=identity(root);
 const {sourceHash,testSuiteHash}=candidateIdentity;
 fs.writeFileSync(path.join(dir,'identity.json'),JSON.stringify(candidateIdentity,null,2));
@@ -26,19 +26,18 @@ const candidateDirectory=path.join(dir,'candidate/extension');fs.cpSync(path.joi
 memoryCollector=startMemory(root,dir);
 env={...process.env,TEMP:temp,TMP:temp,TMPDIR:temp,SV_QA_RUN_DIR:dir,SV_QA_EXTENSION_DIR:candidateDirectory,SV_QA_MEMORY_MARKER:memoryCollector.marker,SV_QA_JS_MEMORY:path.join(dir,'memory-js.jsonl'),SV_QA_BROWSER_REPORT:path.join(dir,'browser.json'),SV_QA_BROWSER_OUTPUT:path.join(dir,'browser-output')};
 function stage(name,exe,args){const start=Date.now();fs.writeFileSync(memoryCollector.marker,JSON.stringify({stage:name}));const r=spawnSync(exe,args,{cwd:root,env,encoding:'utf8',timeout:name==="browser"?1800000:600000,maxBuffer:32*1024*1024,windowsHide:true});fs.writeFileSync(path.join(dir,name+'.log'),(r.stdout||'')+(r.stderr||'')+(r.error?'\n'+r.error.stack:''));const s={name,status:r.status===0?'PASS':r.error?'ERROR':'FAIL',exitCode:r.status,startedAt:new Date(start).toISOString(),durationMs:Date.now()-start};stages.push(s);console.log(JSON.stringify(s));return r;}
-const aliases=JSON.parse(fs.readFileSync(path.join(root,'qa/case-aliases.json'),'utf8')).aliases;
+const aliases=JSON.parse(fs.readFileSync(path.join(root,'tests/qa/case-aliases.json'),'utf8')).aliases;
 function add(id,name,status,layer,evidence,details={}){id=aliases[id]||id;cases.push({id,name,status,layer,evidence,...details});}
 const preflight=stage('preflight',process.execPath,['scripts/qa/preflight.mjs']);if(preflight.status!==0)throw Object.assign(Error('Preflight failed; product cases were not run'),{code:'PREFLIGHT_BLOCKED'});
 const negative=stage('qa-negative-checks',process.execPath,['scripts/qa/negative-checks.mjs']);add('QA-NEGATIVE','First-failure retention and real failed-attempt evidence',negative.status===0?'PASS':'FAIL','static','qa-negative-checks.log');
 const check=stage('source-check',process.execPath,['scripts/check.mjs']);add('BUILD-CHECK','Manifest, syntax and version consistency',check.status===0?'PASS':'FAIL','static','source-check.log');
 const files=fs.readdirSync(path.join(root,'tests')).filter(n=>n.endsWith('.test.cjs')).sort();
 const unit=stage('node',process.execPath,['--test','--test-reporter=./scripts/qa/node-reporter.mjs',...files.map(n=>'tests/'+n)]);
-for(const line of (unit.stdout||'').split('\n')){if(!line.startsWith('{'))continue;try{const r=JSON.parse(line);if(r.type==='suite')continue;const file=path.basename(r.file||'unknown');const key=crypto.createHash('sha256').update(file+'\0'+r.name).digest('hex').slice(0,12);add('NODE-'+key,r.name,r.skip?'SKIP':r.todo?'TODO':r.event==='test:pass'?'PASS':'FAIL','node-synthetic','node.log',{file,line:r.line,error:r.error,requirements:requirements.requirements.filter(q=>q.nodeFiles.includes(file)).map(q=>q.id)});}catch{}}
+// Preserve established case IDs after renaming the old version-named test file.
+for(const line of (unit.stdout||'').split('\n')){if(!line.startsWith('{'))continue;try{const r=JSON.parse(line);if(r.type==='suite')continue;const file=path.basename(r.file||'unknown');const identityFile=file==='workspace-actions.test.cjs'?'v05.test.cjs':file;const key=crypto.createHash('sha256').update(identityFile+'\0'+r.name).digest('hex').slice(0,12);add('NODE-'+key,r.name,r.skip?'SKIP':r.todo?'TODO':r.event==='test:pass'?'PASS':'FAIL','node-synthetic','node.log',{file,line:r.line,error:r.error,requirements:requirements.requirements.filter(q=>q.nodeFiles.includes(file)).map(q=>q.id)});}catch{}}
 if(!cases.some(c=>c.id.startsWith('NODE-')))add('NODE-RUNNER','Node reporter produced no cases','ERROR','node-synthetic','node.log');
 const gaps=stage('known-gaps',process.execPath,['scripts/restart-known-gaps.cjs']);const start=(gaps.stdout||'').lastIndexOf('{\n  "gate":');
 if(start>=0){try{const data=JSON.parse(gaps.stdout.slice(start));data.results.forEach((r,i)=>add('GAP-'+String(i+1).padStart(3,'0'),r.name,r.status==='PASS'?'PASS':'FAIL','node-synthetic','known-gaps.log',{reason:r.reason,requirements:['REQ-DRAFT']}));}catch{add('GAP-RUNNER','Invalid gap report','ERROR','node-synthetic','known-gaps.log');}}else add('GAP-RUNNER','No gap report','ERROR','node-synthetic','known-gaps.log');
-stage('prototype',process.execPath,['--test','--test-reporter=./scripts/qa/node-reporter.mjs','tests/experiments/ambiguous-recovery.test.cjs']);
-for(const line of fs.readFileSync(path.join(dir,'prototype.log'),'utf8').split('\n')){try{const r=JSON.parse(line);if(r.event)add('PROTOTYPE-'+crypto.createHash('sha256').update(r.name).digest('hex').slice(0,10),r.name,r.event==='test:pass'?'PASS':'FAIL','unintegrated-prototype','prototype.log');}catch{}}
 const skipBrowser=process.argv.includes('--skip-browser');
 function browserSpecs(report){return (report.suites||[]).flatMap(s=>[...(s.specs||[]),...browserSpecs(s)]);}
 const inventoryResult=stage('browser-inventory',process.execPath,['node_modules/@playwright/test/cli.js','test','--list','--reporter=json']);
@@ -59,7 +58,7 @@ const memory=await memoryCollector.finish();memoryCollector=null;
 if(process.platform==='win32')add('MEM-INSTRUMENTATION','Read-only test-process memory samples were recorded',memory.status==='RECORDED'?'PASS':'ERROR','windows-process-counters','memory-summary.json');
 const counts={};for(const c of cases)counts[c.status]=(counts[c.status]||0)+1;
 const finalIdentity=identity(root);const integrity=finalIdentity.sourceHash===sourceHash&&finalIdentity.testSuiteHash===testSuiteHash;
-const requiredIds=JSON.parse(fs.readFileSync(path.join(root,'qa/required-cases.json'),'utf8')).ids;
+const requiredIds=JSON.parse(fs.readFileSync(path.join(root,'tests/qa/required-cases.json'),'utf8')).ids;
 const evaluation={stages,cases,integrity};const automated=gate(evaluation,requiredIds),release=gate(evaluation,[...requiredIds,...requirements.liveCases.map(c=>c.id)],true);
 const releaseReady=release.ok;
 const report={schemaVersion:1,runId:id,sourceHash,extensionVersion:JSON.parse(fs.readFileSync(path.join(root,'extension/manifest.json'))).version,operator:'Codex / test engineer',scope:'Synthetic automated regression; live acceptance remains separate',releaseReady,counts,memory,stages,cases,requirements:requirements.requirements.map(q=>({...q,caseIds:cases.filter(c=>c.requirements?.includes(q.id)||q.liveIds.includes(c.id)).map(c=>c.id)}))};
@@ -85,7 +84,7 @@ process.exitCode=(process.argv.includes('--gate')?releaseReady:automated.ok)?0:1
  const report={schemaVersion:1,runId:id,sourceHash:candidateIdentity?.sourceHash||null,testSuiteHash:candidateIdentity?.testSuiteHash||null,releaseReady:false,stages,cases:blockedCases,counts,reasonCode:reason.reasonCode};
  fs.writeFileSync(path.join(dir,'setup-error.log'),error.stack||String(error));fs.writeFileSync(path.join(dir,'report.json'),JSON.stringify(report,null,2)+'\n');
  fs.writeFileSync(path.join(dir,'report.md'),`# QA blocked\nRun: ${id}\nReason: ${reason.reasonCode}\nProduct tests are incomplete.\n`);
- if(unlock){fs.copyFileSync(path.join(dir,'report.json'),path.join(root,'qa/latest-report.json'));fs.copyFileSync(path.join(dir,'report.md'),path.join(root,'qa/latest-report.md'));
+ if(unlock){fs.mkdirSync(path.join(root,'artifacts/qa/public'),{recursive:true});fs.copyFileSync(path.join(dir,'report.json'),path.join(root,'artifacts/qa/public/latest-report.json'));fs.copyFileSync(path.join(dir,'report.md'),path.join(root,'artifacts/qa/public/latest-report.md'));
  writeCurrent({status:'BLOCKED',reasonCode:reason.reasonCode,report:path.relative(root,path.join(dir,'report.json')),releaseReady:false});}
  fs.writeFileSync(path.join(dir,'attempt.json'),JSON.stringify({runId:id,status:'BLOCKED',reasonCode:reason.reasonCode,report:path.join(dir,'report.json')},null,2));
  console.error(error.message);process.exitCode=2;

@@ -15,3 +15,9 @@ screenshots/
 artifacts/
 playwright-report/
 test-results/
+
+# Local-only workspace data (never source inputs)
+/work/
+/tmp/
+/profiles/
+/backups/

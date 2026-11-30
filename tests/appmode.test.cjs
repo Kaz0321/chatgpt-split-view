@@ -492,7 +492,7 @@ test('branch preparation is adjacent and idempotent; native action adopts new co
  frame.contentWindow.location.href=Core.ORIGIN+'/c/branched123';frame.contentDocument=nativeBranchEvidence(frame.contentWindow.location.href,pending.branchOrigin);h.a.checkBranchLocation(pending);
  assert.equal(pending.branchSource,undefined);assert.equal(pending.url,Core.ORIGIN+'/c/branched123');assert.equal(h.a.entries().get(pending.id).iframe,frame);
  assert.equal(h.a.entries().get(p.id).iframe,original);assert.equal(original.attachment,'untouched');assert.equal(p.draft,'keep');assert.equal(p.url,Core.ORIGIN+'/c/original123');
- assert.equal(h.a.entries().get(pending.id).branchButton.textContent,'分岐準備');
+ assert.equal(h.a.entries().get(pending.id).branchButton.textContent,'分岐');
 });
 test('unarmed or cancelled navigation is never treated as branch; authentication fails closed',()=>{
  const {h,pending,frame}=branchFixture();frame.contentWindow.location.href=Core.ORIGIN+'/c/unrelated123';h.a.checkBranchLocation(pending);assert.ok(pending.branchSource);

@@ -97,7 +97,7 @@
         "options.test.cjs",
         "popup.test.cjs",
         "persistence.test.cjs",
-        "v05.test.cjs"
+        "workspace-actions.test.cjs"
       ],
       "liveIds": [
         "LIVE-UPGRADE"

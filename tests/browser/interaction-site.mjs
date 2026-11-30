@@ -3,7 +3,7 @@ export function createSiteModel(contract={}) {
   return {
     contract:{menu:'title',rename:'group',branch:'same-frame',branchEvidence:'observed-ja',...contract},
     chats:{
-      fixture001:{id:'fixture001',title:'Fixture Alpha',messages:['Alpha question','Alpha answer','Later message']},
+      fixture001:{id:'fixture001',title:'Fixture Alpha',messages:contract.sourceMessages||['Alpha question','Alpha answer','Later message']},
       fixture002:{id:'fixture002',title:'Fixture Beta',messages:['Unrelated beta message']},
     },
     projects:{'g-p-fixture01':{id:'g-p-fixture01',title:'Project Alpha',files:['alpha-resource.txt']},'g-p-fixture02':{id:'g-p-fixture02',title:'Project Beta',files:['beta-resource.txt']}},
@@ -36,6 +36,7 @@ export async function siteAPI(req,res,model) {
     const source=model.chats[input.id],id='branch'+String(model.nextBranch++).padStart(4,'0');
     const chat={id,title:'Branch of '+source.title,parentId:source.id,messages:source.messages.slice(0,input.messageIndex+1)};
     model.chats[id]=chat;model.events.push({type:'branch',id,sourceId:source.id,messageIndex:input.messageIndex});
+    if(model.contract.branchDelayMs)await new Promise(resolve=>setTimeout(resolve,model.contract.branchDelayMs));
     res.end(JSON.stringify(chat));return true;
   }
   res.statusCode=400;res.end(JSON.stringify({error:'unsupported fixture action'}));return true;

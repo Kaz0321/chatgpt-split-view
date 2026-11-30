@@ -11,11 +11,16 @@ const main=document.querySelector('#site-main'),nav=document.querySelector('#sit
 const fetchState=async()=>model=await(await fetch('/__site__/state')).json();
 const post=async(action,value)=>{const r=await fetch('/__site__/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});if(!r.ok)throw Error('Synthetic server rejected save');return r.json();};
 const element=(tag,attrs={},text='')=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);e.textContent=text;return e;};
-function closeMenu(){document.querySelector('#native-menu')?.remove();}
+function closeMenu(){document.querySelector('#native-submenu')?.remove();document.querySelector('#native-menu')?.remove();}
 function openMenu(trigger,id,kind='chat',index=1){
  closeMenu();const menu=element('div',{id:'native-menu',role:'menu','aria-labelledby':trigger.id,'data-owner-chat':id});
  if(kind==='message'){
-  const b=element('button',{role:'menuitem',id:'native-branch'},'新しいチャットに分岐');menu.append(b);
+  const b=element('button',{role:'menuitem',id:'native-branch'},'新しいチャットに分岐');
+  if(model.contract.branchMenu==='submenu'){
+   const parent=element('button',{role:'menuitem',id:'native-branch-parent','aria-haspopup':'menu','aria-controls':'native-submenu'},'会話を分岐する');menu.append(parent);
+   const show=()=>{document.querySelector('#native-submenu')?.remove();const child=element('div',{id:'native-submenu',role:'menu','aria-labelledby':parent.id});child.style.cssText='position:fixed;top:140px;right:10px;background:white;border:1px solid black;z-index:1000;padding:12px';child.append(b);document.body.append(child);b.focus();};
+   parent.onclick=show;parent.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();show();}};
+  }else menu.append(b);
   b.onclick=async()=>{const child=await post('branch',{id,messageIndex:index});closeMenu();const url='/c/'+child.id;if(model.contract.branch==='new-window')window.open(url,'_blank');else await navigate(url);};
  }else{
   const rename=element('button',{role:'menuitem',id:'native-rename'},'名前を変更');menu.append(rename);rename.onclick=()=>{closeMenu();renameDialog(id);};
@@ -24,7 +29,9 @@ function openMenu(trigger,id,kind='chat',index=1){
    b.onclick=()=>{closeMenu();const d=nativeDialog(label,trigger);const confirm=element('button',{id:'confirm-'+action},'確定');d.append(confirm);confirm.onclick=async()=>{await post('native',{action,id});d.parentElement.remove();await render();};};
   }
  }
- document.body.append(menu);menu.firstChild.focus();
+ if(kind==='message'&&model.contract.branchMenuDelayMs){const children=Array.from(menu.childNodes);menu.replaceChildren();setTimeout(()=>menu.append(...children),model.contract.branchMenuDelayMs);}
+ document.body.append(menu);menu.firstChild?.focus();
+ if(kind==='message'&&model.contract.branchMenuNavigation)history.pushState({},'','/c/fixture002');
 }
 function bindMenu(button,id){
  const show=()=>openMenu(button,id);
@@ -79,8 +86,10 @@ async function render(){
   chat.messages.forEach((message,index)=>{
    const modern=model.contract.messageLayout==='turn-key';
    const article=element(modern?'div':'article',{'data-message-index':index,'data-message-author-role':index%2?'assistant':'user',...(modern?{'data-turn-key':'turn-'+index}:{})});
-   const content=modern?element('div',{'data-talvt-turn-state':'complete'}):article;if(modern)article.append(content);
+   const content=modern?element('div',{'data-talvt-turn-state':model.contract.streamingIndex===index?'streaming':'complete'}):article;if(modern)article.append(content);
+   if(model.contract.streamingIndex===index)article.setAttribute('aria-busy','true');
    content.append(element('p',{},message));const more=element('button',{id:'message-menu-'+index,'aria-label':modern?'その他のアクション':'メッセージの操作','aria-haspopup':'menu'},'…');
+   if(model.contract.feedbackMenu){const feedback=element('button',{id:'feedback-menu-'+index,'aria-label':'フィードバック','aria-haspopup':'menu'},'Feedback');feedback.onclick=()=>post('native',{action:'feedback',id:chat.id,index,value:'synthetic'});content.append(feedback);}
    const show=()=>openMenu(more,chat.id,'message',index);
    if(modern){more.onpointerdown=e=>{if(e.button===0){e.preventDefault();show();}};more.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();show();}};}else more.onclick=show;
    content.append(more);transcript.append(article);

@@ -1,0 +1,51 @@
+# QA運用手順
+
+リポジトリルートで実行します。端末固有のセットアップ、承認ファイル、個別作業メモはGit管理外の作業領域へ置いてください。
+
+## 前提
+
+- Node.js 24以上、Python 3、`npm ci` によるlockfileどおりの依存関係。
+- `npx playwright install chromium` で現在のPlaywrightに対応するブラウザーを用意する。
+- キャッシュの場所を変える場合はプロセス単位の `PLAYWRIGHT_BROWSERS_PATH` を使う。絶対パスをソースへ書き込まない。
+- 実行前に `artifacts/qa/current.json` と実行lockの所有者を確認する。稼働中の他の実行を上書き・停止しない。
+
+## 実行
+
+| コマンド | 対象 |
+| --- | --- |
+| `npm run check` | 構文・manifest・版の整合 |
+| `npm test` | Nodeの回帰試験 |
+| `npm run test:browser` | ローカルChromiumと実MV3拡張のfixture試験 |
+| `npm run qa:ci` | 必須自動検査・証拠整合・配布物を含む自動ゲート |
+| `npm run qa:live -- --plan` | 実サイトの受入れ条件一覧。実行証拠ではない |
+| `npm run qa:gate -- --live-file <private-live-results.json>` | 同一候補の実サイト証拠を含む配布判定 |
+
+`qa:ci` はpreflight、失敗保持の負例、Node、保存境界、ブラウザー、配布物、証拠、mutationを検査します。必須FAIL・FLAKY・NOT_RUN・証拠不一致は成功扱いしません。`--skip-browser` は調査専用で、必須試験を省略した成功にはなりません。
+
+## 出力と判定
+
+すべての生成結果はGitignore対象の `artifacts/` に置きます。
+
+- `artifacts/qa/current.json`: 今回の実行IDと状態。
+- `artifacts/qa/<runId>/`: 固定candidate、identity、raw report、trace、画像、実行ログ。
+- `artifacts/qa/public/`: 公開用に整形した結果。コミットしない。CIは今回のrunIdと一致する結果だけを収集する。
+- `artifacts/live/`: 専用プロファイルとprivateな実サイト証拠。公開しない。
+- `dist/`: 生成した配布ZIP。コミットしない。
+
+`current.json` がない場合は今回の実行状態を未確認とします。古いlatestや異なるソースのPASSを引き継ぎません。sourceHash・testSuiteHash・packageHashと証拠の一致を確認します。自動検査のPASSは実ChatGPTでの成功を意味しません。
+
+一時メモ、修正調査、端末固有の診断・承認ファイルはリポジトリ外のプロジェクト作業領域に置きます。固定runの証拠・ハッシュ・当時のパスを書き換えません。
+
+## 実サイト受入れと安全停止
+
+`npm run qa:live -- --prepare` は専用環境だけを準備します。認証には専用テストアカウントを使い、普段のプロファイルや会話を利用しません。既存のURL確認・操作許可の停止がある環境では、正規の経路で解消された証拠が必要です。別ブラウザーや別ツールで迂回しません。
+
+準備環境は既定で `POLICY_STOP` です。`--config <environment.json>` で起動する前に、停止の解消、専用アカウント、承認済みのsource/suite、インストール済みbytes、プロファイル範囲、排他lockを照合します。パスワード・認証コード・個人情報はソースや公開結果へ書きません。
+
+必須条件は [要件台帳](../qa/requirements.json) と `scripts/qa/live-contract.mjs` が正本です。実サイト13件は全条件を満たす同一候補の証拠が必要です。部分成功や合成DOMの成功で代替しません。
+
+## 契約の変更
+
+必須ケースの削除・旧LIVE基準の変更・alias変更は通常の整理とは区別します。信頼する基準commitを `SV_QA_CONTRACT_BASE` で指定し、独立レビューが必要な変更ではGit管理外の `SV_QA_CONTRACT_APPROVAL` を使います。候補自身が承認を捏造して通過させてはいけません。
+
+旧コミットの `qa/` と現在の `tests/qa/` は契約比較時に対応付けます。テストの機能名への改名でも既存のcaseIdを維持し、検査の削除に見せかけて必須件数を減らしません。

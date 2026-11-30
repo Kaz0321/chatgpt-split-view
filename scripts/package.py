@@ -16,10 +16,10 @@ RUNTIME_FILES = (
 )
 REPO_FILES = (
     'README.md', 'LICENSE', 'SECURITY.md',
-    'docs/privacy.md', 'docs/changelog.md',
-    'docs/verification.md', 'docs/development.md', 'docs/native-operations-audit.md', 'docs/draft-replay-investigation.md',
-    'docs/readme-history.md', 'docs/verification-tab-groups.md',
-    'docs/candidate-install.md', 'docs/sidebar-restore-fix.md', 'docs/split-panel-width.md', 'docs/release-1.0.0.md', 'docs/readme-v0101.md',
+    'docs/README.md', 'docs/privacy.md', 'docs/changelog.md', 'docs/development.md',
+    'tests/README.md', 'tests/docs/README.md', 'tests/docs/qa-runbook.md', 'tests/docs/coverage.md',
+    'tests/qa/README.md', 'tests/qa/requirements.json', 'tests/qa/required-cases.json',
+    'tests/qa/history-requirements.json', 'tests/qa/case-aliases.json', 'tests/qa/live-results.example.json',
 )
 FILES = {name: EXTENSION / name for name in RUNTIME_FILES}
 FILES.update({name: ROOT / name for name in REPO_FILES})

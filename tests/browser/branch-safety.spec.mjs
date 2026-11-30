@@ -18,9 +18,17 @@ async function snapshot(f,info,extra={}){
 }
 function preserved(f,value){expect(value.sourceUrl).toBe(f.origin+'/c/fixture001');expect(value.sameEditor).toBe(true);expect(value.sourceDraft).toBe('Independent source draft remains');expect(value.sameFile).toBe(true);expect(value.file.text).toBe('Independent original attachment bytes');}
 
+async function existingPreparation(frame){
+ // Simulate an older/incomplete native menu association. It intentionally creates
+ // a retained preparation without executing the branch, for compatibility tests.
+ await frame.locator('#message-menu-1').click();
+ await frame.locator('#native-menu').evaluate(menu=>menu.removeAttribute('aria-labelledby'));
+ await frame.locator('#native-branch').click();
+}
+
 test('BRANCH-SPLIT-005 source action safely guides to an existing preparation before a deliberate native branch',async({},info)=>{
  const f=await fixture(info,{site:'interactions',startPath:'/c/fixture001'});try{
-  const frame=await source(f);await f.page.locator('#cgww-host .pane').first().locator('.pane-branch').click();await f.page.locator('#cgww-host .pane').nth(1).frameLocator('iframe').locator('#prompt-textarea').waitFor();
+  const frame=await source(f);await existingPreparation(frame);await f.page.locator('#cgww-host .pane').nth(1).frameLocator('iframe').locator('#prompt-textarea').waitFor();
   await frame.locator('#message-menu-1').click();await frame.locator('#native-branch').click();await f.page.waitForTimeout(300);
   const held=await snapshot(f,info,{phase:'manual-boundary'});preserved(f,held);expect(events(f)).toHaveLength(0);expect(held.panes).toHaveLength(2);
   await expect(f.page.locator('#cgww-host').getByText(/入力・添付を守るため自動操作は行いません/)).toBeVisible();
@@ -45,7 +53,7 @@ test('BRANCH-SPLIT-006 uncertain message menu preserves the source and guides na
 
 test('BRANCH-SPLIT-007 existing preparation text and attachment are not overwritten by a source action',async({},info)=>{
  const f=await fixture(info,{site:'interactions',startPath:'/c/fixture001'});try{
-  const frame=await source(f);await f.page.locator('#cgww-host .pane').first().locator('.pane-branch').click();const prep=f.page.locator('#cgww-host .pane').nth(1).frameLocator('iframe');
+  const frame=await source(f);await existingPreparation(frame);const prep=f.page.locator('#cgww-host .pane').nth(1).frameLocator('iframe');
   await prep.locator('#prompt-textarea').fill('Do not discard preparation draft');await prep.locator('#native-upload').setInputFiles({name:'preparation.txt',mimeType:'text/plain',buffer:Buffer.from('Preparation-only bytes')});
   await prep.locator('#native-upload').evaluate(input=>{window.qaPreparation={doc:document,editor:document.querySelector('#prompt-textarea'),file:input.files[0]};});
   await frame.locator('#message-menu-1').click();await frame.locator('#native-branch').click();await f.page.waitForTimeout(300);

@@ -36,10 +36,10 @@ jobs:
             Copy-Item artifacts/qa/current.json artifacts/ci/current.json
             $current = Get-Content artifacts/qa/current.json -Raw | ConvertFrom-Json
             if ($current.status -in @('COMPLETE', 'BLOCKED')) {
-              $report = Get-Content qa/latest-report.json -Raw | ConvertFrom-Json
+              $report = Get-Content artifacts/qa/public/latest-report.json -Raw | ConvertFrom-Json
               if ($report.runId -ne $current.runId) { throw 'Current run and public report do not match' }
-              Copy-Item qa/latest-report.json artifacts/ci/report.json
-              Copy-Item qa/latest-report.md artifacts/ci/report.md
+              Copy-Item artifacts/qa/public/latest-report.json artifacts/ci/report.json
+              Copy-Item artifacts/qa/public/latest-report.md artifacts/ci/report.md
             }
           }
       - uses: actions/upload-artifact@v4

@@ -22,14 +22,14 @@ export function exportPublic(dir) {
     id:c.id,name:c.id,status:c.status,layer:c.layer,evidence:null,
     reason:'Live evidence and operator notes are retained privately.'
   }:c);
-  report.evidencePolicy='Raw evidence filenames refer to private immutable run logs. Public reproduction details: qa/evidence/known-gaps.json; numeric memory: qa/evidence/memory-*.json*.';
-  const out=path.join(root,'qa','evidence');fs.mkdirSync(out,{recursive:true});
+  report.evidencePolicy='Raw evidence filenames refer to private immutable run logs. Public reproduction details: artifacts/qa/public/evidence/known-gaps.json; numeric memory: artifacts/qa/public/evidence/memory-*.json*.';
+  const out=path.join(root,'artifacts/qa/public','evidence');fs.mkdirSync(out,{recursive:true});
   const write=(name,value)=>fs.writeFileSync(path.join(out,name),JSON.stringify(scrub(value),null,2)+'\n');
   write('report.json',report);
-  fs.writeFileSync(path.join(root,'qa','latest-report.json'),JSON.stringify(report,null,2)+'\n');
+  fs.writeFileSync(path.join(root,'artifacts/qa/public','latest-report.json'),JSON.stringify(report,null,2)+'\n');
   const reportMarkdown=fs.readFileSync(path.join(dir,'report.md'),'utf8');
-  fs.writeFileSync(path.join(root,'qa','latest-report.md'),reportMarkdown.replace(/^(Counts: .*\n)/m,'$1\n実サイトの後続確認と未完了条件は [実サイト受入れ進捗](live-progress.md) を参照。\n'));
-  for(const name of ['native-ui-comparison.json','native-ui-comparison.md'])if(fs.existsSync(path.join(dir,name)))fs.copyFileSync(path.join(dir,name),path.join(root,'qa',name));
+  fs.writeFileSync(path.join(root,'artifacts/qa/public','latest-report.md'),reportMarkdown);
+  for(const name of ['native-ui-comparison.json','native-ui-comparison.md'])if(fs.existsSync(path.join(dir,name)))fs.copyFileSync(path.join(dir,name),path.join(root,'artifacts/qa/public',name));
   const gapLog=fs.readFileSync(path.join(dir,'known-gaps.log'),'utf8');
   const start=gapLog.lastIndexOf('{\n  "gate":');
   write('known-gaps.json',{

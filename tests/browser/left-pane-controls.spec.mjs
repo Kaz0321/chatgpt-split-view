@@ -26,7 +26,7 @@ test('LEFT-CONTROLS-001 logo-adjacent split return keeps rail order and document
 test('LEFT-CONTROLS-002 first-pane icon tooltip is outside scroll clips and supports keyboard focus',async({},info)=>{
  const f=await fixture(info,{startPath:'/c/fixture-a'});try{
   await split(f.page);const icon=f.page.locator('#cgww-host .pane').first().locator('.pane-branch');
-  await icon.hover();const tip=f.page.locator('#cgww-host .control-tooltip');await expect(tip).toBeVisible();await expect(tip).toHaveText('元の列を保持して隣で分岐を準備');
+  await icon.hover();const tip=f.page.locator('#cgww-host .control-tooltip');await expect(tip).toBeVisible();await expect(tip).toHaveText('最後の完了した回答から新しいチャットに分岐');
   expect(await tip.evaluate(e=>e.parentNode.host?.id)).toBe('cgww-host');
   const b=await tip.boundingBox();expect(b.x).toBeGreaterThanOrEqual(0);expect(b.y).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(f.page.viewportSize().width);
   await f.page.screenshot({path:info.outputPath('pane-icon-tooltip.png')});

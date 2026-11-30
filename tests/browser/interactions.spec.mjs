@@ -115,12 +115,12 @@ test('BRANCH-SPLIT-001 native branch click opens the actual child beside the unc
  }finally{await f.close();}
 });
 
-test('BRANCH-SPLIT-002 documented preparation then native action adopts a different child ID',async({},info)=>{
+test('BRANCH-SPLIT-002 header branch invokes native action and adopts a different child ID',async({},info)=>{
  const f=await site(info);try{
   const {pane,frame}=await openSplit(f);await frame.locator('#prompt-textarea').fill('Keep original draft');
   await pane.locator('.pane-branch').click();const child=f.page.locator('#cgww-host .pane').nth(1).frameLocator('iframe');
-  await expect(child.locator('#route-title')).toHaveAttribute('data-chat-id','fixture001');
-  await nativeBranch(child);await expect.poll(()=>branchEvents(f).length).toBe(1);
+  await expect.poll(()=>branchEvents(f).length).toBe(1);
+  expect(branchEvents(f)[0].messageIndex).toBe(1);
   await expect(child.locator('#route-title')).toHaveAttribute('data-chat-id','branch0001');
   await expect(f.page.locator('#cgww-host .pane').nth(1).locator('.branch-notice')).toBeHidden();
   await expect(frame.locator('#prompt-textarea')).toHaveText('Keep original draft');
@@ -138,8 +138,11 @@ test('BRANCH-SPLIT-003 mismatched native ancestry must not confirm an unrelated 
  const f=await site(info,{contract:{branchEvidence:'wrong-parent'}});try{
   const {pane,frame}=await openSplit(f);await pane.locator('.pane-branch').click();
   const childPane=f.page.locator('#cgww-host .pane').nth(1),child=childPane.frameLocator('iframe');
-  await nativeBranch(child);await expect(child.locator('#route-title')).toHaveAttribute('data-chat-id','branch0001');
-  await expect(childPane.locator('.branch-notice')).toBeVisible();await expect(childPane.locator('.pane-branch')).toHaveText('分岐先URL');
+  await expect(child.locator('#route-title')).toHaveAttribute('data-chat-id','branch0001');
+  await expect(childPane.locator('.pane-branch')).toBeDisabled();
+  await expect(childPane.locator('.pane-title')).toHaveValue(/^分岐準備:/);
+  await pane.locator('.pane-branch').click();await f.page.waitForTimeout(200);
+  expect(branchEvents(f)).toHaveLength(1);await expect(f.page.locator('#cgww-host .pane')).toHaveCount(2);
   await expect(frame.locator('#route-title')).toHaveAttribute('data-chat-id','fixture001');
   expect(f.siteState().chats.branch0001.parentId).toBe('fixture001');
  }finally{await f.close();}

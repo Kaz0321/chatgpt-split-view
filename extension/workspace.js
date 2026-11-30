@@ -1467,10 +1467,17 @@
   }
 
   const branchActions=new WeakMap();
+  const automaticBranches=new WeakMap(),activeBranchRequests=new WeakMap();
   function updateBranchNotice(p){
     const notice=paneNodes.get(p.id)?.branchNotice;if(!notice)return;
     notice.hidden=!p.branchSource;
     if(!p.branchSource)return;
+    const operation=automaticBranches.get(p);
+    if(operation){
+      notice.hidden=operation.phase==='opening'||operation.phase==='submitted';
+      notice.textContent=operation.phase==='failed'?'分岐メニューを開けませんでした。':'分岐の結果を確認できません。本体の履歴で作成状況を確認してください。';
+      return;
+    }
     let same=null;
     try{const key=Core.conversationKey(paneNodes.get(p.id)?.iframe?.contentWindow.location.href);if(key)same=key===Core.conversationKey(p.branchOrigin);}catch{}
     notice.textContent=same===true?
@@ -1485,21 +1492,73 @@
   function branchSourceMatches(source,p){
     return !!source&&Core.conversationKey(liveBranchSourceUrl(source))===Core.conversationKey(p.branchOrigin);
   }
-  function prepareBranch(source){
+  function prepareBranch(source,{automatic=false,fresh=false}={}){
     if(!state.enabled||source.branchSource||!state.panes.includes(source))return;
     const origin=liveBranchSourceUrl(source);
     if(!Core.conversationKey(origin)||Core.isProvisionalChat(origin)){setStatus('分岐準備には保存済み会話が必要です。仮URLは別の列で開き直せる保証がないため、保存後にお試しください。',true);return;}
     const existing=state.panes.find(p=>p.branchSource===source.id);
-    if(existing){selectConversation(existing);return existing;}
+    if(existing&&!fresh){selectConversation(existing);return existing;}
     if(state.panes.length>=200){setStatus('200列の上限です。',true);return;}
     if(!confirmPaneAddition())return;
     const p={id:newId(),url:origin,branchSource:source.id,branchOrigin:origin,title:'分岐準備: '+source.title,titleMode:'local',width:source.width,autoWidth:source.autoWidth,visible:true};
+    if(automatic)automaticBranches.set(p,{source,phase:'opening'});
     state.panes.splice(state.panes.indexOf(source)+1,0,p);
     renderPane(p);syncPaneOrder();selectConversation(p);safeSave();
-    setStatus('まだ分岐は作成していません。隣の準備列で、分岐したいメッセージの「…」から本体の分岐を選んでください。元列の未送信入力・添付はコピーしません。');
+    if(!automatic)setStatus('まだ分岐は作成していません。隣の準備列で、分岐したいメッセージの「…」から本体の分岐を選んでください。元列の未送信入力・添付はコピーしません。');
     return p;
   }
+  function latestBranchTarget(doc,origin){
+    const key=Core.conversationKey(origin);
+    if(!doc||!key||Core.conversationKey(doc.location?.href)!==key)return null;
+    const roots=Array.from(doc.querySelectorAll('[data-chatgpt-conversation-selection-target][data-thread-find-target="conversation"]'))
+      .filter(root=>Core.conversationKey(Core.ORIGIN+'/c/'+encodeURIComponent(root.getAttribute('data-chatgpt-conversation-selection-target')||''))===key);
+    if(roots.length!==1)return null;
+    const keyed=Array.from(roots[0].querySelectorAll('[data-turn-key]'));
+    const turns=keyed.length?keyed:Array.from(roots[0].querySelectorAll('article'));
+    const answers=turns.filter(turn=>turn.getAttribute('data-message-author-role')==='assistant'||turn.querySelector('[data-message-author-role="assistant"]'));
+    const message=answers.at(-1);if(!message)return null;
+    // Never silently choose an earlier answer while the latest is streaming.
+    const states=[...(message.hasAttribute('data-talvt-turn-state')?[message]:[]),...message.querySelectorAll('[data-talvt-turn-state]')];
+    if(keyed.length&&(!states.length||states.some(node=>node.getAttribute('data-talvt-turn-state')!=='complete')))return null;
+    if(message.matches('[aria-busy="true"],[data-is-streaming="true"]')||message.querySelector('[aria-busy="true"],[data-is-streaming="true"],.result-streaming'))return null;
+    const menus=Array.from(message.querySelectorAll('button[aria-haspopup="menu"]')).filter(button=>!button.disabled&&button.getAttribute('aria-disabled')!=='true'&&button.getClientRects().length);
+    const named=menus.filter(button=>/^(?:その他のアクション|メッセージの操作|メッセージのアクション|More actions|More options|Message actions|More)$/i.test((button.getAttribute('aria-label')||button.getAttribute('title')||'').trim()));
+    const buttons=named.length?named:menus;
+    if(buttons.length!==1)return null;
+    const identity={text:branchMessageText(message),turnKey:message.getAttribute('data-turn-key')};
+    return identity.text&&findBranchMessage(doc,identity)===message?{identity,trigger:buttons[0]}:null;
+  }
+  function startBranch(source){
+    if(!state.enabled||!state.panes.includes(source)||source.branchSource)return;
+    const active=activeBranchRequests.get(source);
+    if(active&&state.panes.includes(active)&&active.branchSource){checkBranchLocation(active);selectConversation(active);return;}
+    if(active&&['submitted','uncertain'].includes(automaticBranches.get(active)?.phase)){setStatus('分岐処理の結果を確認中です。閉じた列は「元に戻す」で表示できます。');return;}
+    if(active)finishAutomaticBranch(source,active);
+    activeBranchRequests.delete(source);
+    if(nativeBranchForwards.has(source))return;
+    const origin=liveBranchSourceUrl(source),doc=paneNodes.get(source.id)?.iframe?.contentDocument;
+    const target=latestBranchTarget(doc,origin);
+    if(!target){setStatus('分岐できる完了済みの回答が見つかりません。',true);return;}
+    // Existing saved preparations may contain input/files; only drive a fresh one.
+    const pending=prepareBranch(source,{automatic:true,fresh:true});if(!pending)return;
+    activeBranchRequests.set(source,pending);nativeBranchForwards.add(source);
+    void forwardNativeBranch(source,pending,target.identity,target.trigger.getAttribute('aria-label'),null,doc);
+  }
+  function finishAutomaticBranch(source,pending){
+    if(activeBranchRequests.get(source)===pending){activeBranchRequests.delete(source);nativeBranchForwards.delete(source);}
+    automaticBranches.delete(pending);
+  }
   const nativeBranchForwards=new WeakSet();
+  function branchMenuTrigger(doc,menu){
+    for(let depth=0;menu&&depth<3;depth++){
+      const ids=(menu.getAttribute('aria-labelledby')||'').trim().split(/\s+/);
+      const trigger=ids.length===1?doc.getElementById(ids[0]):null;
+      if(!trigger)return null;
+      if(trigger.closest('[data-turn-key], article'))return trigger;
+      menu=trigger.closest('[role="menu"]');
+    }
+    return null;
+  }
   function handleBranchClick(event,p){
     if(event.button!==0||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return false;
     const control=event.target?.closest?.('[role="menuitem"],button,a');
@@ -1514,20 +1573,21 @@
       return false; // The native action is executed only in the preparation document.
     }
     if(!branch)return false;
+    const active=activeBranchRequests.get(p);
+    if(active&&!state.panes.includes(active)&&!['submitted','uncertain'].includes(automaticBranches.get(active)?.phase))finishAutomaticBranch(p,active);
     if(nativeBranchForwards.has(p)){event.preventDefault();event.stopImmediatePropagation();return true;}
     // A recognized branch must never navigate the original document.
     event.preventDefault();event.stopImmediatePropagation();
     const existing=state.panes.find(x=>x.branchSource===p.id);
     if(existing){selectConversation(existing);setStatus('隣の分岐準備タブを表示しました。入力・添付を守るため自動操作は行いません。このタブで対象メッセージの「…」から分岐してください。');return true;}
     const doc=control.ownerDocument,menu=control.closest?.('[role="menu"]');
-    const ids=(menu?.getAttribute?.('aria-labelledby')||'').trim().split(/\s+/);
-    const trigger=ids.length===1?doc?.getElementById(ids[0]):null;
+    const trigger=menu?branchMenuTrigger(doc,menu):null;
     const message=trigger?.closest?.('[data-turn-key], article');
     const identity=message?{text:branchMessageText(message),turnKey:message.getAttribute('data-turn-key')}:null;
     const identified=identity?.text&&findBranchMessage(doc,identity)===message;
-    const pending=prepareBranch(p);if(!pending)return true;
+    const pending=prepareBranch(p,{automatic:!!identified});if(!pending)return true;
     if(!identified){setStatus('分岐するメッセージを特定できませんでした。隣の分岐準備タブで対象メッセージの「…」から分岐してください。元のタブはそのままです。',true);return true;}
-    nativeBranchForwards.add(p);
+    activeBranchRequests.set(p,pending);nativeBranchForwards.add(p);
     menu.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));
     void forwardNativeBranch(p,pending,identity,trigger.getAttribute('aria-label'),label,doc);
     return true;
@@ -1553,9 +1613,12 @@
     return matches.length===1?matches[0]:null;
   }
   async function forwardNativeBranch(source,pending,identity,triggerLabel,actionLabel,sourceDoc){
+    const operation=automaticBranches.get(pending)||{source,phase:'opening'};automaticBranches.set(pending,operation);
+    let targetDoc=null,targetControl=null;
     try{
       const origin=pending.branchOrigin;
-      const valid=()=>state.enabled&&state.panes.includes(pending)&&pending.branchSource===source.id&&branchSourceMatches(source,pending)&&paneNodes.get(source.id)?.iframe?.contentDocument===sourceDoc;
+      const valid=()=>state.enabled&&state.panes.includes(source)&&state.panes.includes(pending)&&pending.branchSource===source.id&&branchSourceMatches(source,pending)&&paneNodes.get(source.id)?.iframe?.contentDocument===sourceDoc&&
+        (!targetDoc||(paneNodes.get(pending.id)?.iframe?.contentDocument===targetDoc&&Core.conversationKey(targetDoc.location.href)===Core.conversationKey(origin)&&targetControl.isConnected&&findBranchMessage(targetDoc,identity)===targetControl.closest('[data-turn-key], article')));
       async function wait(find){for(let i=0;i<100;i++){if(!valid())throw Error('context');const value=find();if(value)return value;await new Promise(r=>setTimeout(r,50));}throw Error('timeout');}
       const target=await wait(()=>{
         const doc=paneNodes.get(pending.id)?.iframe?.contentDocument;
@@ -1564,20 +1627,54 @@
         const buttons=Array.from(message.querySelectorAll('button[aria-haspopup="menu"]')).filter(b=>b.getAttribute('aria-label')===triggerLabel&&!b.disabled&&b.getClientRects().length);
         return buttons.length===1?buttons[0]:null;
       });
-      const doc=target.ownerDocument;
+      const doc=target.ownerDocument;targetDoc=doc;targetControl=target;
       // Radix triggers can listen to pointerdown instead of click. Its native
       // keyboard path opens either variant without synthesizing a pointer sequence.
       if(identity.turnKey!==null)target.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));
       else target.click();
-      const action=await wait(()=>{
-        const menus=Array.from(doc.querySelectorAll('[role="menu"]')).filter(m=>(m.getAttribute('aria-labelledby')||'').split(/\s+/).includes(target.id)&&m.getClientRects().length);
-        if(menus.length!==1)return null;
-        const items=Array.from(menus[0].querySelectorAll('[role="menuitem"]')).filter(b=>(b.textContent||'').trim()===actionLabel&&b.getAttribute('aria-disabled')!=='true');
-        return items.length===1?items[0]:null;
+      const linkedMenu=trigger=>{
+        const controls=(trigger.getAttribute('aria-controls')||'').split(/\s+/);
+        const menus=Array.from(doc.querySelectorAll('[role="menu"]')).filter(menu=>menu.getClientRects().length&&
+          ((trigger.id&&(menu.getAttribute('aria-labelledby')||'').split(/\s+/).includes(trigger.id))||(menu.id&&controls.includes(menu.id))));
+        return menus.length===1?menus[0]:null;
+      };
+      const items=menu=>Array.from(menu.querySelectorAll('[role="menuitem"]')).filter(item=>item.closest('[role="menu"]')===menu&&item.getAttribute('aria-disabled')!=='true'&&!item.disabled);
+      const branchItem=item=>Core.isBranchLabel((item.textContent||'').trim());
+      const finalItems=menu=>items(menu).filter(item=>item.getAttribute('aria-haspopup')!=='menu'&&branchItem(item)&&(!actionLabel||(item.textContent||'').trim()===actionLabel));
+      const choice=await wait(()=>{
+        const menu=linkedMenu(target);if(!menu)return null;
+        const actions=finalItems(menu);
+        const submenus=items(menu).filter(item=>item.getAttribute('aria-haspopup')==='menu'&&/^(?:会話を分岐する|分岐|Branch|Branch conversation|Branch in new chat)$/i.test((item.textContent||'').trim()));
+        if(actions.length>1||submenus.length>1||(actions.length&&submenus.length))throw Error('ambiguous branch menu');
+        return actions.length===1?{action:actions[0]}:submenus.length===1?{submenu:submenus[0]}:null;
       });
-      if(!valid())throw Error('context');action.click(); // Exactly one native action; never retry submission.
-    }catch{setStatus('分岐操作を引き継げませんでした。隣の準備列で対象メッセージの本体メニューを操作してください。自動再試行はしません。',true);}
-    finally{nativeBranchForwards.delete(source);}
+      let action=choice.action;
+      if(choice.submenu){
+        const parent=choice.submenu;if(!valid())throw Error('context');
+        parent.focus();parent.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',{key:'ArrowRight',code:'ArrowRight',bubbles:true,cancelable:true}));
+        action=await wait(()=>{
+          const menu=linkedMenu(parent);if(!menu)return null;
+          const actions=finalItems(menu);if(actions.length>1)throw Error('ambiguous branch action');
+          return actions.length===1?actions[0]:null;
+        });
+      }
+      if(!action?.isConnected||!valid())throw Error('branch action');
+      operation.phase='submitted';updateBranchNotice(pending);
+      action.click(); // Exactly one native request; never retry an uncertain submission.
+      // Keep the source locked through asynchronous navigation/lineage adoption.
+      setTimeout(()=>{
+        if(!state.panes.includes(pending)||!pending.branchSource)return;
+        checkBranchLocation(pending);
+        if(pending.branchSource&&automaticBranches.get(pending)===operation){operation.phase='uncertain';updateBranchNotice(pending);}
+      },30000);
+    }catch{
+      if(operation.phase!=='submitted'){
+        operation.phase='failed';
+        if(activeBranchRequests.get(source)===pending){activeBranchRequests.delete(source);nativeBranchForwards.delete(source);}
+        if(state.panes.includes(pending))renderPane(pending);
+        if(state.panes.includes(source)&&state.panes.includes(pending))setStatus('分岐メニューを開けませんでした。',true);
+      }
+    }
   }
   function finishBranch(p,raw){
     const url=Core.chatUrl(raw),key=Core.conversationKey(url),source=state.panes.find(x=>x.id===p.branchSource);
@@ -1585,14 +1682,15 @@
     if(!branchSourceMatches(source,p)){setStatus('元の会話が変わったか確認できないため、分岐先の配置を中止しました。',true);return false;}
     const existing=state.panes.find(x=>x!==p&&!x.branchSource&&Core.conversationKey(paneSourceUrl(x)?.url)===key);
     if(existing){
-      reorderPane(existing.id,source.id,true);selectConversation(existing);
+      finishAutomaticBranch(source,p);reorderPane(existing.id,source.id,true);selectConversation(existing);
       setStatus('分岐先は既存の列を隣へ移動しました。準備列は入力保護のため残しています。不要なら×で閉じてください。');return true;
     }
     // Adopt the existing document, never reload the resulting branch.
+    finishAutomaticBranch(source,p);
     p.url=url;delete p.branchSource;delete p.branchOrigin;branchActions.delete(p);
     p.titleMode='native';p.title='ChatGPT チャット';
     reorderPane(p.id,source.id,true);renderPane(p);selectConversation(p);safeSave();
-    setStatus(Core.isProvisionalChat(url)?'分岐先を隣に表示しました。本体の仮URLのため、再読み込みや終了後の復元は保証できません。':'分岐先を元の列の隣に表示しました。');return true;
+    setStatus('元の列の隣に分岐しました。');return true;
   }
   // Native branch attribution is durable DOM evidence, unlike a short-lived click
   // token. Scope it to the currently displayed conversation, never sidebar links.
@@ -1673,7 +1771,7 @@
     let entry = paneNodes.get(p.id);
     if (entry) {
       updateBranchNotice(p);
-      if(entry.branchButton){entry.branchButton.textContent=p.branchSource?'分岐先URL':'分岐準備';entry.branchButton.title=p.branchSource?'本体で作成した分岐先URLを指定':'元の列を保持して隣で分岐を準備';}
+      if(entry.branchButton){entry.branchButton.textContent=automaticBranches.has(p)?(automaticBranches.get(p).phase==='failed'?'分岐失敗':'分岐中…'):p.branchSource?'分岐先URL':'分岐';entry.branchButton.title=p.branchSource?'分岐の作成状況':'最後の完了した回答から新しいチャットに分岐';entry.branchButton.disabled=automaticBranches.has(p);}
       entry.root.hidden = !p.visible;
       entry.root.style.width = `${getPaneWidth(p)}px`;
       if(!editingPaneTitle(entry)&&!titleRenames.has(Core.conversationKey(p.url)))entry.title.value = p.title;
@@ -1713,7 +1811,7 @@
     const detachButton=button('↗','会話を新規ウィンドウで開く。元の列は折りたたんで保持',()=>detachPane(p),'pane-control pane-detach');detachButton.setAttribute('aria-label','新規ウィンドウ');head.appendChild(detachButton);
     const linkButton=button('リンク','このタブのURLをコピー',()=>copyPaneUrl(p),'pane-control pane-link');linkButton.setAttribute('aria-label','このタブのURLをコピー');head.appendChild(linkButton);
     const nativeButton=button('…','ChatGPTの会話メニューを開く',()=>openPaneNativeMenu(p),'pane-control pane-more');nativeButton.setAttribute('aria-label','ChatGPTの会話メニューを開く');head.appendChild(nativeButton);
-    const branchButton=button(p.branchSource?'分岐先URL':'分岐準備',p.branchSource?'分岐先URLを指定して隣に追加':'元の列を保持して隣で分岐を準備',()=>p.branchSource?importBranchUrl(p):prepareBranch(p),'pane-control pane-branch');head.appendChild(branchButton);
+    const branchButton=button(automaticBranches.has(p)?'分岐中…':p.branchSource?'分岐先URL':'分岐',p.branchSource?'分岐の作成状況':'最後の完了した回答から新しいチャットに分岐',()=>p.branchSource?importBranchUrl(p):startBranch(p),'pane-control pane-branch');branchButton.disabled=automaticBranches.has(p);head.appendChild(branchButton);
     const foldButton=button('_','この列を折りたたむ（ページと入力を保持）',()=>setPaneFolded(p,true),'pane-control pane-fold');foldButton.setAttribute('aria-label','この列を折りたたむ');head.appendChild(foldButton);
     const wideButton=button('↔','レビュー・分割画面用にこの列だけ広げる',()=>toggleSplitWidth(p),'pane-control');wideButton.setAttribute('aria-label','この列を広げる');wideButton.setAttribute('aria-pressed','false');head.appendChild(wideButton);
     const closeButton=button('×','この列を閉じる。直近1列は30秒間だけUndo用に保持',()=>closePane(p),'pane-control pane-close');closeButton.setAttribute('aria-label','この列を閉じる');head.appendChild(closeButton);

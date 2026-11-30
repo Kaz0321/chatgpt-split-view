@@ -9,7 +9,7 @@ export function fileTree(root,relative){
  return fs.statSync(full).isDirectory()?fs.readdirSync(full).sort().flatMap(n=>fileTree(root,path.posix.join(relative,n))):[relative];
 }
 export function identity(root){
- const files=Object.fromEntries(['extension','tests','scripts','qa/requirements.json','qa/history-requirements.json','qa/required-cases.json','qa/case-aliases.json','package.json','package-lock.json','playwright.config.mjs','.github/workflows','.agents/skills'].flatMap(p=>fileTree(root,p)).map(p=>[p,sha256(fs.readFileSync(path.join(root,p)))]));
+ const files=Object.fromEntries(['extension','tests','scripts','tests/qa/requirements.json','tests/qa/history-requirements.json','tests/qa/required-cases.json','tests/qa/case-aliases.json','package.json','package-lock.json','playwright.config.mjs','.github/workflows','.agents/skills'].flatMap(p=>fileTree(root,p)).filter(p=>!p.startsWith('tests/docs/')&&(!p.startsWith('tests/qa/')||['tests/qa/requirements.json','tests/qa/history-requirements.json','tests/qa/required-cases.json','tests/qa/case-aliases.json'].includes(p))).map(p=>[p,sha256(fs.readFileSync(path.join(root,p)))]));
  const source=crypto.createHash('sha256');for(const p of fileTree(root,'extension')){source.update(p.slice('extension/'.length)+'\0');source.update(fs.readFileSync(path.join(root,p)));}
  const suite=crypto.createHash('sha256');for(const [p,h] of Object.entries(files).filter(([p])=>!p.startsWith('extension/')).sort()){suite.update(p+'\0'+h);}
  const git=args=>spawnSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true}).stdout?.trim();

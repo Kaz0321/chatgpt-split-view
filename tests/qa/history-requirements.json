@@ -293,7 +293,7 @@
       "nodeFiles": [
         "ui.test.cjs",
         "options.test.cjs",
-        "v05.test.cjs"
+        "workspace-actions.test.cjs"
       ],
       "browserPrefixes": [
         "MENU-"
@@ -623,7 +623,7 @@
         "9727f47"
       ],
       "nodeFiles": [
-        "v05.test.cjs"
+        "workspace-actions.test.cjs"
       ],
       "browserPrefixes": [],
       "remaining": "旧資材の単独コミットは存在しない"
