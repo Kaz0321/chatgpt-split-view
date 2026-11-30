@@ -19,7 +19,9 @@
       "browserPrefixes": [
         "NATIVE-",
         "MENU-",
-        "LEFT-RETURN-"
+        "LEFT-RETURN-",
+        "SIDEBAR-REGION-",
+        "SUBUI-RETURN-"
       ]
     },
     {

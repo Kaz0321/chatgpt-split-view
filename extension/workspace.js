@@ -24,7 +24,7 @@
   let host, shadow, panel, launcher, scroller, flashNode, infoButton;
   let draggedPaneId=null, statusTimer=null;
   let overlay, overlayMenu, viewToggle, menuControls, overlayPosition=null;
-  let sidebarHandle;
+  let sidebarHandle,sidebarRegionHidden=false;
   let fallbackDock, fallbackList, equalButton, maxWidthNote, nativeSidebarCheck;
   let geometryObserver = null;
   let masterObserver=null,masterFrame=null,masterStyle=null,pinnedMaster=null,pendingOpener=null,masterSidebarHidden=false;
@@ -153,11 +153,24 @@
 
   const NATIVE_OPEN_LABELS = ['Open sidebar','Show sidebar','サイドバーを開く','サイドバーを表示','サイドバーを表示する'];
   const NATIVE_CLOSE_LABELS = ['Close sidebar','Hide sidebar','サイドバーを閉じる','サイドバーを非表示','サイドバーを非表示にする'];
+  const MASTER_SIDEBAR='.app-shell-left-panel, #app-shell-sidebar, #ds-sidebar, #stage-slideover-sidebar, [data-testid="sidebar"], [data-testid="sidebar-navigation"]';
   function nativeSidebarControls(open) {
     const labels=open?NATIVE_OPEN_LABELS:NATIVE_CLOSE_LABELS;
     const testid=open?'open-sidebar-button':'close-sidebar-button';
-    return Array.from(document.querySelectorAll('button, [role="button"]')).filter(el=>
-      el.getAttribute('data-testid')===testid||labels.includes(el.getAttribute('aria-label')));
+    return Array.from(document.querySelectorAll('button, [role="button"]')).filter(el=>{
+      if(el.getAttribute('data-testid')!==testid&&!labels.includes(el.getAttribute('aria-label')))return false;
+      if(open)return true;
+      // A sub-UI can use exactly the same close label or test ID. Only the
+      // master history control belongs to our split-navigation lock.
+      if(el.closest('dialog, [role="dialog"], [role="alertdialog"], [role="menu"]'))return false;
+      if(el.closest(MASTER_SIDEBAR))return true;
+      // Some layouts keep the shared open/close toggle in the page header.
+      // Do not treat headers belonging to other sections as that shell header.
+      const header=el.closest('header, [role="banner"]');
+      return !!header&&!header.closest('section, article, aside')&&
+        header===Array.from(document.querySelectorAll('header, [role="banner"]')).find(h=>
+          !h.closest('dialog, [role="dialog"], [role="alertdialog"], [role="menu"], section, article, aside'));
+    });
   }
   function findNativeOpener() {
     return nativeSidebarControls(true).find(el=>{
@@ -173,7 +186,7 @@
     nativeCloseLocks.clear();
   }
   function lockNativeSidebarClose() {
-    if(!state.enabled){restoreNativeCloseLocks();return;}
+    if(!state.enabled||nativeModalOpen){restoreNativeCloseLocks();return;}
     const controls=new Set(nativeSidebarControls(false));
     for(const [el,original] of nativeCloseLocks){
       if(controls.has(el))continue;
@@ -188,7 +201,7 @@
     }
   }
   function blockNativeSidebarClose(event) {
-    if(!state.enabled)return;
+    if(!state.enabled||nativeModalOpen)return;
     if(['keydown','keyup'].includes(event.type)&&!['Enter',' ','Spacebar'].includes(event.key))return;
     const control=event.target?.closest?.('button, [role="button"]');
     if(!control||!nativeSidebarControls(false).includes(control))return;
@@ -196,7 +209,11 @@
   }
 
   function sidebarWidth() {
+    if(state.enabled&&sidebarRegionHidden)return 0;
     if(!state.enabled&&!settings.sidebarVisible)return 0;
+    return sidebarDisplayWidth();
+  }
+  function sidebarDisplayWidth() {
     return Math.min(settings.sidebarWidth,Math.max(120,(window.innerWidth||1024)-40-320));
   }
 
@@ -216,8 +233,12 @@
     if(!masterStyle){masterStyle=document.createElement('style');masterStyle.id='cgww-master-pin';document.documentElement.appendChild(masterStyle);}
     // The app-shell sidebar relies on flex stretch to size its overflow wrapper.
     // Forcing it to block collapses the height of its contained/absolute content.
-    const css=`[data-cgww-master-sidebar="true"]{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0 auto 0 40px!important;transform:none!important;translate:none!important;width:${sidebarWidth()}px!important;min-width:0!important;max-width:${sidebarWidth()}px!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;z-index:2147483644!important;pointer-events:auto!important}.app-shell-left-panel[data-cgww-master-sidebar="true"]{display:flex!important}[data-cgww-master-sidebar="true"]>:only-child{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important}`;
-    if(masterStyle.textContent!==css)masterStyle.textContent=css;
+    const css=`[data-cgww-master-sidebar="true"]{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0 auto 0 40px!important;transform:none!important;translate:none!important;width:${sidebarDisplayWidth()}px!important;min-width:0!important;max-width:${sidebarDisplayWidth()}px!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;z-index:2147483644!important;pointer-events:auto!important}.app-shell-left-panel[data-cgww-master-sidebar="true"]{display:flex!important}[data-cgww-master-sidebar="true"]>:only-child{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important}`;
+    // Hide only the allocated display region. Keep the native DOM and its
+    // expanded state, without clicking ChatGPT's collapse control.
+    const regionCss=sidebarRegionHidden?'[data-cgww-master-sidebar="true"]{visibility:hidden!important;clip-path:inset(0 100% 0 0)!important;pointer-events:none!important}':'';
+    const displayCss=css+regionCss;
+    if(masterStyle.textContent!==displayCss)masterStyle.textContent=displayCss;
   }
 
   function tryExpandNativeSidebar(userInitiated = false) {
@@ -271,7 +292,7 @@
     nativeModalOpen=open;
     // Yield our chrome, not the iframe documents. Keep native portals, backdrop,
     // focus trap and nested dialogs together instead of guessing stacking roots.
-    if(open){host?.setAttribute('data-cgww-native-modal','');releaseMasterSidebar(false);}
+    if(open){host?.setAttribute('data-cgww-native-modal','');restoreNativeCloseLocks();releaseMasterSidebar(false);}
     else{host?.removeAttribute('data-cgww-native-modal');ensureMasterSidebar();}
   }
 
@@ -364,7 +385,7 @@
 
   function updateFallbackDock() {
     if (!fallbackDock) return;
-    const needsFallback = state.enabled && !measureNativeSidebar();
+    const needsFallback = state.enabled && !sidebarRegionHidden && !measureNativeSidebar();
     fallbackDock.hidden = !needsFallback;
     if (!needsFallback || !fallbackList) return;
     const signature=JSON.stringify(state.panes.map(p=>[p.id,p.title,p.visible]));
@@ -423,7 +444,7 @@
     if(nativeModalOpen){releaseMasterSidebar(false);return;}
     if(!state.enabled){releaseMasterSidebar();updateFallbackDock();return;}
     pinMasterSidebar();
-    if(!measureNativeSidebar())tryExpandNativeSidebar(userInitiated);else pendingOpener=null;
+    if(!sidebarRegionHidden){if(!measureNativeSidebar())tryExpandNativeSidebar(userInitiated);else pendingOpener=null;}
     updateGeometry();updateFallbackDock();
   }
 
@@ -737,6 +758,7 @@
     fallbackDock.appendChild(create('h3', '', 'ChatGPT 作業一覧'));
     fallbackDock.appendChild(create('p', 'dock-note', '公式履歴の表示待ちです。ここはこのタブに登録した列だけの代替一覧で、全履歴や同期一覧ではありません。'));
     fallbackDock.appendChild(button('公式履歴を開く', '元画面の履歴ペインを展開', () => { tryExpandNativeSidebar(true); setTimeout(updateFallbackDock, 250); }, 'dock-control'));
+    fallbackDock.appendChild(button('メイン画面に戻る', '代替一覧を閉じて元のChatGPT画面へ戻る。分割列と入力は保持', () => setEnabled(false), 'dock-control'));
     fallbackList = create('div'); fallbackDock.appendChild(fallbackList); shadow.appendChild(fallbackDock);
     panel = create('section', 'board'); panel.hidden = true; panel.setAttribute('role','region'); panel.setAttribute('aria-label','ChatGPT 横並びワークスペース');
     scroller=create('main','scroller');panel.appendChild(scroller);
@@ -846,7 +868,7 @@
     if(!state.enabled){if(overlayMenu)overlayMenu.hidden=true;return;}
     overlay.classList.add('docked');overlay.style.left='0px';overlay.style.top='0px';overlay.style.width='40px';overlay.style.maxWidth='40px';
     if(overlayMenu){
-      const menuWidth=sidebarWidth();
+      const menuWidth=sidebarDisplayWidth();
       overlayMenu.classList.add('docked');overlayMenu.style.left='40px';overlayMenu.style.top='0px';overlayMenu.style.width=menuWidth+'px';overlayMenu.style.maxHeight=window.innerHeight+'px';overlayMenu.style.height=window.innerHeight+'px';
     }
   }
@@ -859,7 +881,7 @@
     if(!menuControls)return;
     menuControls.add.disabled=false;menuControls.sidebarVisible.disabled=!state.enabled;menuControls.url.disabled=!state.enabled;menuControls.width.disabled=!state.enabled||settings.equalizeColumns;menuControls.apply.disabled=menuControls.width.disabled;
     menuControls.width.value=String(settings.nativePaneWidth?(contentWidthDetected?originalMaxWidth:Core.DEFAULTS.paneWidth):Math.min(settings.paneWidth,originalMaxWidth));menuControls.width.max=String(originalMaxWidth);menuControls.equal.checked=settings.equalizeColumns;menuControls.equal.disabled=!state.enabled;
-    menuControls.sidebarVisible.textContent='履歴を表示';menuControls.sidebarVisible.setAttribute('aria-pressed','true');menuControls.sidebarVisible.setAttribute('aria-label',menuControls.sidebarVisible.textContent);
+    menuControls.sidebarVisible.textContent=sidebarRegionHidden?'左ペインを表示':'左ペインを隠す';menuControls.sidebarVisible.setAttribute('aria-pressed',String(!sidebarRegionHidden));menuControls.sidebarVisible.setAttribute('aria-label',menuControls.sidebarVisible.textContent);
     menuControls.sidebar.value=String(settings.sidebarWidth);menuControls.sidebar.disabled=settings.sidebarLocked;menuControls.sidebarApply.disabled=settings.sidebarLocked;menuControls.sidebarReset.disabled=settings.sidebarLocked;
     menuControls.sidebarLock.textContent=settings.sidebarLocked?'ロック解除':'ロック';menuControls.sidebarLock.setAttribute('aria-pressed',String(settings.sidebarLocked));
     menuControls.parkedList.replaceChildren();
@@ -907,8 +929,9 @@
 
   function toggleSidebar() {
     if(!state.enabled)return;
+    sidebarRegionHidden=!sidebarRegionHidden;
     ensureMasterSidebar(true);updateGeometry();syncOverlay();
-    setStatus('分割表示中は左の履歴を常に表示します。');
+    setStatus(sidebarRegionHidden?'左ペインの表示領域を隠しました。':'左ペインを表示しました。');
   }
 
   function setSidebarWidth(value,persist=true) {
@@ -1087,11 +1110,11 @@
     launcher=button('▥ メニュー','タブ一覧・保存したグループ・表示設定を開く',()=>{const open=overlayMenu.hidden;overlayMenu.hidden=!open;launcher.setAttribute('aria-expanded',String(open));if(open){syncOverlay();void showSavedWorkspaces();menuControls.close.focus();}},'overlay-launcher');launcher.setAttribute('aria-label','タブ管理');launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','cgww-overlay-menu');overlay.appendChild(launcher);
     const add=button('＋ 新しいチャット','独立した新しいチャットを右端に追加',event=>{if(event.detail>1)return;if(!state.enabled)setEnabled(true,true);addNewChat();syncOverlay();},'overlay-add');add.setAttribute('aria-label','新しいチャット');overlay.appendChild(add);
     const foldAll=button('全部縮小','全部縮小：表示中のタブを折りたたむ（ページと入力を保持）',foldAllPanes,'overlay-fold-all');foldAll.setAttribute('aria-label','全部縮小');overlay.appendChild(foldAll);
-    const sidebarVisible=button('履歴を表示','分割表示中は左の履歴を常に表示。見えない場合は再表示を試します',toggleSidebar,'overlay-sidebar');overlay.insertBefore(sidebarVisible,add);
+    const sidebarVisible=button('左ペインを隠す','左ペインの表示領域を切り替えます。本体の履歴は開いたまま保持します',toggleSidebar,'overlay-sidebar');overlay.insertBefore(sidebarVisible,add);
     viewToggle=button('分割を開始','分割表示を開始',()=>{setEnabled(!state.enabled);viewToggle.focus();},'overlay-view');overlay.appendChild(viewToggle);undoButton.className='overlay-undo';undoButton.setAttribute('aria-label','閉じた列を元に戻す');overlay.append(saveBadge,undoButton);const optionsButton=button('設定','列幅・余白・タブ数の警告を変更する',openOptions,'overlay-options');optionsButton.setAttribute('aria-label','オプションを開く');overlay.appendChild(optionsButton);updateRecoveryUI();shadow.appendChild(overlay);
     overlayMenu=create('section','overlay-menu');overlayMenu.id='cgww-overlay-menu';overlayMenu.hidden=true;overlayMenu.setAttribute('role','dialog');overlayMenu.setAttribute('aria-label','タブ管理');
     const heading=create('div','menu-heading');heading.appendChild(create('h3','','タブ管理'));const close=button('×','メニューを閉じる',()=>closeOverlay());close.setAttribute('aria-label','メニューを閉じる');heading.appendChild(close);overlayMenu.appendChild(heading);
-    const help=create('details','operation-help');help.appendChild(create('summary','','左側の操作ボタンの使い方'));for(const text of ['メニュー：タブ一覧・グループの保存と切替・表示設定を開きます。','履歴を表示：分割中は左の会話履歴を常に表示します。見えない場合に再表示を試せます。','新しいチャット：右端に空のチャットを追加します。','全部縮小：すべての列を折りたたみます。ページ・入力・添付は保持します。','メイン（元画面）／分割へ：横並び表示と元のChatGPT画面を切り替えます。','閉じた列を元に戻す：直近1列を、閉じてから30秒以内なら入力・添付ごと戻します。','設定：列幅・余白・タブ追加の警告を変更します。','⠿：操作ボタンのまとまりを移動します。'])help.appendChild(create('p','overlay-note',text));overlayMenu.appendChild(help);
+    const help=create('details','operation-help');help.appendChild(create('summary','','左側の操作ボタンの使い方'));for(const text of ['メニュー：タブ一覧・グループの保存と切替・表示設定を開きます。','左ペインを隠す／表示：本体の履歴を開いたまま、左の表示領域だけを切り替えます。','新しいチャット：右端に空のチャットを追加します。','全部縮小：すべての列を折りたたみます。ページ・入力・添付は保持します。','メイン（元画面）／分割へ：横並び表示と元のChatGPT画面を切り替えます。','閉じた列を元に戻す：直近1列を、閉じてから30秒以内なら入力・添付ごと戻します。','設定：列幅・余白・タブ追加の警告を変更します。','⠿：操作ボタンのまとまりを移動します。'])help.appendChild(create('p','overlay-note',text));overlayMenu.appendChild(help);
     const mainEntry=button('メイン（元画面）を表示','横並び表示から、元のChatGPT画面に戻る',()=>{setEnabled(false);viewToggle.focus();},'menu-main');mainEntry.setAttribute('aria-label','メインチャット（元画面）を表示');overlayMenu.appendChild(mainEntry);
     const displaySettings=create('details','display-settings'),settingsSummary=create('summary','','表示設定');displaySettings.appendChild(settingsSummary);
     const tabsSection=create('section','menu-section tab-section'),groupsSection=create('section','menu-section group-section');tabsSection.setAttribute('aria-label','タブ一覧');groupsSection.setAttribute('aria-label','タブグループ');
@@ -1165,7 +1188,7 @@
 
   function updateGeometry() {
     if (panel){panel.style.left = `${40+sidebarWidth()}px`;panel.style.top='0px';}
-    if(sidebarHandle){sidebarHandle.hidden=!state.enabled;sidebarHandle.style.left=`${40+sidebarWidth()-3}px`;sidebarHandle.setAttribute('aria-disabled',String(settings.sidebarLocked));sidebarHandle.setAttribute('aria-valuenow',String(settings.sidebarWidth));sidebarHandle.setAttribute('aria-valuemin','180');sidebarHandle.setAttribute('aria-valuemax','520');}
+    if(sidebarHandle){sidebarHandle.hidden=!state.enabled||sidebarRegionHidden;sidebarHandle.style.left=`${40+sidebarWidth()-3}px`;sidebarHandle.setAttribute('aria-disabled',String(settings.sidebarLocked));sidebarHandle.setAttribute('aria-valuenow',String(settings.sidebarWidth));sidebarHandle.setAttribute('aria-valuemin','180');sidebarHandle.setAttribute('aria-valuemax','520');}
     if (fallbackDock){fallbackDock.style.left='40px';fallbackDock.style.width = `${sidebarWidth()}px`;}
     applyColumnWidths();
   }

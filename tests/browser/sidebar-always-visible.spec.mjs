@@ -38,7 +38,7 @@ for(const entirelyHidden of [false,true])test(`SIDEBAR-ALWAYS-${entirelyHidden?'
  }finally{await f.close();}
 });
 
-test('SIDEBAR-ALWAYS-003 native and extension close cannot hide split navigation, and main restores native control',async({},info)=>{
+test('SIDEBAR-ALWAYS-003 native close stays locked while the extension can hide only its display region',async({},info)=>{
  const f=await fixture(info,{site:'interactions',startPath:'/c/fixture001'});try{
   await sidebar(f.page);const frame=await split(f.page);await seed(frame);await saved(f.page);expect((await visible(f.page)).readable).toBe(true);
   const nativeCloseControl=f.page.locator('#review-native-close');await expect(nativeCloseControl).toBeDisabled();
@@ -47,9 +47,12 @@ test('SIDEBAR-ALWAYS-003 native and extension close cannot hide split navigation
   await nativeCloseControl.dispatchEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true});
   await nativeCloseControl.dispatchEvent('keydown',{key:' ',code:'Space',bubbles:true,cancelable:true});
   expect(await f.page.evaluate(()=>window.reviewNativeEvents.close)).toBe(0);expect((await visible(f.page)).readable).toBe(true);const nativeClose=await visible(f.page);
-  // A split-only hide action may be removed, disabled, or kept as a harmless control.
-  const extensionToggle=f.page.locator('#cgww-host .overlay-sidebar');if(await extensionToggle.isVisible()&&await extensionToggle.isEnabled())await extensionToggle.click();
-  await soft.poll(async()=>(await visible(f.page)).readable,{timeout:2500}).toBe(true);const extensionClose=await visible(f.page);expect.soft(extensionClose.events.open).toBeLessThanOrEqual(1);expect(await retained(frame)).toEqual(preserved);
+  // Explicit user request: hide the allocated region, retaining native open state.
+  const extensionToggle=f.page.locator('#cgww-host .overlay-sidebar');await extensionToggle.click();
+  await expect(f.page.locator('#app-shell-sidebar')).toBeHidden();
+  await expect(f.page.locator('#app-shell-sidebar')).toHaveAttribute('data-app-shell-sidebar-open','true');
+  const extensionClose=await visible(f.page);expect(extensionClose.boardLeft).toBe(40);expect(extensionClose.events.close).toBe(0);expect(await retained(frame)).toEqual(preserved);
+  await extensionToggle.click();await soft.poll(async()=>(await visible(f.page)).readable,{timeout:2500}).toBe(true);
   await f.page.getByRole('button',{name:'メインチャット（元画面）を表示',exact:true}).click();
   // Native UI can be expanded once for this assertion; main must then honor close.
   const opener=f.page.locator('#review-native-open');if(await opener.isVisible())await opener.click();await expect(nativeCloseControl).toBeEnabled();await nativeCloseControl.click();expect(await f.page.evaluate(()=>window.reviewNativeEvents.close)).toBe(1);const count=await f.page.evaluate(()=>window.reviewNativeEvents.open);

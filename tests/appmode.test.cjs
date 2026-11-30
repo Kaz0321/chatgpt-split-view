@@ -147,8 +147,8 @@ test('direct actions remain outside the closed menu and add exactly one chat fro
  const h=harness();h.a.makeOverlay();const u=h.a.ui();assert.equal(u.overlayMenu.hidden,true);
  assert.equal(u.overlay.children[1],u.launcher);assert.equal(u.overlay.children[2],u.menuControls.sidebarVisible);assert.equal(u.overlay.children[3],u.menuControls.add);assert.equal(u.menuControls.padding,undefined);
  u.menuControls.add.emit('click');assert.equal(h.a.state().panes.length,1);assert.equal(h.a.state().enabled,true);assert.equal(u.overlayMenu.hidden,true);
- u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.sidebarWidth(),348);assert.equal(u.menuControls.sidebarVisible.getAttribute('aria-label'),'履歴を表示');assert.equal(u.overlayMenu.hidden,true);
- u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.sidebarWidth(),348);assert.equal(u.menuControls.sidebarVisible.getAttribute('aria-label'),'履歴を表示');assert.equal(u.overlayMenu.hidden,true);
+ u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.sidebarWidth(),0);assert.equal(u.menuControls.sidebarVisible.getAttribute('aria-label'),'左ペインを表示');assert.equal(u.overlayMenu.hidden,true);
+ u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.sidebarWidth(),348);assert.equal(u.menuControls.sidebarVisible.getAttribute('aria-label'),'左ペインを隠す');assert.equal(u.overlayMenu.hidden,true);
 });
 
 test('native default and full reset use measured outer width while manual width stays independent',()=>{
@@ -165,7 +165,7 @@ test('sidebar drag, bounds and persisted lock prevent accidental width edits',()
 test('split sidebar retains its width and lock during display requests with all panes parked',()=>{
  const h=harness();h.a.makeOverlay();h.a.makeSidebarResize();h.a.enabled(true);h.a.init([{id:'park',visible:false,width:450}]);h.a.prefs({sidebarWidth:380,sidebarLocked:true});
  const savedCount=h.saves.length;
- h.a.toggleSidebar();assert.equal(h.a.sidebarWidth(),380);assert.equal(h.a.settings().sidebarWidth,380);assert.equal(h.a.settings().sidebarLocked,true);assert.equal(h.a.settings().sidebarVisible,true);assert.equal(h.saves.length,savedCount);assert.equal(h.a.ui().sidebarHandle.hidden,false);assert.equal(h.a.ui().overlay.hidden,false);
+ h.a.toggleSidebar();assert.equal(h.a.sidebarWidth(),0);assert.equal(h.a.settings().sidebarWidth,380);assert.equal(h.a.settings().sidebarLocked,true);assert.equal(h.a.settings().sidebarVisible,true);assert.equal(h.saves.length,savedCount);assert.equal(h.a.ui().sidebarHandle.hidden,true);assert.equal(h.a.ui().overlay.hidden,false);
  h.a.toggleSidebar();assert.equal(h.a.sidebarWidth(),380);assert.equal(h.a.settings().sidebarLocked,true);assert.equal(h.a.state().panes.length,1);assert.equal(h.a.state().panes[0].visible,false);
 });
 
@@ -286,7 +286,7 @@ test('return button explicitly accepts pointer events inherited as none from a n
 
 test('rail keeps all four actions direct and gives the board full viewport height',()=>{
  const h=harness();h.a.makeOverlay();h.a.setEnabled(true);let u=h.a.ui();assert.equal(u.panel.style.top,'0px');assert.equal(u.panel.style.left,'388px');
- u.menuControls.sidebarVisible.emit('click');assert.equal(u.panel.style.left,'388px');assert.equal(u.panel.style.top,'0px');
+ u.menuControls.sidebarVisible.emit('click');assert.equal(u.panel.style.left,'40px');assert.equal(u.panel.style.top,'0px');
  u.launcher.emit('click');assert.equal(u.overlayMenu.hidden,false);
  const count=h.a.state().panes.length;u.menuControls.add.emit('click');assert.equal(h.a.state().panes.length,count+1);
  u.viewToggle.emit('click');assert.equal(h.a.state().enabled,false);u.viewToggle.emit('click');assert.equal(h.a.state().enabled,true);assert.equal(u.panel.style.top,'0px');
@@ -322,9 +322,9 @@ test('gear opens extension options directly without changing panes or mode',()=>
 test('repeated history display keeps both rail controls usable with the same frame and width',()=>{
  const h=harness(),p={id:'keep',url:Core.ORIGIN+'/c/thread123',visible:true,width:480};h.a.init([p]);h.a.makeOverlay();h.a.setEnabled(true);const u=h.a.ui(),frame=h.a.entries().get(p.id).iframe;
  for(const [width,expectedLeft] of [[360,'160px'],[768,'388px'],[1844,'388px']]){h.ctx.innerWidth=width;
-  u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.settings().sidebarVisible,true);assert.equal(u.overlay.hidden,false);assert.equal(u.menuControls.sidebarVisible.disabled,false);assert.equal(u.panel.style.left,expectedLeft);assert.equal(h.a.entries().get(p.id).iframe,frame);
+  u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.settings().sidebarVisible,true);assert.equal(u.overlay.hidden,false);assert.equal(u.menuControls.sidebarVisible.disabled,false);assert.equal(u.panel.style.left,'40px');assert.equal(h.a.entries().get(p.id).iframe,frame);
   u.launcher.emit('click');assert.equal(u.overlayMenu.hidden,false);u.menuControls.close.emit('click');assert.equal(u.overlayMenu.hidden,true);
-  u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.settings().sidebarVisible,true);assert.equal(u.overlay.hidden,false);assert.ok(parseFloat(u.panel.style.left)>40);assert.equal(h.a.entries().get(p.id).iframe,frame);assert.equal(p.width,480);
+  u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.settings().sidebarVisible,true);assert.equal(u.overlay.hidden,false);assert.equal(u.panel.style.left,expectedLeft);assert.equal(h.a.entries().get(p.id).iframe,frame);assert.equal(p.width,480);
  }
 });
 
@@ -432,7 +432,7 @@ test('sidebar boundary follows the board through widths, display requests and lo
  assert.match(source,/\.board::before\{[^}]*left:0;top:0;bottom:0;width:1px;[^}]*pointer-events:none/);
  const h=harness();h.a.makeOverlay();h.a.setEnabled(true);
  for(const width of [180,340,520]){h.a.setSidebarWidth(width);assert.equal(h.a.ui().panel.style.left,`${40+width}px`);h.a.ui().menuControls.sidebarLock.emit('click');assert.equal(h.a.ui().panel.style.left,`${40+width}px`);h.a.ui().menuControls.sidebarLock.emit('click');}
- h.a.toggleSidebar();assert.equal(h.a.ui().panel.style.left,'560px');h.a.toggleSidebar();assert.equal(h.a.ui().panel.style.left,'560px');h.a.setEnabled(false);assert.equal(h.a.ui().panel.hidden,true);
+ h.a.toggleSidebar();assert.equal(h.a.ui().panel.style.left,'40px');h.a.toggleSidebar();assert.equal(h.a.ui().panel.style.left,'560px');h.a.setEnabled(false);assert.equal(h.a.ui().panel.hidden,true);
 });
 
 test('main identifies only the parent page, not an active pane or duplicate new-chat URLs',()=>{
