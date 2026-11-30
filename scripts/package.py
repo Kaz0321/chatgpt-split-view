@@ -16,13 +16,37 @@ RUNTIME_FILES = (
 )
 REPO_FILES = (
     'README.md', 'LICENSE', 'SECURITY.md',
-    'docs/README.md', 'docs/privacy.md', 'docs/changelog.md', 'docs/development.md',
+    'docs/README.md', 'docs/privacy.md', 'docs/changelog.md', 'docs/development.md', 'docs/usage.md',
     'tests/README.md', 'tests/docs/README.md', 'tests/docs/qa-runbook.md', 'tests/docs/coverage.md',
     'tests/qa/README.md', 'tests/qa/requirements.json', 'tests/qa/required-cases.json',
     'tests/qa/history-requirements.json', 'tests/qa/case-aliases.json', 'tests/qa/live-results.example.json',
 )
+DOC_ASSETS = (
+    'docs/assets/fallback-return.png',
+    'docs/assets/icons/add.png',
+    'docs/assets/icons/branch.png',
+    'docs/assets/icons/close.png',
+    'docs/assets/icons/detach.png',
+    'docs/assets/icons/fold.png',
+    'docs/assets/icons/foldAll.png',
+    'docs/assets/icons/link.png',
+    'docs/assets/icons/main.png',
+    'docs/assets/icons/more.png',
+    'docs/assets/icons/move.png',
+    'docs/assets/icons/reload.png',
+    'docs/assets/icons/restore.png',
+    'docs/assets/icons/settings.png',
+    'docs/assets/icons/sidebar.png',
+    'docs/assets/icons/tabs.png',
+    'docs/assets/icons/wide.png',
+    'docs/assets/left-menu.png',
+    'docs/assets/provenance.json',
+    'docs/assets/sidebar-hidden.png',
+    'docs/assets/sidebar-visible.png',
+    'docs/assets/tab-toolbar.png',
+)
 FILES = {name: EXTENSION / name for name in RUNTIME_FILES}
-FILES.update({name: ROOT / name for name in REPO_FILES})
+FILES.update({name: ROOT / name for name in REPO_FILES + DOC_ASSETS})
 
 
 def archive_bytes():
