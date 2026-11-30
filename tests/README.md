@@ -13,6 +13,6 @@
 
 実行: `npm test`（Node）、`npm run test:browser`（ローカルブラウザー）、`npm run qa:ci`（自動ゲート）。前提と結果の読み方は [QA運用手順](docs/qa-runbook.md) を参照してください。
 
-共通の実行スクリプトは `scripts/qa/`、生成ログとprivate証拠は無視対象の `artifacts/` に置きます。生成結果をテスト入力と混同しないため、生成結果は `artifacts/qa/public/` へ出力し、要件・必須ケース・aliasはsuite hashに含めます。固定証拠内の旧パスは実施時点の記録として保持します。
+共通の実行スクリプトは `scripts/qa/`、生成ログとprivate証拠は無視対象の `artifacts/` に置きます。公開用に整形した結果だけを `artifacts/qa/public/` へ出力し、raw report・traceは実行IDごとの領域に保持します。要件・必須ケース・aliasはsuite hashに含めます。固定証拠内の旧パスは実施時点の記録として保持します。
 
 構成の参考: [Playwright公式のtestsディレクトリ設定](https://playwright.dev/docs/test-configuration)。
