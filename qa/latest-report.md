@@ -1,8 +1,8 @@
 # Split View test status
-Run: 2026-11-29T05-53-14-513Z
-Source SHA256: 18a5d7dae34f24114dd21146a7bbb122d5ddbfd1431e74e7799f84e91ca7ac45
+Run: 2026-11-29T16-40-29-885Z
+Source SHA256: 1705313591e0d53c60b0cac430467b09c4860c36fe394056dad3ce1fce6e7272
 Product release: BLOCKED
-Counts: {"PASS":550,"NOT_RUN":13}
+Counts: {"PASS":574,"NOT_RUN":13}
 
 実サイトの後続確認と未完了条件は [実サイト受入れ進捗](live-progress.md) を参照。
 
@@ -38,7 +38,7 @@ Counts: {"PASS":550,"NOT_RUN":13}
 | NODE-6588c8f4b3bd | node-synthetic | PASS | direct actions remain outside the closed menu and add exactly one chat from original mode |
 | NODE-eb31352c6803 | node-synthetic | PASS | native default and full reset use measured outer width while manual width stays independent |
 | NODE-942c99cc3e87 | node-synthetic | PASS | sidebar drag, bounds and persisted lock prevent accidental width edits |
-| NODE-06b6876fc4b6 | node-synthetic | PASS | hidden sidebar releases all width and restores width and lock with all panes parked |
+| NODE-06b6876fc4b6 | node-synthetic | PASS | split sidebar retains its width and lock during display requests with all panes parked |
 | NODE-e2bc10b74fb1 | node-synthetic | PASS | fold and restore buttons keep the document, draft, width and keyboard focus |
 | NODE-a5058eb9b749 | node-synthetic | PASS | all-tab menu shows displayed folded parked and paused states and restores the selected pane only |
 | NODE-a282ea421f55 | node-synthetic | PASS | restore notice lives in menu and dismisses without saving, switching or dropping panes |
@@ -59,7 +59,7 @@ Counts: {"PASS":550,"NOT_RUN":13}
 | NODE-09ac380322a0 | node-synthetic | PASS | copy URL prefers live conversation, falls back to saved URL, and rejects unsent roots |
 | NODE-a373f5580bd1 | node-synthetic | PASS | native conversation menu refuses generic labels, ambiguity, mismatched URLs and cross origin |
 | NODE-69d32ec34603 | node-synthetic | PASS | gear opens extension options directly without changing panes or mode |
-| NODE-9785c419839d | node-synthetic | PASS | hide and restore keep both rail controls usable with the same frame and width |
+| NODE-9785c419839d | node-synthetic | PASS | repeated history display keeps both rail controls usable with the same frame and width |
 | NODE-e9392fa9b5d1 | node-synthetic | PASS | split panel expands only its pane and restores original width and settings on close |
 | NODE-55aafb0adb11 | node-synthetic | PASS | equalized siblings keep their width; manual split override resets on close or navigation |
 | NODE-c6e451a4c9a7 | node-synthetic | PASS | wide button is reversible, preserves frame and drafts, and works without detection |
@@ -71,14 +71,14 @@ Counts: {"PASS":550,"NOT_RUN":13}
 | NODE-8c4fab1429d9 | node-synthetic | PASS | drag reorders both directions repeatedly and persists mixed fold state true,false,true |
 | NODE-3c2df9f9bb8a | node-synthetic | PASS | folded keyboard handle moves across visible siblings and ignores hidden legacy panes |
 | NODE-4139f01e54a2 | node-synthetic | PASS | cancelled drag, foreign files/links, self-drop and mismatched ids never reorder |
-| NODE-19b87bd1a09e | node-synthetic | PASS | sidebar boundary follows the board through widths, hiding and locking without intercepting input |
+| NODE-19b87bd1a09e | node-synthetic | PASS | sidebar boundary follows the board through widths, display requests and locking without intercepting input |
 | NODE-f631db6e2e78 | node-synthetic | PASS | main identifies only the parent page, not an active pane or duplicate new-chat URLs |
 | NODE-040a75f9506d | node-synthetic | PASS | native title reader ignores conflicting sidebar names and unrelated conversation IDs |
 | NODE-dcc19a5a089e | node-synthetic | PASS | title sync updates real pane controls, folded spine and list while preserving editor focus and iframe |
 | NODE-9b25e0be4e0b | node-synthetic | PASS | title reader strips menu labels and decorations rather than using action aria-label |
 | NODE-60ad5912a0eb | node-synthetic | PASS | branch preparation is adjacent and idempotent; native action adopts new conversation without replacing original |
 | NODE-b9928dfb5277 | node-synthetic | PASS | unarmed or cancelled navigation is never treated as branch; authentication fails closed |
-| NODE-39af8617382c | node-synthetic | PASS | unidentified native branch stays native, roots rejected, source navigation not overwritten |
+| NODE-39af8617382c | node-synthetic | PASS | unidentified native branch is blocked in source and guided to preparation; source navigation is not overwritten |
 | NODE-808d07aeeb49 | node-synthetic | PASS | pending branch and its drafts survive persistence without merging into original; no branch action is persisted |
 | NODE-0560c5f7f7bb | node-synthetic | PASS | existing branch is reused and reordered, preparation input remains untouched |
 | NODE-e44640b15386 | node-synthetic | PASS | expired branch, cancel URL import and removed source never alter original or finish preparation |
@@ -96,7 +96,7 @@ Counts: {"PASS":550,"NOT_RUN":13}
 | NODE-d86b742cb642 | node-synthetic | PASS | native attribution recovers missed and expired branch clicks without reloading either document |
 | NODE-90efdc8a321a | node-synthetic | PASS | native reconciliation rejects generic links, wrong source, wrong current container and ambiguous roots |
 | NODE-ab290a4cb7a2 | node-synthetic | PASS | verified attribution still refuses source navigation or source removal |
-| NODE-0bfae2d8898d | node-synthetic | PASS | unidentified branch leaf is not swallowed while preparation action stays native and armed |
+| NODE-0bfae2d8898d | node-synthetic | PASS | unidentified branch leaf is blocked in source while preparation action stays native and armed |
 | NODE-9b7a3aec09d1 | node-synthetic | PASS | periodic native sync promotes provisional branch URL to saved URL without a DOM mutation |
 | NODE-5859e0f1842d | node-synthetic | PASS | armed but unrelated navigation is not accepted without native branch attribution |
 | NODE-ca7b0579b645 | node-synthetic | PASS | inaccessible or non-conversation preparation does not claim the source URL is displayed |
@@ -274,6 +274,7 @@ Counts: {"PASS":550,"NOT_RUN":13}
 | NODE-ed3ea5939500 | node-synthetic | PASS | browser script initializes through CGWWCore without CommonJS or inline handlers |
 | NODE-18eb026635cd | node-synthetic | PASS | layout settings moved to options persist and invalid pane widths are rejected |
 | NODE-5d525d410ea3 | node-synthetic | PASS | standard width reset can be discarded and saved without changing other preferences |
+| NODE-a1f99313fbb5 | node-synthetic | PASS | pane warning preferences persist custom thresholds, reject invalid values and allow OFF with an empty field |
 | NODE-69480e10d906 | node-synthetic | PASS | BOUNDARY manifest grants only local storage and top-frame ChatGPT scope |
 | NODE-d348c02bccba | node-synthetic | PASS | BOUNDARY malformed and foreign navigation cannot become a conversation |
 | NODE-afb16c848720 | node-synthetic | PASS | browser restart with empty session storage restores ordered panes, selection, settings, drafts and closed metadata |
@@ -373,8 +374,8 @@ Counts: {"PASS":550,"NOT_RUN":13}
 | NODE-cd7d1abbad9e | node-synthetic | PASS | automatic opener is not clicked twice in same missing episode |
 | NODE-cba10fee6c13 | node-synthetic | PASS | native parent pin is reversible and does not write existing inline styles |
 | NODE-1826719df6ef | node-synthetic | PASS | source removes persistent toolbar/insertion and declares actual action popup |
-| NODE-35f29c928222 | node-synthetic | PASS | showing sidebar clears hide CSS even while native sidebar is absent, then repins a replacement |
-| NODE-b70163773844 | node-synthetic | PASS | modern native rail follows hover exit, pin/unpin, hiding and DOM replacement without auto clicks |
+| NODE-35f29c928222 | node-synthetic | PASS | split sidebar ignores legacy hide and unpin preferences and repins replacement without hiding CSS |
+| NODE-b70163773844 | node-synthetic | PASS | modern native rail stays expanded at configured width across close, legacy preferences and DOM replacement |
 | NODE-80fdcbe9438c | node-synthetic | PASS | sidebar observer watches native collapse and peek attributes inside the pinned panel |
 | NODE-3adce1dfe480 | node-synthetic | PASS | window creation and repeated clicks use a single native window; no tabs are removed |
 | NODE-ff4d6b9cc9b9 | node-synthetic | PASS | creation failure is retryable and record contains no draft or attachment data |
@@ -419,6 +420,10 @@ Counts: {"PASS":550,"NOT_RUN":13}
 | PROTOTYPE-186245f0ea | unintegrated-prototype | PASS | manual edits back to identical wording remain live; fresh persisted draft is ambiguous next epoch |
 | PROTOTYPE-f58730eb81 | unintegrated-prototype | PASS | atomic proposal preserves source on failed persistence and retries without duplication |
 | PROTOTYPE-77d3b61d24 | unintegrated-prototype | PASS | unstable owner identity is rejected rather than falling back to text or root URL |
+| BRANCH-SPLIT-005 | chromium-local-mv3 | PASS | BRANCH-SPLIT-005 source action safely guides to an existing preparation before a deliberate native branch |
+| BRANCH-SPLIT-006 | chromium-local-mv3 | PASS | BRANCH-SPLIT-006 uncertain message menu preserves the source and guides native branching into preparation |
+| BRANCH-SPLIT-007 | chromium-local-mv3 | PASS | BRANCH-SPLIT-007 existing preparation text and attachment are not overwritten by a source action |
+| BRANCH-SPLIT-008 | chromium-local-mv3 | PASS | BRANCH-SPLIT-008 dismissing the extra-pane warning prevents native branch and preserves the source |
 | EVIDENCE-001 | chromium-local-mv3 | PASS | EVIDENCE-001 traces include new windows and every full context restart |
 | TITLE-SPLIT-004 | chromium-local-mv3 | PASS | TITLE-SPLIT-004 current inline header rename persists without changing other chats or drafts |
 | BRANCH-SPLIT-004 | chromium-local-mv3 | PASS | BRANCH-SPLIT-004 current keyed turns and pointer menus keep the source and select the exact turn |
@@ -452,6 +457,12 @@ Counts: {"PASS":550,"NOT_RUN":13}
 | TITLE-SPLIT-002 | chromium-local-mv3 | PASS | TITLE-SPLIT-002 plain-row tab rename persists to native chat and preserves draft |
 | TITLE-SPLIT-003 | chromium-local-mv3 | PASS | TITLE-SPLIT-003 rejected site save does not become a successful local alias |
 | TITLE-IFRAME-001 | chromium-local-mv3 | PASS | TITLE-IFRAME-001 native plain-row rename works and propagates back to the split title |
+| LEFT-CONTROLS-001 | chromium-local-mv3 | PASS | LEFT-CONTROLS-001 logo-adjacent split return keeps rail order and documents across repeated toggles |
+| LEFT-CONTROLS-002 | chromium-local-mv3 | PASS | LEFT-CONTROLS-002 first-pane icon tooltip is outside scroll clips and supports keyboard focus |
+| LEFT-SIDEBAR-001 | chromium-local-mv3 | PASS | LEFT-SIDEBAR-001 native expanded shell has no extension-induced gap or horizontal scrollbar |
+| LEFT-SIDEBAR-002 | chromium-local-mv3 | PASS | LEFT-SIDEBAR-002 native collapsed shell has no extension-induced gap or horizontal scrollbar |
+| LEFT-SIDEBAR-003 | chromium-local-mv3 | PASS | LEFT-SIDEBAR-003 native hover tooltip is actually visible over the split board |
+| LEFT-SIDEBAR-004 | chromium-local-mv3 | PASS | LEFT-SIDEBAR-004 repeated main transitions retain rail positions and put split beside native logo |
 | MV3-001 | chromium-local-mv3 | PASS | MV3-001 worker termination resumes durable saving and cold reload preserves recovery |
 | MEM-LOCAL-001 | chromium-local-mv3 | PASS | MEM-LOCAL-001 repeated pane collapse and close release loaded frames without cumulative growth |
 | NATIVE-BASE-RENAME | chromium-local-mv3 | PASS | NATIVE-BASE-RENAME identical native UI contract (BASE) |
@@ -535,6 +546,7 @@ Counts: {"PASS":550,"NOT_RUN":13}
 | PANES-UNDO-ATTACHMENT-004 | chromium-local-mv3 | PASS | PANES-UNDO-ATTACHMENT-004 history reuses the exact live document and attachment bytes |
 | PANES-UNDO-ATTACHMENT-005 | chromium-local-mv3 | PASS | PANES-UNDO-ATTACHMENT-005 group reuses the exact live document and attachment bytes |
 | PANES-UNDO-ATTACHMENT-006 | chromium-local-mv3 | PASS | PANES-UNDO-ATTACHMENT-006 group-new-chat reuses the exact live document and attachment bytes |
+| PANE-WARNING-001 | chromium-local-mv3 | PASS | PANE-WARNING-001 saved threshold and OFF control actual additions and retain the custom value |
 | NATIVE-001 | chromium-local-mv3 | PASS | NATIVE-001 extension absent: search, keyboard, menus and composer operate |
 | NATIVE-002 | chromium-local-mv3 | PASS | NATIVE-002 extension installed but disabled: native search remains usable |
 | NATIVE-003 | chromium-local-mv3 | PASS | NATIVE-003 active split: search dialog hit testing, nested dialogs and live draft preservation |
@@ -552,7 +564,19 @@ Counts: {"PASS":550,"NOT_RUN":13}
 | NATIVE-RETURN-003 | chromium-local-mv3 | PASS | NATIVE-RETURN-003 hidden-ancestor route keeps the split return control reachable and preserves the same draft |
 | NATIVE-RETURN-004 | chromium-local-mv3 | PASS | NATIVE-RETURN-004 replace-body route keeps the split return control reachable and preserves the same draft |
 | NATIVE-RETURN-005 | chromium-local-mv3 | PASS | NATIVE-RETURN-005 temporarily-hidden-body route keeps the split return control reachable and preserves the same draft |
+| SIDEBAR-ALWAYS-001 | chromium-local-mv3 | PASS | SIDEBAR-ALWAYS-001 split reveals the native collapsed sidebar without changing source draft or file |
+| SIDEBAR-ALWAYS-002 | chromium-local-mv3 | PASS | SIDEBAR-ALWAYS-002 split reveals the native hidden sidebar without changing source draft or file |
+| SIDEBAR-ALWAYS-003 | chromium-local-mv3 | PASS | SIDEBAR-ALWAYS-003 native and extension close cannot hide split navigation, and main restores native control |
+| SIDEBAR-ALWAYS-004 | chromium-local-mv3 | PASS | SIDEBAR-ALWAYS-004 an unresponsive native opener is attempted at most once per unchanged hidden episode |
+| SIDEBAR-ALWAYS-005 | chromium-local-mv3 | PASS | SIDEBAR-ALWAYS-005 old imported hide and unpin preferences do not hide native navigation in split |
+| SIDEBAR-ALWAYS-006 | chromium-local-mv3 | PASS | SIDEBAR-ALWAYS-006 unavailable native history leaves an honest usable limited list without repeated automatic opening |
+| SIDEBAR-ALWAYS-007 | chromium-local-mv3 | PASS | SIDEBAR-ALWAYS-007 unchanged unavailable native history does not re-click when sidebar DOM temporarily unmounts |
 | SIDEBAR-FLEX-001 | chromium-local-mv3 | PASS | SIDEBAR-FLEX-001 app-shell overflow wrapper remains tall and project home opens in split mode |
+| SIDEBAR-LOCK-001 | chromium-local-mv3 | PASS | SIDEBAR-LOCK-001 ja native opener expands marked collapsed content rather than trusting forced width |
+| SIDEBAR-LOCK-002 | chromium-local-mv3 | PASS | SIDEBAR-LOCK-002 en native opener expands markerless collapsed content rather than trusting forced width |
+| SIDEBAR-LOCK-003 | chromium-local-mv3 | PASS | SIDEBAR-LOCK-003 native Japanese close is disabled for pointer and key dispatch in split and restored in main |
+| SIDEBAR-LOCK-004 | chromium-local-mv3 | PASS | SIDEBAR-LOCK-004 role-button close rejects real Enter and Space while similarly labelled settings stays usable |
+| SIDEBAR-LOCK-005 | chromium-local-mv3 | PASS | SIDEBAR-LOCK-005 reused labelled control and replacement restore correctly without changing initially disabled controls |
 | VISUAL-ja-1280 | chromium-local-mv3 | PASS | VISUAL-ja-1280 header geometry, native actions and keyboard cancellation remain usable |
 | VISUAL-en-800 | chromium-local-mv3 | PASS | VISUAL-en-800 header geometry, native actions and keyboard cancellation remain usable |
 | LIVE-NATIVE | live-chatgpt | NOT_RUN | 拡張なしを基準に、無効・分割有効で検索の開閉、キーボード、結果選択、空結果、プロフィール、プロジェクト、元画面への復帰を確認。ダイアログの視認・クリック・フォーカスを確認。 |

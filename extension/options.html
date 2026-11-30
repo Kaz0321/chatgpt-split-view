@@ -19,7 +19,9 @@
 
     <form id="settings-form">
       <fieldset id="settings-fields" disabled>
-        <legend>表示</legend>
+        <legend>表示と動作</legend>
+        <div class="field check-field"><input id="pane-warning-enabled" type="checkbox"><label for="pane-warning-enabled">タブ追加の警告（OFFで警告なし）</label></div>
+        <div class="field width-field"><label for="pane-warning-threshold">警告を表示し始めるタブ数</label><div class="number-field"><input id="pane-warning-threshold" type="number" min="1" max="200" step="1" required><span>個以上</span></div><p class="help">表示中のタブがこの数以上になる追加操作で確認します。初期値は9個。折りたたみ中のタブも数えます。</p></div>
         <div class="field check-field"><input id="native-pane-width" type="checkbox"><label for="native-pane-width">ChatGPTの標準幅を使う</label></div>
         <div class="field width-field"><label for="pane-width">列幅（標準幅OFF時）</label><div class="number-field"><input id="pane-width" type="number" min="320" max="1400" required><span>px</span><button id="reset-pane-width" type="button">標準に戻す</button></div></div>
         <div class="field check-field"><input id="equalize-columns" type="checkbox"><label for="equalize-columns">表示中の列を等幅にする</label></div>
@@ -33,7 +35,8 @@
           <div class="number-field"><input id="sidebar-width" name="sidebarWidth" type="number" min="180" max="520" step="1" required inputmode="numeric" aria-describedby="sidebar-width-help"><span aria-hidden="true">px</span></div>
           <p id="sidebar-width-help" class="help">180〜520 px。左一覧に確保する幅です。</p>
         </div>
-        <div class="field check-field">
+        <p class="help">分割表示中は、元ページの左の会話履歴を常に表示します。</p>
+        <div class="field check-field" hidden>
           <input id="keep-master-sidebar" name="keepMasterSidebar" type="checkbox" aria-describedby="keep-master-sidebar-help">
           <div><label for="keep-master-sidebar">親画面の履歴を開いた状態に保つ</label><p id="keep-master-sidebar-help" class="help">公式の履歴を開く操作を試みます。開けない場合の代替一覧は、このタブで登録した会話のみです。</p></div>
         </div>

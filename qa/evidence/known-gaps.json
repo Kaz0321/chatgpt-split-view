@@ -1,6 +1,6 @@
 {
-  "runId": "2026-11-29T05-53-14-513Z",
-  "sourceHash": "18a5d7dae34f24114dd21146a7bbb122d5ddbfd1431e74e7799f84e91ca7ac45",
+  "runId": "2026-11-29T16-40-29-885Z",
+  "sourceHash": "1705313591e0d53c60b0cac430467b09c4860c36fe394056dad3ce1fce6e7272",
   "scenarios": [
     {
       "scenario": "pending-clear",
@@ -9,7 +9,7 @@
         "kind": "node-synthetic",
         "writes": 3,
         "durableFile": true,
-        "bytes": 1597,
+        "bytes": 1699,
         "trace": [
           "prior-draft-committed",
           "old-write-blocked",
@@ -100,7 +100,7 @@
         "kind": "node-synthetic",
         "writes": 2,
         "durableFile": true,
-        "bytes": 1755
+        "bytes": 1857
       },
       "after": {
         "phase": "read",

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "runId": "2026-11-29T05-53-14-513Z",
-  "testSuiteHash": "cec539bce28ca3079188f7989ae80863fe6283dceea67a3898f0516cc51ce2d0",
+  "runId": "2026-11-29T16-40-29-885Z",
+  "testSuiteHash": "a89cf39cf70016745434c0bea4872ffc885fea461768e1189d446933e5351831",
   "scope": "Published changelog sections plus discovered unmerged feature branch. Git inclusion is not functional acceptance. No browser installation/version claim.",
   "main": "75e1a50c442d21d292dc46501f8ad2b3148ddef7",
-  "head": "c7b9ea1262957d442449769c1b6401ae68f02da1",
+  "head": "74d35aa7d691d810a4dc79a93d37a1aa9c7481c8",
   "snapshotProof": {
     "sourceTip": "388dfb9eabcf7bd19c550165dfe8ca501b9d0423",
     "publication": "269385eb99e78c12f2f3f48dfc92d47eacecf067",
@@ -449,6 +449,10 @@
       "remaining": "本体クリックから完了までの検査を今回追加",
       "inclusion": "HISTORY_IN_HEAD",
       "browserCaseIds": [
+        "BRANCH-SPLIT-005",
+        "BRANCH-SPLIT-006",
+        "BRANCH-SPLIT-007",
+        "BRANCH-SPLIT-008",
         "BRANCH-SPLIT-004",
         "BRANCH-BASE-001",
         "BRANCH-SPLIT-001",
@@ -456,7 +460,7 @@
         "BRANCH-SPLIT-003"
       ],
       "counts": {
-        "PASS": 114
+        "PASS": 118
       },
       "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
       "caseIds": [
@@ -569,6 +573,10 @@
         "NODE-1c1dbbaf5544",
         "NODE-2c8147b07ac6",
         "NODE-b23ed9e4f339",
+        "BRANCH-SPLIT-005",
+        "BRANCH-SPLIT-006",
+        "BRANCH-SPLIT-007",
+        "BRANCH-SPLIT-008",
         "BRANCH-SPLIT-004",
         "BRANCH-BASE-001",
         "BRANCH-SPLIT-001",
@@ -815,6 +823,10 @@
       "remaining": "仮URLの再起動復元は保証外",
       "inclusion": "INCLUDED_VIA_SNAPSHOT",
       "browserCaseIds": [
+        "BRANCH-SPLIT-005",
+        "BRANCH-SPLIT-006",
+        "BRANCH-SPLIT-007",
+        "BRANCH-SPLIT-008",
         "BRANCH-SPLIT-004",
         "BRANCH-BASE-001",
         "BRANCH-SPLIT-001",
@@ -822,7 +834,7 @@
         "BRANCH-SPLIT-003"
       ],
       "counts": {
-        "PASS": 114
+        "PASS": 118
       },
       "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
       "caseIds": [
@@ -935,6 +947,10 @@
         "NODE-1c1dbbaf5544",
         "NODE-2c8147b07ac6",
         "NODE-b23ed9e4f339",
+        "BRANCH-SPLIT-005",
+        "BRANCH-SPLIT-006",
+        "BRANCH-SPLIT-007",
+        "BRANCH-SPLIT-008",
         "BRANCH-SPLIT-004",
         "BRANCH-BASE-001",
         "BRANCH-SPLIT-001",
@@ -971,6 +987,10 @@
       "remaining": "準備列を分岐完了として数えない",
       "inclusion": "INCLUDED_VIA_SNAPSHOT",
       "browserCaseIds": [
+        "BRANCH-SPLIT-005",
+        "BRANCH-SPLIT-006",
+        "BRANCH-SPLIT-007",
+        "BRANCH-SPLIT-008",
         "BRANCH-SPLIT-004",
         "BRANCH-BASE-001",
         "BRANCH-SPLIT-001",
@@ -978,7 +998,7 @@
         "BRANCH-SPLIT-003"
       ],
       "counts": {
-        "PASS": 102
+        "PASS": 106
       },
       "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
       "caseIds": [
@@ -1079,6 +1099,10 @@
         "NODE-4ba93d62c0ee",
         "NODE-d5a83841fa81",
         "NODE-1ddb465338e5",
+        "BRANCH-SPLIT-005",
+        "BRANCH-SPLIT-006",
+        "BRANCH-SPLIT-007",
+        "BRANCH-SPLIT-008",
         "BRANCH-SPLIT-004",
         "BRANCH-BASE-001",
         "BRANCH-SPLIT-001",
@@ -1773,7 +1797,7 @@
         "MENU-SPLIT-005"
       ],
       "counts": {
-        "PASS": 44
+        "PASS": 45
       },
       "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
       "caseIds": [
@@ -1796,6 +1820,7 @@
         "NODE-ed3ea5939500",
         "NODE-18eb026635cd",
         "NODE-5d525d410ea3",
+        "NODE-a1f99313fbb5",
         "NODE-6c5d0d16769f",
         "NODE-7ec6968729f7",
         "NODE-5932f30f5af8",
@@ -1876,7 +1901,7 @@
       "inclusion": "HISTORY_IN_HEAD",
       "browserCaseIds": [],
       "counts": {
-        "PASS": 36
+        "PASS": 37
       },
       "acceptance": "NOT_ESTABLISHED_BY_ANCESTRY",
       "caseIds": [
@@ -1899,6 +1924,7 @@
         "NODE-ed3ea5939500",
         "NODE-18eb026635cd",
         "NODE-5d525d410ea3",
+        "NODE-a1f99313fbb5",
         "NODE-3c138ee9fcfb",
         "NODE-6f98f4b652fa",
         "NODE-a698146f7fe9",

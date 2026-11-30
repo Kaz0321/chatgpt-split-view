@@ -11,11 +11,11 @@ Node 24、Python 3、lockfileどおりの `npm ci`、固定Playwright 1.65.1のC
 ```powershell
 Set-Location D:/Codex/Projects/Split-View/repository
 $env:PLAYWRIGHT_BROWSERS_PATH='D:/Codex/Projects/Split-View/work/playwright-browsers'
-$env:SV_QA_CONTRACT_APPROVAL='D:/Codex/Projects/Split-View/work/attachment-undo-fix-20261129-01/review/contract-approval.json'
+$env:SV_QA_CONTRACT_APPROVAL='D:/Codex/Projects/Split-View/work/left-pane-layout-20261129/review/always-visible-contract-approval.json'
 npm run qa:ci
 ```
 
-承認ファイルは独立レビューが作成した初回契約用。添付Undo修正に伴う2件の寿命条件変更を含む最新版を上に示す。旧承認ファイルは証拠として保持するが、現在のalias hashとは異なる。hashが変われば使い回せない。通常の実行では信頼する基準commitと比較する。runは候補を専用ディレクトリへ固定し、実際のworkerから読み出したbytesと照合する。loopback用コピーの変更はorigin置換のみで、置換前後の来歴を残す。各profileとQA全体に排他lockを持つ。既存lockを削除する前にPID・所有run・ブラウザ終了を確認する。
+承認ファイルは独立レビューが作成した初回契約用。添付Undo・分岐修正に加え、ユーザー指定の分割中の左履歴常時表示に対応する期待値変更を含む最新版を上に示す。旧承認ファイルは証拠として保持するが、現在のalias hashとは異なる。hashが変われば使い回せない。通常の実行では信頼する基準commitと比較する。runは候補を専用ディレクトリへ固定し、実際のworkerから読み出したbytesと照合する。loopback用コピーの変更はorigin置換のみで、置換前後の来歴を残す。各profileとQA全体に排他lockを持つ。既存lockを削除する前にPID・所有run・ブラウザ終了を確認する。
 
 出力と子プロセスTEMPはプロジェクト配下。D直下・個人profile・全体TEMPを変更しない。`current.json` 不在なら `latest.json` の参照先を確認して「今回の実行状態は未確認」と記録する。不在は成功・未稼働の証明ではない。
 

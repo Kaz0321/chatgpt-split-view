@@ -4,8 +4,8 @@
   const Core = root.CGWWCore || (typeof module !== 'undefined' && module.exports ? require('./core.js') : null);
   const PREF_KEY = 'cgww.v1.preferences';
   const MAX_IMPORT_BYTES = 64 * 1024;
-  const SETTINGS_KEYS = Object.freeze(['sidebarVisible', 'sidebarLocked', 'nativePaneWidth', 'contentPadding', 'sidebarWidth', 'paneWidth', 'keepMasterSidebar', 'interceptSidebar', 'hideFrameSidebar', 'equalizeColumns']);
-  const FIELD_IDS = Object.freeze({ paneWidth:'pane-width', nativePaneWidth:'native-pane-width', equalizeColumns:'equalize-columns', sidebarLocked:'sidebar-locked', contentPadding: 'content-padding', sidebarWidth: 'sidebar-width', keepMasterSidebar: 'keep-master-sidebar', interceptSidebar: 'intercept-sidebar', hideFrameSidebar: 'hide-frame-sidebar' });
+  const SETTINGS_KEYS = Object.freeze(['paneWarningEnabled', 'paneWarningThreshold', 'sidebarVisible', 'sidebarLocked', 'nativePaneWidth', 'contentPadding', 'sidebarWidth', 'paneWidth', 'keepMasterSidebar', 'interceptSidebar', 'hideFrameSidebar', 'equalizeColumns']);
+  const FIELD_IDS = Object.freeze({ paneWarningEnabled:'pane-warning-enabled', paneWarningThreshold:'pane-warning-threshold', paneWidth:'pane-width', nativePaneWidth:'native-pane-width', equalizeColumns:'equalize-columns', sidebarLocked:'sidebar-locked', contentPadding: 'content-padding', sidebarWidth: 'sidebar-width', keepMasterSidebar: 'keep-master-sidebar', interceptSidebar: 'intercept-sidebar', hideFrameSidebar: 'hide-frame-sidebar' });
 
   function makeExport(settings) {
     return { kind: 'ChatGPTWideWorkspaceSettings', schemaVersion: Core.SCHEMA_VERSION, settings: Core.normalizeSettings(settings) };
@@ -78,6 +78,7 @@
 
     function updateButtons() {
       fieldset.disabled = !ready || busy;
+      fields.paneWarningThreshold.disabled = !fields.paneWarningEnabled.checked;
       save.disabled = !ready || busy || !dirty.size;
       discard.disabled = !ready || busy || !dirty.size;
       exportButton.disabled = !ready || busy;
@@ -155,8 +156,11 @@
       const paneWidth=Number(fields.paneWidth.value);if(!fields.paneWidth.value.trim()||!Number.isInteger(paneWidth)||paneWidth<320||paneWidth>1400){setStatus('列幅は320〜1400の整数で入力してください。',true);fields.paneWidth.focus();return;}
       const padding=Number(fields.contentPadding.value);
       if(!fields.contentPadding.value.trim()||!Number.isInteger(padding)||padding<0||padding>12){setStatus('余白は0〜12の整数で入力してください。',true);fields.contentPadding.focus();return;}
+      const threshold=Number(fields.paneWarningThreshold.value);
+      if(fields.paneWarningEnabled.checked&&(!fields.paneWarningThreshold.value.trim()||!Number.isInteger(threshold)||threshold<1||threshold>200)){setStatus('警告を表示するタブ数は1〜200の整数で入力してください。',true);fields.paneWarningThreshold.focus();return;}
       const patch = {};
       for (const key of dirty) patch[key] = typeof Core.DEFAULTS[key] === 'number' ? Number(fields[key].value) : fields[key].checked;
+      if(!fields.paneWarningEnabled.checked)delete patch.paneWarningThreshold;
       busy = true;
       updateButtons();
       setStatus('設定を保存しています…');

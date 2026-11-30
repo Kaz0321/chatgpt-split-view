@@ -25,7 +25,7 @@ function harness(initial = {}) {
   let stored = Core.normalizeSettings(initial);
   const nodes = Object.fromEntries(['settings-form', 'settings-fields', 'status', 'save-settings', 'discard-settings',
     'export-settings', 'import-settings', 'import-file', 'retry-load', 'content-padding', 'reset-content-padding', 'sidebar-width', 'keep-master-sidebar',
-    'pane-width','native-pane-width','equalize-columns','sidebar-locked','reset-pane-width','intercept-sidebar', 'hide-frame-sidebar'].map(id => [id, new Element()]));
+    'pane-warning-enabled','pane-warning-threshold','pane-width','native-pane-width','equalize-columns','sidebar-locked','reset-pane-width','intercept-sidebar', 'hide-frame-sidebar'].map(id => [id, new Element()]));
   const listeners = new Set();
   const state = { writes: [], failGet: false, failSet: false, confirmations: [], confirmResult: true, downloads: [], created: [] };
   const chrome = {
@@ -288,7 +288,7 @@ test('browser script initializes through CGWWCore without CommonJS or inline han
   const vm = require('node:vm');
   const nodes = Object.fromEntries(['settings-form', 'settings-fields', 'status', 'save-settings', 'discard-settings',
     'export-settings', 'import-settings', 'import-file', 'retry-load', 'content-padding', 'reset-content-padding', 'sidebar-width', 'keep-master-sidebar',
-    'pane-width','native-pane-width','equalize-columns','sidebar-locked','reset-pane-width','intercept-sidebar', 'hide-frame-sidebar'].map(id => [id, new Element()]));
+    'pane-warning-enabled','pane-warning-threshold','pane-width','native-pane-width','equalize-columns','sidebar-locked','reset-pane-width','intercept-sidebar', 'hide-frame-sidebar'].map(id => [id, new Element()]));
   const context = vm.createContext({
     CGWWCore: Core, TextEncoder,
     document: { getElementById: id => nodes[id] },
@@ -315,4 +315,18 @@ test('standard width reset can be discarded and saved without changing other pre
  await h.nodes['discard-settings'].emit('click');assert.equal(h.nodes['native-pane-width'].checked,false);assert.equal(h.nodes['pane-width'].value,'480');
  await h.nodes['reset-pane-width'].emit('click');await h.nodes['settings-form'].emit('submit');await settle();
  assert.equal(h.stored.nativePaneWidth,true);assert.equal(h.stored.paneWidth,Core.DEFAULTS.paneWidth);assert.equal(h.stored.sidebarLocked,true);assert.equal(h.stored.sidebarWidth,390);assert.equal(h.stored.equalizeColumns,true);
+});
+
+test('pane warning preferences persist custom thresholds, reject invalid values and allow OFF with an empty field',async()=>{
+ const h=harness();await settle();
+ assert.equal(h.nodes['pane-warning-threshold'].value,'9');
+ h.nodes['pane-warning-threshold'].value='3';await h.nodes['pane-warning-threshold'].emit('input');await h.nodes['settings-form'].emit('submit');
+ assert.equal(h.stored.paneWarningThreshold,3);
+ for(const value of ['','0','201','1.5']){h.nodes['pane-warning-threshold'].value=value;await h.nodes['pane-warning-threshold'].emit('input');const before=h.state.writes.length;await h.nodes['settings-form'].emit('submit');assert.equal(h.state.writes.length,before);}
+ h.nodes['pane-warning-threshold'].value='';await h.nodes['pane-warning-threshold'].emit('input');await h.change('pane-warning-enabled',false);
+ assert.equal(h.nodes['pane-warning-threshold'].disabled,true);await h.nodes['settings-form'].emit('submit');
+ assert.equal(h.stored.paneWarningEnabled,false);assert.equal(h.stored.paneWarningThreshold,3);
+ assert.deepEqual(Options.parseImport(JSON.stringify(Options.makeExport(h.stored))),h.stored);
+ await h.change('pane-warning-enabled',true);assert.equal(h.nodes['pane-warning-threshold'].disabled,false);
+ await h.nodes['settings-form'].emit('submit');assert.equal(h.stored.paneWarningEnabled,true);assert.equal(h.stored.paneWarningThreshold,3);
 });

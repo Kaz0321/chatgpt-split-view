@@ -1,5 +1,5 @@
 # Native UI comparison
-Run: 2026-11-29T05-53-14-513Z
+Run: 2026-11-29T16-40-29-885Z
 Synthetic native UI contracts; not live ChatGPT acceptance. OFF means extension installed with split disabled.
 
 | Operation | No extension | Split OFF | Split ON | Result |

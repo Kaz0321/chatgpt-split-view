@@ -107,7 +107,7 @@ test('original-view round trips preserve iframe references and original drafts',
  const h=harness();h.a.setEnabled(true);const pane=h.a.state().panes[0],frame=h.a.entries().get(pane.id).iframe;frame.draft='unsent fixture';for(let i=0;i<4;i++){h.a.setEnabled(false);h.a.setEnabled(true);}assert.equal(h.a.entries().get(pane.id).iframe,frame);assert.equal(frame.draft,'unsent fixture');assert.equal(h.a.state().panes.length,1);
 });
 test('page overlay works without chrome.tabs or extension popup and offers one-click original/return',()=>{
- const h=harness();h.a.makeOverlay();const u=h.a.ui();assert.equal(u.viewToggle.textContent,'メイン · 分割を開始');u.viewToggle.emit('click');assert.equal(h.a.state().enabled,true);assert.equal(u.viewToggle.textContent,'メイン（元画面）');u.viewToggle.emit('click');assert.equal(h.a.state().enabled,false);assert.equal(u.viewToggle.textContent,'メイン · 分割へ');assert.equal(u.overlay.hidden,true);
+ const h=harness();h.a.makeOverlay();const u=h.a.ui();assert.equal(u.viewToggle.textContent,'分割');u.viewToggle.emit('click');assert.equal(h.a.state().enabled,true);assert.equal(u.viewToggle.textContent,'メイン（元画面）');u.viewToggle.emit('click');assert.equal(h.a.state().enabled,false);assert.equal(u.viewToggle.textContent,'分割');assert.equal(u.overlay.hidden,true);
 });
 test('overlay menu opens/closes repeatedly, restores focus and has no destructive view toggle side effect',()=>{
  const h=harness();h.a.enabled(true);h.a.makeOverlay();const u=h.a.ui();for(let i=0;i<3;i++){u.launcher.emit('click');assert.equal(u.overlayMenu.hidden,false);assert.equal(u.launcher.getAttribute('aria-expanded'),'true');u.menuControls.close.emit('click');assert.equal(u.overlayMenu.hidden,true);assert.equal(h.doc.activeElement,u.launcher);}assert.equal(h.a.state().enabled,true);
@@ -147,8 +147,8 @@ test('direct actions remain outside the closed menu and add exactly one chat fro
  const h=harness();h.a.makeOverlay();const u=h.a.ui();assert.equal(u.overlayMenu.hidden,true);
  assert.equal(u.overlay.children[1],u.launcher);assert.equal(u.overlay.children[2],u.menuControls.sidebarVisible);assert.equal(u.overlay.children[3],u.menuControls.add);assert.equal(u.menuControls.padding,undefined);
  u.menuControls.add.emit('click');assert.equal(h.a.state().panes.length,1);assert.equal(h.a.state().enabled,true);assert.equal(u.overlayMenu.hidden,true);
- u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.sidebarWidth(),0);assert.equal(u.menuControls.sidebarVisible.getAttribute('aria-label'),'左一覧を表示');assert.equal(u.overlayMenu.hidden,true);
- u.menuControls.sidebarVisible.emit('click');assert.equal(u.menuControls.sidebarVisible.getAttribute('aria-label'),'左一覧を隠す');assert.equal(u.overlayMenu.hidden,true);
+ u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.sidebarWidth(),348);assert.equal(u.menuControls.sidebarVisible.getAttribute('aria-label'),'履歴を表示');assert.equal(u.overlayMenu.hidden,true);
+ u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.sidebarWidth(),348);assert.equal(u.menuControls.sidebarVisible.getAttribute('aria-label'),'履歴を表示');assert.equal(u.overlayMenu.hidden,true);
 });
 
 test('native default and full reset use measured outer width while manual width stays independent',()=>{
@@ -162,9 +162,10 @@ test('sidebar drag, bounds and persisted lock prevent accidental width edits',()
  ui.menuControls.sidebarLock.emit('click');h.a.setSidebarWidth(900);assert.equal(h.a.settings().sidebarWidth,520);ui.menuControls.sidebarReset.emit('click');assert.equal(h.a.settings().sidebarWidth,Core.DEFAULTS.sidebarWidth);
 });
 
-test('hidden sidebar releases all width and restores width and lock with all panes parked',()=>{
+test('split sidebar retains its width and lock during display requests with all panes parked',()=>{
  const h=harness();h.a.makeOverlay();h.a.makeSidebarResize();h.a.enabled(true);h.a.init([{id:'park',visible:false,width:450}]);h.a.prefs({sidebarWidth:380,sidebarLocked:true});
- h.a.toggleSidebar();assert.equal(h.a.sidebarWidth(),0);assert.equal(h.a.settings().sidebarWidth,380);assert.equal(h.a.settings().sidebarLocked,true);assert.equal(h.saves.at(-1).settings.sidebarVisible,false);assert.equal(h.a.ui().sidebarHandle.hidden,true);assert.equal(h.a.ui().overlay.hidden,false);
+ const savedCount=h.saves.length;
+ h.a.toggleSidebar();assert.equal(h.a.sidebarWidth(),380);assert.equal(h.a.settings().sidebarWidth,380);assert.equal(h.a.settings().sidebarLocked,true);assert.equal(h.a.settings().sidebarVisible,true);assert.equal(h.saves.length,savedCount);assert.equal(h.a.ui().sidebarHandle.hidden,false);assert.equal(h.a.ui().overlay.hidden,false);
  h.a.toggleSidebar();assert.equal(h.a.sidebarWidth(),380);assert.equal(h.a.settings().sidebarLocked,true);assert.equal(h.a.state().panes.length,1);assert.equal(h.a.state().panes[0].visible,false);
 });
 
@@ -285,7 +286,7 @@ test('return button explicitly accepts pointer events inherited as none from a n
 
 test('rail keeps all four actions direct and gives the board full viewport height',()=>{
  const h=harness();h.a.makeOverlay();h.a.setEnabled(true);let u=h.a.ui();assert.equal(u.panel.style.top,'0px');assert.equal(u.panel.style.left,'388px');
- u.menuControls.sidebarVisible.emit('click');assert.equal(u.panel.style.left,'40px');assert.equal(u.panel.style.top,'0px');
+ u.menuControls.sidebarVisible.emit('click');assert.equal(u.panel.style.left,'388px');assert.equal(u.panel.style.top,'0px');
  u.launcher.emit('click');assert.equal(u.overlayMenu.hidden,false);
  const count=h.a.state().panes.length;u.menuControls.add.emit('click');assert.equal(h.a.state().panes.length,count+1);
  u.viewToggle.emit('click');assert.equal(h.a.state().enabled,false);u.viewToggle.emit('click');assert.equal(h.a.state().enabled,true);assert.equal(u.panel.style.top,'0px');
@@ -318,10 +319,10 @@ test('gear opens extension options directly without changing panes or mode',()=>
  assert.equal(u.overlay.children.indexOf(u.menuControls.sidebarVisible),u.overlay.children.indexOf(u.launcher)+1);
 });
 
-test('hide and restore keep both rail controls usable with the same frame and width',()=>{
+test('repeated history display keeps both rail controls usable with the same frame and width',()=>{
  const h=harness(),p={id:'keep',url:Core.ORIGIN+'/c/thread123',visible:true,width:480};h.a.init([p]);h.a.makeOverlay();h.a.setEnabled(true);const u=h.a.ui(),frame=h.a.entries().get(p.id).iframe;
- for(const width of [360,768,1844]){h.ctx.innerWidth=width;
-  u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.settings().sidebarVisible,false);assert.equal(u.overlay.hidden,false);assert.equal(u.menuControls.sidebarVisible.disabled,false);assert.equal(u.panel.style.left,'40px');
+ for(const [width,expectedLeft] of [[360,'160px'],[768,'388px'],[1844,'388px']]){h.ctx.innerWidth=width;
+  u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.settings().sidebarVisible,true);assert.equal(u.overlay.hidden,false);assert.equal(u.menuControls.sidebarVisible.disabled,false);assert.equal(u.panel.style.left,expectedLeft);assert.equal(h.a.entries().get(p.id).iframe,frame);
   u.launcher.emit('click');assert.equal(u.overlayMenu.hidden,false);u.menuControls.close.emit('click');assert.equal(u.overlayMenu.hidden,true);
   u.menuControls.sidebarVisible.emit('click');assert.equal(h.a.settings().sidebarVisible,true);assert.equal(u.overlay.hidden,false);assert.ok(parseFloat(u.panel.style.left)>40);assert.equal(h.a.entries().get(p.id).iframe,frame);assert.equal(p.width,480);
  }
@@ -427,11 +428,11 @@ test('cancelled drag, foreign files/links, self-drop and mismatched ids never re
  assert.equal(a.restoreButton.draggable,undefined);assert.equal(a.foldedCloseButton.draggable,undefined);assert.equal(a.spine.draggable,undefined);
 });
 
-test('sidebar boundary follows the board through widths, hiding and locking without intercepting input',()=>{
+test('sidebar boundary follows the board through widths, display requests and locking without intercepting input',()=>{
  assert.match(source,/\.board::before\{[^}]*left:0;top:0;bottom:0;width:1px;[^}]*pointer-events:none/);
  const h=harness();h.a.makeOverlay();h.a.setEnabled(true);
  for(const width of [180,340,520]){h.a.setSidebarWidth(width);assert.equal(h.a.ui().panel.style.left,`${40+width}px`);h.a.ui().menuControls.sidebarLock.emit('click');assert.equal(h.a.ui().panel.style.left,`${40+width}px`);h.a.ui().menuControls.sidebarLock.emit('click');}
- h.a.toggleSidebar();assert.equal(h.a.ui().panel.style.left,'40px');h.a.toggleSidebar();assert.equal(h.a.ui().panel.style.left,'560px');h.a.setEnabled(false);assert.equal(h.a.ui().panel.hidden,true);
+ h.a.toggleSidebar();assert.equal(h.a.ui().panel.style.left,'560px');h.a.toggleSidebar();assert.equal(h.a.ui().panel.style.left,'560px');h.a.setEnabled(false);assert.equal(h.a.ui().panel.hidden,true);
 });
 
 test('main identifies only the parent page, not an active pane or duplicate new-chat URLs',()=>{
@@ -439,7 +440,7 @@ test('main identifies only the parent page, not an active pane or duplicate new-
  h.a.init(panes);h.a.enabled(true);for(const p of panes)h.a.realRender(p);h.a.makeOverlay();const u=h.a.ui(),frames=panes.map(p=>h.a.entries().get(p.id).iframe);
  assert.equal(u.menuControls.mainEntry.textContent,'メイン（元画面）を表示');
  for(const p of panes){h.a.state().activeId=p.id;h.a.syncOverlay();h.a.setPaneFolded(p,true);const e=h.a.entries().get(p.id);assert.match(e.root.getAttribute('aria-label'),/^分割タブ/);assert.match(e.spine.getAttribute('aria-label'),/^分割タブ:/);assert.equal(e.root.getAttribute('aria-label').includes('メイン'),false);e.restoreButton.emit('click');}
- for(let i=0;i<3;i++){u.menuControls.mainEntry.emit('click');assert.equal(h.a.state().enabled,false);assert.equal(u.viewToggle.textContent,'メイン · 分割へ');assert.match(u.viewToggle.getAttribute('aria-label'),/^メインチャット表示中/);u.viewToggle.emit('click');assert.equal(h.a.state().enabled,true);assert.equal(u.viewToggle.textContent,'メイン（元画面）');}
+ for(let i=0;i<3;i++){u.menuControls.mainEntry.emit('click');assert.equal(h.a.state().enabled,false);assert.equal(u.viewToggle.textContent,'分割');assert.match(u.viewToggle.getAttribute('aria-label'),/^メインチャット表示中/);u.viewToggle.emit('click');assert.equal(h.a.state().enabled,true);assert.equal(u.viewToggle.textContent,'メイン（元画面）');}
  panes.forEach((p,i)=>{assert.equal(h.a.entries().get(p.id).iframe,frames[i]);assert.equal(p.draft,'keep '+p.id);});
  assert.match(source,/overlay-view::after\{content:'メイン';font:9px\/10px system-ui/);assert.match(source,/overlay-view\{display:flex;flex-direction:column;align-items:center;justify-content:center/);
  for(const width of [360,900,1844]){h.ctx.innerWidth=width;h.a.placeOverlay();assert.equal(u.overlay.style.width,'40px');assert.equal(u.overlay.children.indexOf(u.menuControls.foldAll),u.overlay.children.indexOf(u.menuControls.add)+1);}
@@ -500,8 +501,8 @@ test('unarmed or cancelled navigation is never treated as branch; authentication
  frame.contentWindow.location.href=pending.branchOrigin;h.a.handleBranchClick(branchEvent(),pending);frame.contentWindow.location.href='https://auth.openai.com/';h.a.checkBranchLocation(pending);
  frame.contentWindow.location.href=Core.ORIGIN+'/c/branched123';h.a.checkBranchLocation(pending);assert.ok(pending.branchSource);
 });
-test('unidentified native branch stays native, roots rejected, source navigation not overwritten',()=>{
- const {h,p,pending,frame,original}=branchFixture(),e=branchEvent();assert.equal(h.a.handleBranchClick(e,p),false);assert.equal(e.prevented,undefined);assert.equal(h.a.state().panes.length,2);
+test('unidentified native branch is blocked in source and guided to preparation; source navigation is not overwritten',()=>{
+ const {h,p,pending,frame,original}=branchFixture(),e=branchEvent();assert.equal(h.a.handleBranchClick(e,p),true);assert.equal(e.prevented,true);assert.equal(h.a.state().panes.length,2);
  assert.equal(h.a.prepareBranch({id:'draft',url:Core.ORIGIN+'/',newChat:true}),undefined);
  h.a.handleBranchClick(branchEvent(),pending);original.contentWindow.location.href=Core.ORIGIN+'/c/different123';frame.contentWindow.location.href=Core.ORIGIN+'/c/branched123';frame.contentDocument=nativeBranchEvidence(frame.contentWindow.location.href,pending.branchOrigin);h.a.checkBranchLocation(pending);assert.ok(pending.branchSource);
 });
@@ -668,10 +669,10 @@ test('verified attribution still refuses source navigation or source removal',()
  }
 });
 
-test('unidentified branch leaf is not swallowed while preparation action stays native and armed',()=>{
+test('unidentified branch leaf is blocked in source while preparation action stays native and armed',()=>{
  const {h,p,pending,frame,original}=branchFixture();
  assert.equal(Core.isBranchLabel('会話を分岐する'),false);assert.equal(h.a.handleBranchClick(branchEvent('会話を分岐する'),p),false);assert.equal(Core.isBranchLabel('会話を分岐する設定'),false);
- const sourceEvent=branchEvent('新しいチャットに分岐');assert.equal(h.a.handleBranchClick(sourceEvent,p),false);assert.equal(sourceEvent.prevented,undefined);
+ const sourceEvent=branchEvent('新しいチャットに分岐');assert.equal(h.a.handleBranchClick(sourceEvent,p),true);assert.equal(sourceEvent.prevented,true);
  const prepEvent=branchEvent('新しいチャットに分岐');assert.equal(h.a.handleBranchClick(prepEvent,pending),false);assert.equal(prepEvent.prevented,undefined);
  frame.contentWindow.location.href=Core.ORIGIN+'/c/branched123';frame.contentDocument=nativeBranchEvidence(frame.contentWindow.location.href,pending.branchOrigin);h.a.checkBranchLocation(pending);
  assert.equal(pending.url,Core.ORIGIN+'/c/branched123');assert.equal(pending.branchSource,undefined);assert.equal(original.contentWindow.location.href,p.url);
