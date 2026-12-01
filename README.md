@@ -2,7 +2,7 @@
 
 ChatGPTの会話を横に並べるChrome拡張です。OpenAIの公式製品ではありません。
 
-**1.0.19 ＋ main反映済み修正** · [更新履歴](docs/changelog.md) · [詳しい使い方](docs/usage.md)
+**1.0.20** · [更新履歴](docs/changelog.md) · [詳しい使い方](docs/usage.md)
 
 ## 左ペインを使う
 
