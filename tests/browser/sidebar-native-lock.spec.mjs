@@ -75,3 +75,21 @@ test('SIDEBAR-LOCK-005 reused labelled control and replacement restore correctly
   expect(await f.page.evaluate(()=>({disabled:window.reviewPreviousClose.disabled,aria:window.reviewPreviousClose.getAttribute('aria-disabled')}))).toEqual({disabled:false,aria:'false'});await f.page.evaluate(()=>window.reviewSidebarSet(false));await close.click();expect((await state(f.page)).readable).toBe(false);expect(await retained(frame)).toEqual(original);
  }finally{await f.close();}
 });
+
+
+for(const replaced of [false,true])test(`SIDEBAR-LOCK-00${replaced?7:6} initially closed header toggle restores after hidden split${replaced?' and native replacement':''}`,async({},info)=>{
+ const f=await fixture(info,{site:'interactions',startPath:'/c/fixture001'});try{
+  await nativeSidebar(f.page,{singleToggle:true,collapsed:true});
+  const frame=await split(f.page);await seed(frame);
+  await expect(f.page.locator('#review-native-content')).toBeVisible();
+  if(replaced)await f.page.evaluate(()=>{const old=document.querySelector('#review-native-close'),next=old.cloneNode(true);next.disabled=false;next.setAttribute('aria-disabled','false');window.reviewBindClose(next);old.replaceWith(next);});
+  await f.page.locator('#cgww-host .overlay-sidebar').click();
+  await expect(f.page.locator('aside').first()).toBeHidden();
+  await f.page.getByRole('button',{name:'メインチャット（元画面）を表示',exact:true}).click();
+  await expect(f.page.locator('#review-native-content')).toBeHidden();
+  await expect(f.page.locator('#review-native-close')).toBeEnabled();
+  expect(await retained(frame)).toEqual(original);
+  await f.page.locator('#review-native-close').click();
+  await expect(f.page.locator('#review-native-content')).toBeVisible();
+ }finally{await f.close();}
+});

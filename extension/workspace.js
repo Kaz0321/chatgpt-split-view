@@ -31,6 +31,8 @@
   let nativeMenuObserver=null,nativeMenuFrame=null,nativeMenuStyle=null;
   const nativeMenuMarks=new Map();
   const nativeCloseLocks=new Map();
+  let sidebarOpenedForSplit=null,sidebarInitiallyClosed=false;
+  let extensionStopped=false,titleSyncTimer=null;
   let nativeModalOpen=false,nativePageRoute=null;
   const ACTION_MENU='[role="menu"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [data-radix-menu-content], [aria-haspopup="menu"], [aria-haspopup="true"], [role="dialog"], [role="alertdialog"], [role="listbox"], [role="option"], [aria-haspopup="dialog"], [aria-haspopup="listbox"], dialog';
   let originalMaxWidth = 1400; // outer pane cap, not the text/content cap
@@ -96,7 +98,7 @@
 
   function refreshContentLayout() {
     contentLayoutTimer=null;
-    if(!Layout)return;
+    if(extensionStopped||!Layout)return;
     const native=Layout.inspect(document,{compact:true,gutter:settings.contentPadding});
     const nativeContentMax=native.detected&&native.columns?.length?Math.max(...native.columns.map(c=>c.contentMax)):undefined;
     const caps=native.detected?[native.outerMax]:[];let unknownFrame=false;
@@ -125,7 +127,7 @@
   }
 
   function scheduleContentLayout() {
-    if(!Layout||contentLayoutTimer!==null)return;
+    if(extensionStopped||!Layout||contentLayoutTimer!==null)return;
     contentLayoutTimer=setTimeout(refreshContentLayout,100);
   }
 
@@ -248,7 +250,17 @@
     const opener=findNativeOpener();
     // One automatic attempt per visible opener episode. No polling/double clicks.
     if(!opener||(!userInitiated&&pendingOpener))return false;
-    pendingOpener=opener;opener.click();return true;
+    pendingOpener=opener;
+    if(sidebarInitiallyClosed&&!sidebarOpenedForSplit&&pinnedMaster)sidebarOpenedForSplit={node:pinnedMaster,opener};
+    opener.click();return true;
+  }
+
+  function restoreSidebarBeforeSplit() {
+    const opened=sidebarOpenedForSplit;sidebarOpenedForSplit=null;
+    if(!opened?.node.isConnected||!measureNativeSidebar())return;
+    const controls=nativeSidebarControls(false).filter(el=>!el.disabled);
+    const close=controls.find(el=>el===opened.opener||opened.node.contains(el))||(controls.length===1?controls[0]:null);
+    close?.click();
   }
 
   function scheduleMasterSidebar() {
@@ -749,15 +761,7 @@
     overlayMenu.hidden=true;launcher.setAttribute('aria-expanded','false');if(restoreFocus)launcher.focus();placeOverlay();
   }
 
-  let returnHost=null,returnRoot=null,returnObserver=null,returnToolbar=null;
-  function useReturnToolbar(row) {
-    if(returnToolbar?.node===row)return;
-    if(returnToolbar){for(const [key,value,priority] of returnToolbar.saved)returnToolbar.node.style.setProperty(key,value,priority);returnToolbar=null;}
-    if(!row)return;
-    const values={'flex-wrap':'wrap',height:'auto','min-height':getComputedStyle(row).height,'row-gap':'4px'};
-    returnToolbar={node:row,saved:Object.keys(values).map(key=>[key,row.style.getPropertyValue(key),row.style.getPropertyPriority(key)])};
-    for(const [key,value] of Object.entries(values))row.style.setProperty(key,value);
-  }
+  let returnHost=null,returnRoot=null,returnObserver=null;
   function returnTargetVisible(element) {
     if(!element)return false;
     const rect=element.getBoundingClientRect();
@@ -782,7 +786,16 @@
     });
     if(wordmark){
       const svg=wordmark.parentElement,row=svg.closest('[class~="h-toolbar"]');
-      if(row){let brand=svg;while(brand.parentElement!==row)brand=brand.parentElement;return {header:row,target:row,after:brand,toolbar:row};}
+      if(row){
+        let brand=svg;while(brand.parentElement!==row)brand=brand.parentElement;
+        const children=Array.from(row.children).filter(node=>node!==returnHost);
+        const css=getComputedStyle(row),gap=parseFloat(css.columnGap)||0;
+        const used=children.reduce((sum,node)=>sum+node.getBoundingClientRect().width,0)+gap*Math.max(0,children.length-1);
+        const available=row.clientWidth-(parseFloat(css.paddingLeft)||0)-(parseFloat(css.paddingRight)||0)-used;
+        // Reserve only our own button's space. Never rewrite the native row.
+        if(available<46)return {header:row,target:row.parentElement,after:row,below:true};
+        return {header:row,target:row,after:brand};
+      }
       return {header:svg.parentElement,target:svg.parentElement,after:svg};
     }
     const logos=Array.from(document.querySelectorAll('[data-testid="chatgpt-logo"], [data-testid="logo"], a[href="/"], a[href="https://chatgpt.com/"], [aria-label="ChatGPT"]')).map(node=>node.closest('a,button')||node);
@@ -805,7 +818,7 @@
     return {header,inset,target:header||Array.from(document.querySelectorAll('main')).find(returnTargetVisible)||document.body};
   }
   function mountReturnButton() {
-    if(!viewToggle||!document.body)return;
+    if(extensionStopped||!viewToggle||!document.body)return;
     if(!returnHost){
       returnHost=document.createElement('span');returnHost.id='cgww-return';
       returnHost.style.cssText='display:inline-flex;flex:0 0 auto;align-self:center;position:static;max-width:100%;vertical-align:middle';
@@ -823,12 +836,12 @@
       returnObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden','inert','aria-hidden','open','aria-modal']});
     }
     returnHost.hidden=state.enabled;returnHost.style.display=state.enabled?'none':'inline-flex';
-    if(state.enabled){useReturnToolbar(null);if(viewToggle.parentElement!==overlay)overlay.insertBefore(viewToggle,saveBadge);return;}
+    if(state.enabled){if(viewToggle.parentElement!==overlay)overlay.insertBefore(viewToggle,saveBadge);return;}
     const next=returnMountTarget();if(!next)return;
     const {header,target,after}=next;
-    useReturnToolbar(next.toolbar||null);
+    returnHost.style.display=next.below?'flex':'inline-flex';returnHost.style.width=next.below?'fit-content':'auto';
     returnHost.style.position=header?'static':'sticky';returnHost.style.top='0px';returnHost.style.zIndex=header?'auto':'1';returnHost.style.pointerEvents='auto';
-    returnHost.style.marginLeft=after?'6px':`${next.inset||0}px`;returnHost.style.marginRight=next.toolbar||!after?'auto':'0px';returnHost.style.order=after?'0':'-1';
+    returnHost.style.marginLeft=after&&!next.below?'6px':`${next.inset||0}px`;returnHost.style.marginRight=!after||next.below?'auto':'0px';returnHost.style.order=after?'0':'-1';
     // Use native flow, never a fixed overlay or viewport-height offset.
     if(returnHost.parentElement!==target||(after&&returnHost.previousElementSibling!==after)){if(after)target.insertBefore(returnHost,after.nextSibling);else target.insertBefore(returnHost,target.firstChild);}
     if(viewToggle.parentNode!==returnRoot)returnRoot.appendChild(viewToggle);
@@ -1165,7 +1178,9 @@
   }
 
   function setEnabled(enabled, restoring=false) {
+    if(extensionStopped)return;
     hideControlTooltip();
+    if(enabled&&(!state.enabled||!masterObserver)){sidebarInitiallyClosed=!!findNativeOpener()&&!measureNativeSidebar();sidebarOpenedForSplit=null;}
     state.enabled = Boolean(enabled);
     panel.hidden = !state.enabled;
     updateGeometry();
@@ -1178,7 +1193,7 @@
     if (state.enabled) {
       for (const p of state.panes) if (p.visible) renderPane(p);
       startMasterWatch();ensureMasterSidebar();startNativeMenuWatch();
-    } else {stopNativeMenuWatch();stopMasterWatch();}
+    } else {stopNativeMenuWatch();stopMasterWatch();restoreSidebarBeforeSplit();}
     applyColumnWidths(); syncOverlay(); safeSave();
   }
 
@@ -2028,7 +2043,7 @@
     for(const key of conflicts)values.delete(key);return values;
   }
   function syncNativeTitles(){
-    if(!initialized)return;
+    if(extensionStopped||!initialized)return;
     for(const p of [...state.panes])if(p.branchSource)checkBranchLocation(p);
     nativeTitles.observe(document,readNativeTitles(document),true);
     for(const p of state.panes){
@@ -2047,6 +2062,24 @@
       if(entry?.iframe)entry.iframe.title=`ChatGPT: ${p.title}`;
     }
     if(changed){applyColumnWidths();syncOverlay();safeSave();}
+  }
+
+  function stopInvalidatedExtension() {
+    if(extensionStopped)return;
+    extensionStopped=true;state.enabled=false;
+    clearInterval(titleSyncTimer);clearTimeout(contentLayoutTimer);contentLayoutTimer=null;
+    returnObserver?.disconnect();returnObserver=null;geometryObserver?.disconnect();contentLayoutObserver?.disconnect();
+    hideControlTooltip();stopNativeMenuWatch();stopMasterWatch();restoreSidebarBeforeSplit();
+    if(panel)panel.hidden=true;if(overlay)overlay.hidden=true;if(overlayMenu)overlayMenu.hidden=true;
+    if(sidebarHandle)sidebarHandle.hidden=true;
+    returnHost?.remove();
+    // Retain hidden iframe documents: disabling must not discard live drafts/files.
+    if(host)host.style.setProperty('display','none','important');
+  }
+
+  function checkExtensionContext() {
+    try{if(chrome.runtime?.id){syncNativeTitles();return;}}catch{/* Chrome invalidated this isolated world. */}
+    stopInvalidatedExtension();
   }
 
   async function initialize() {
@@ -2086,7 +2119,7 @@
     if (state.enabled) setEnabled(true,true);
     initializing=false;initialized=true;
     syncNativeTitles();
-    window.setInterval(syncNativeTitles,1500);
+    titleSyncTimer=window.setInterval(checkExtensionContext,1500);
     if(state.panes.length||closedPanes.length)safeSave();
     if(loadError)setStatus('ブラウザ再起動用の保存を開始できませんでした。このタブ内の復元のみ利用できます。',true);
     // Register only a capture listener. Disabled state leaves all ChatGPT links untouched.

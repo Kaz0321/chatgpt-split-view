@@ -100,3 +100,20 @@ test('SIDEBAR-ALWAYS-007 unchanged unavailable native history does not re-click 
   const state=await visible(f.page);record(info,'dom-gap',{initial,state});expect(state.events.open).toBeLessThanOrEqual(1);expect(await retained(frame)).toEqual(preserved);
  }finally{await f.close();}
 });
+
+
+test('SIDEBAR-ALWAYS-008 returning to main restores a sidebar opened only for split',async({},info)=>{
+ const f=await fixture(info,{site:'interactions',startPath:'/c/fixture001'});try{
+  await sidebar(f.page,{collapsed:true});
+  const frame=await split(f.page);await seed(frame);const original=await retained(frame);
+  await expect(f.page.locator('#app-shell-sidebar')).toHaveAttribute('data-app-shell-sidebar-open','true');
+  await f.page.locator('#cgww-host .overlay-sidebar').click();
+  await expect(f.page.locator('#app-shell-sidebar')).toBeHidden();
+  await f.page.getByRole('button',{name:'メインチャット（元画面）を表示',exact:true}).click();
+  await expect(f.page.locator('#app-shell-sidebar')).toHaveAttribute('data-app-shell-sidebar-open','false');
+  expect(await retained(frame)).toEqual(original);
+  await expect(f.page.locator('#cgww-master-pin')).toHaveCount(0);
+  await expect(f.page.locator('[data-cgww-master-sidebar]')).toHaveCount(0);
+  await expect(f.page.locator('#review-native-close')).toBeEnabled();
+ }finally{await f.close();}
+});

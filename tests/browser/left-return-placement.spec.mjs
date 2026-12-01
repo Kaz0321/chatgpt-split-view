@@ -20,8 +20,9 @@ async function leftAndUsable(page){
  const back=page.locator('#cgww-return button');await expect(back).toBeVisible();
  await expect.poll(async()=>{
   const logo=await page.locator('#site-brand svg').boundingBox(),b=await back.boundingBox(),actions=await page.locator('#site-actions').boundingBox(),row=await page.locator('#site-toolbar').boundingBox();
-  return !!logo&&!!b&&!!actions&&!!row&&b.x>=logo.x+logo.width&&
-   (b.x+b.width<=actions.x||b.y+b.height<=actions.y)&&Math.abs((b.y+b.height/2)-(logo.y+logo.height/2))<4&&
+  const beside=!!b&&!!logo&&!!actions&&b.x>=logo.x+logo.width&&b.x+b.width<=actions.x&&Math.abs((b.y+b.height/2)-(logo.y+logo.height/2))<4;
+  const below=!!b&&!!row&&b.y>=row.y+row.height&&Math.abs(b.x-row.x)<2;
+  return !!logo&&!!b&&!!actions&&!!row&&(beside||below)&&
    actions.x+actions.width<=row.x+row.width&&actions.y+actions.height<=row.y+row.height&&b.x+b.width<=row.x+row.width;
  }).toBe(true);
  for(const name of ['検索','通知','閉じる']){
@@ -39,6 +40,7 @@ test('LEFT-RETURN-001 wordmark gap preserves native search notification and clos
   for(const width of [260,200,260]){
    await f.page.getByRole('button',{name:'メインチャット（元画面）を表示',exact:true}).click();
    await toolbar(f.page,width);await leftAndUsable(f.page);
+   expect(await f.page.locator('#site-toolbar').evaluate(row=>[row.style.flexWrap,row.style.height,row.style.minHeight,row.style.rowGap])).toEqual(['','44px','','']);
    await f.page.locator('#cgww-return button').click();
    expect(await f.page.locator('#site-toolbar').evaluate(row=>['flex-wrap','height','min-height','row-gap'].map(key=>[row.style.getPropertyValue(key),row.style.getPropertyPriority(key)]))).toEqual([['',''],['44px',''],['',''],['','']]);
    expect(await editor.evaluate(e=>e.isConnected)).toBe(true);await expect(frame.locator('#prompt-textarea')).toHaveText('Keep unsent text');

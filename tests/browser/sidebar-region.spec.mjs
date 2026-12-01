@@ -51,3 +51,31 @@ test('SIDEBAR-REGION-002 missing native sidebar never creates a substitute and n
   expect(await editor.evaluate(e=>e.isConnected)).toBe(true);await expect(frame.locator('#prompt-textarea')).toHaveText('Preserve native-only draft');
  }finally{await f.close();}
 });
+
+
+test('SIDEBAR-REGION-003 disabling the extension in Chrome restores a hidden native sidebar without reloading drafts',async({},info)=>{
+ const f=await fixture(info);try{
+  await f.page.locator('#prompt-textarea').fill('Keep native draft');
+  const nativeEditor=await f.page.locator('#prompt-textarea').elementHandle();
+  const frame=await split(f.page);await frame.locator('#prompt-textarea').fill('Keep split draft');
+  const splitEditor=await frame.locator('#prompt-textarea').elementHandle();
+  await f.page.locator('#cgww-host .overlay-sidebar').click();
+  await expect(f.page.locator('aside').first()).toBeHidden();
+  const id=await (await f.worker()).evaluate(()=>chrome.runtime.id);
+  const manager=await f.context.newPage();await manager.goto('chrome://extensions/');
+  const toggle=manager.locator(`extensions-item[id="${id}"]`).locator('#enableToggle');
+  await expect(toggle).toBeVisible();await toggle.click();
+  await expect(toggle).not.toHaveAttribute('checked','');
+  await f.page.bringToFront();
+  await expect(f.page.locator('aside').first()).toBeVisible();
+  await expect(f.page.locator('#cgww-master-pin')).toHaveCount(0);
+  await expect(f.page.locator('#cgww-return')).toHaveCount(0);
+  expect(await nativeEditor.evaluate(e=>e.isConnected)).toBe(true);
+  await expect(f.page.locator('#prompt-textarea')).toHaveText('Keep native draft');
+  expect(await splitEditor.evaluate(e=>e.isConnected&&e.textContent==='Keep split draft')).toBe(true);
+  await f.page.setViewportSize({width:1000,height:800});
+  await f.page.locator('#search-open').click();await expect(f.page.getByRole('dialog')).toBeVisible();
+  await expect(f.page.locator('#cgww-return')).toHaveCount(0);
+  await expect(f.page.locator('#cgww-host')).toBeHidden();
+ }finally{await f.close();}
+});
