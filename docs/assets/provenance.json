@@ -4,7 +4,6 @@
   "captureCase": "DOC-IMAGES",
   "scope": "Real MV3 extension on a synthetic loopback fixture. Element/viewport screenshots; no private live-site data.",
   "images": {
-    "fallback-return.png": "911252a0f550204f6db45aa5e4c7c77037d82571e0838bb46d332cecedeaa79d",
     "icons/add.png": "7c255a0fc16480bf0f8c80a541040472b3b6cbbde617f2e188e8b8cfc18ec824",
     "icons/branch.png": "be734b713fcc69577d0ade4173a3b14282b8158c35355ebc6530d2bd1f65ca96",
     "icons/close.png": "3d939435da8a0f16dac13ae2f2ab7d0aff3047f068b4df5432965d19a1a41f21",
@@ -21,9 +20,6 @@
     "icons/sidebar.png": "6cd237a51cf1c3e430a640391056d5488120e99cefdde8e1c0646d5e354db5e9",
     "icons/tabs.png": "83b377bf79326fa95a99bf6c6a87a5fc11e9713f7f510df0463a8c0ce8a76086",
     "icons/wide.png": "e3869349caca6342f98cd839316a3bb18aeae1e88365ebfe88253726838068ec",
-    "left-menu.png": "6b6fd7707224be99c4965ccd272a80d124b3b50df483289339a1dd1d2189f4ac",
-    "sidebar-hidden.png": "28cc7eb337143e6e45b0f0c16062224b2d4cf1672f95bf4eed33f83fb90f19e4",
-    "sidebar-visible.png": "9d4d07db760b5dc7474b6d2d8c32e649a700f658aeeb4e9394d2b29f99355be9",
     "tab-toolbar.png": "73eb9fbc28c6d58ba0104b02146e8c922ca5521605c1feee2c28f716b2caaeef"
   }
 }

@@ -25,7 +25,7 @@
   let draggedPaneId=null, statusTimer=null;
   let overlay, overlayMenu, viewToggle, menuControls, overlayPosition=null;
   let sidebarHandle,sidebarRegionHidden=false;
-  let fallbackDock, fallbackList, equalButton, maxWidthNote, nativeSidebarCheck;
+  let equalButton, maxWidthNote, nativeSidebarCheck;
   let geometryObserver = null;
   let masterObserver=null,masterFrame=null,masterStyle=null,pinnedMaster=null,pendingOpener=null,masterSidebarHidden=false;
   let nativeMenuObserver=null,nativeMenuFrame=null,nativeMenuStyle=null;
@@ -383,27 +383,6 @@
     nativeModalOpen=false;nativePageRoute=null;host?.removeAttribute('data-cgww-native-modal');
   }
 
-  function updateFallbackDock() {
-    if (!fallbackDock) return;
-    const needsFallback = state.enabled && !sidebarRegionHidden && !measureNativeSidebar();
-    fallbackDock.hidden = !needsFallback;
-    if (!needsFallback || !fallbackList) return;
-    const signature=JSON.stringify(state.panes.map(p=>[p.id,p.title,p.visible]));
-    if(fallbackList.dataset.signature===signature)return;
-    fallbackList.dataset.signature=signature;fallbackList.replaceChildren();
-    const registered = state.panes.filter(p => p.url && p.visible);
-    if (!registered.length) fallbackList.appendChild(create('p', 'dock-empty', 'まず会話URLを追加してください。'));
-    for (const pane of registered) {
-      const item = button(pane.title, 'このチャット列を表示', () => {
-        pane.visible = true;
-        state.activeId = pane.id;
-        renderPane(pane); markActive(); applyColumnWidths(); safeSave(); updateFallbackDock();
-      }, 'dock-item');
-      if (pane.id === state.activeId) item.classList.add('selected');
-      fallbackList.appendChild(item);
-    }
-  }
-
   function tagEmbeddedNavigation(frame) {
     if (!settings.hideFrameSidebar || frame._cgwwClosed) return;
     try {
@@ -442,10 +421,10 @@
   function ensureMasterSidebar(userInitiated=false) {
     lockNativeSidebarClose();
     if(nativeModalOpen){releaseMasterSidebar(false);return;}
-    if(!state.enabled){releaseMasterSidebar();updateFallbackDock();return;}
+    if(!state.enabled){releaseMasterSidebar();return;}
     pinMasterSidebar();
     if(!sidebarRegionHidden){if(!measureNativeSidebar())tryExpandNativeSidebar(userInitiated);else pendingOpener=null;}
-    updateGeometry();updateFallbackDock();
+    updateGeometry();
   }
 
   function syncSplitPane(pane,doc,route) {
@@ -604,7 +583,7 @@
     }
     const selected=plans[Core.restoredActiveIndex(snapshot,incoming)]?.pane;
     if(selected)state.activeId=selected.id;
-    syncPaneOrder();applyColumnWidths();markActive();syncOverlay();updateFallbackDock();safeSave();
+    syncPaneOrder();applyColumnWidths();markActive();syncOverlay();safeSave();
     return plans;
   }
 
@@ -733,7 +712,7 @@
       .pane-branch{font-size:0!important}.pane-branch::before{content:"";display:inline-block;width:16px;height:16px;background:currentColor;mask-position:center;mask-repeat:no-repeat;mask-size:contain;mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203v12M18%209a9%209%200%200%201-9%209%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2218%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%226%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E")}
       .overlay-sidebar[aria-pressed=false]::before{transform:scaleX(-1)}.pane-link,.pane-more{font-size:0!important}.pane-link::before,.pane-more::before{display:inline-block;width:16px;height:16px;background:currentColor;mask-size:contain;mask-repeat:no-repeat}.overlay-options{flex-shrink:0}
       .board{position:fixed;inset:0 0 0 auto;z-index:2147483645;display:flex;flex-direction:column;background:#e9eef4;color:#1c3048;font:12px system-ui;pointer-events:auto}
-      .board[hidden],.launcher[hidden],.dock[hidden],.pane[hidden],.hintbar[hidden]{display:none!important}
+      .board[hidden],.launcher[hidden],.pane[hidden],.hintbar[hidden]{display:none!important}
       .board::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:#879bb3;z-index:4;pointer-events:none}
       .scroller{flex:1;min-height:0;display:flex;gap:4px;padding:4px;overflow-x:auto;overflow-y:hidden;background:#dfe6ef;scroll-snap-type:x proximity}
       .pane{position:relative;flex:none;min-width:320px;display:flex;flex-direction:column;height:100%;border:1px solid #aebdcd;border-radius:8px;overflow:hidden;background:#fff;scroll-snap-align:start}
@@ -750,16 +729,9 @@
       .branch-notice{padding:8px 12px;background:#fff4d6;color:#654b12;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.branch-notice[hidden]{display:none}.pane-main{position:relative;flex:1;min-height:0;background:#fff}iframe{display:block;width:100%;height:100%;border:0;background:#fff}.empty{padding:24px 15px;line-height:1.8;color:#62748a;text-align:center}
       .resize{position:absolute;right:0;top:32px;bottom:0;width:5px;cursor:ew-resize;background:transparent;z-index:1}.resize:hover{background:#4c91df88}
       .hintbar{position:absolute;bottom:10px;left:10px;right:10px;z-index:4;padding:7px 10px;border:1px solid #c4d3e2;border-radius:7px;background:#f8fbffff;pointer-events:none;font-size:11px;color:#45617d}.flash.warning{color:#a94f29}
-      .dock{pointer-events:auto;position:fixed;inset:0 auto 0 0;width:276px;z-index:2147483645;overflow:auto;padding:12px;background:#fafcff;border-right:1px solid #c7d5e3;color:#243c54;font:12px system-ui}.dock h3{font-size:14px;margin:4px 0}.dock-note{font-size:11px;line-height:1.6;color:#748496}.dock-item{display:block;width:100%;border:0;border-radius:5px;background:transparent;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:9px 6px;margin:3px 0;color:#314b66}.dock-item:hover,.dock-item.selected{background:#e0edfc}.dock-control{width:100%;padding:7px;border:1px solid #a4bdd4;border-radius:5px;background:#f0f6fc;color:#35546e}.dock-empty{font-size:11px;color:#7b8c9b}
     `;
     shadow.appendChild(style);
     window.addEventListener('resize',hideControlTooltip);document.addEventListener('scroll',hideControlTooltip,true);document.addEventListener('keydown',event=>{if(event.key==='Escape')hideControlTooltip();});
-    fallbackDock = create('aside', 'dock'); fallbackDock.hidden = true;
-    fallbackDock.appendChild(create('h3', '', 'ChatGPT 作業一覧'));
-    fallbackDock.appendChild(create('p', 'dock-note', '公式履歴の表示待ちです。ここはこのタブに登録した列だけの代替一覧で、全履歴や同期一覧ではありません。'));
-    fallbackDock.appendChild(button('公式履歴を開く', '元画面の履歴ペインを展開', () => { tryExpandNativeSidebar(true); setTimeout(updateFallbackDock, 250); }, 'dock-control'));
-    fallbackDock.appendChild(button('メイン画面に戻る', '代替一覧を閉じて元のChatGPT画面へ戻る。分割列と入力は保持', () => setEnabled(false), 'dock-control'));
-    fallbackList = create('div'); fallbackDock.appendChild(fallbackList); shadow.appendChild(fallbackDock);
     panel = create('section', 'board'); panel.hidden = true; panel.setAttribute('role','region'); panel.setAttribute('aria-label','ChatGPT 横並びワークスペース');
     scroller=create('main','scroller');panel.appendChild(scroller);
     const hintbar=create('div','hintbar');hintbar.hidden=true;hintbar.setAttribute('role','status');flashNode=create('span','flash','ドラッグで列を移動。Alt+←/→でも並べ替えできます。');hintbar.appendChild(flashNode);panel.appendChild(hintbar);
@@ -1086,7 +1058,7 @@
     if(typeof setTimeout==='function')undoTimer=setTimeout(()=>{releaseClosedPane();updateRecoveryUI();},30000);
     updateRecoveryUI();
     state.activeId=state.panes.find(x=>x.visible)?.id||null;
-    syncPaneOrder();markActive();applyColumnWidths();safeSave();syncOverlay();updateFallbackDock();
+    syncPaneOrder();markActive();applyColumnWidths();safeSave();syncOverlay();
     setStatus('列を閉じました。30秒以内は「閉じた列を元に戻す」で入力・添付を含むページに戻れます。次の列を閉じるか、この画面を再読み込みすると保持を終了します。');
   }
 
@@ -1189,7 +1161,6 @@
   function updateGeometry() {
     if (panel){panel.style.left = `${40+sidebarWidth()}px`;panel.style.top='0px';}
     if(sidebarHandle){sidebarHandle.hidden=!state.enabled||sidebarRegionHidden;sidebarHandle.style.left=`${40+sidebarWidth()-3}px`;sidebarHandle.setAttribute('aria-disabled',String(settings.sidebarLocked));sidebarHandle.setAttribute('aria-valuenow',String(settings.sidebarWidth));sidebarHandle.setAttribute('aria-valuemin','180');sidebarHandle.setAttribute('aria-valuemax','520');}
-    if (fallbackDock){fallbackDock.style.left='40px';fallbackDock.style.width = `${sidebarWidth()}px`;}
     applyColumnWidths();
   }
 
@@ -1207,7 +1178,7 @@
     if (state.enabled) {
       for (const p of state.panes) if (p.visible) renderPane(p);
       startMasterWatch();ensureMasterSidebar();startNativeMenuWatch();
-    } else {stopNativeMenuWatch();stopMasterWatch();updateFallbackDock();}
+    } else {stopNativeMenuWatch();stopMasterWatch();}
     applyColumnWidths(); syncOverlay(); safeSave();
   }
 
@@ -1303,7 +1274,7 @@
     state.activeId = p.id;
     renderPane(p);
     markActive(); safeSave();
-    applyColumnWidths(); updateFallbackDock();
+    applyColumnWidths();
     scroller.scrollLeft = scroller.scrollWidth;
     setStatus('空の列を追加しました。左の履歴から会話を選んでください。');
   }
@@ -1322,7 +1293,7 @@
 
   function selectConversation(p) {
     p.visible=true;p.folded=false;state.activeId=p.id;
-    renderPane(p);markActive();applyColumnWidths();safeSave();syncOverlay();updateFallbackDock();
+    renderPane(p);markActive();applyColumnWidths();safeSave();syncOverlay();
     paneNodes.get(p.id)?.root.scrollIntoView?.({block:'nearest',inline:'nearest'});
   }
 
@@ -1346,7 +1317,7 @@
     state.panes.push(p);
     state.activeId = p.id;
     renderPane(p); markActive(); safeSave();
-    applyColumnWidths(); updateFallbackDock();
+    applyColumnWidths();
     scroller.scrollLeft = scroller.scrollWidth;return true;
   }
 
@@ -2037,7 +2008,7 @@
 
   function markActive() {
     paneNodes.forEach((entry, id) => entry.root.classList.toggle('active', id === state.activeId));
-    updateFallbackDock(); syncOverlay(); safeSave();
+    syncOverlay(); safeSave();
   }
 
   const nativeTitles=Core.createTitleTracker();
@@ -2075,7 +2046,7 @@
       if(entry?.title&&!editingPaneTitle(entry)&&!titleRenames.has(Core.conversationKey(p.url)))entry.title.value=p.title;
       if(entry?.iframe)entry.iframe.title=`ChatGPT: ${p.title}`;
     }
-    if(changed){applyColumnWidths();syncOverlay();updateFallbackDock();safeSave();}
+    if(changed){applyColumnWidths();syncOverlay();safeSave();}
   }
 
   async function initialize() {

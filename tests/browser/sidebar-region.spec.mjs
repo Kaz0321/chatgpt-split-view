@@ -32,23 +32,22 @@ test('SIDEBAR-REGION-001 hiding the left display region preserves native open st
  }finally{await f.close();}
 });
 
-test('SIDEBAR-REGION-002 unavailable official history has a visible exit and the substitute region can be hidden',async({},info)=>{
+test('SIDEBAR-REGION-002 missing native sidebar never creates a substitute and native content returns unchanged',async({},info)=>{
  const f=await fixture(info);try{
-  await f.page.evaluate(()=>{
-   document.querySelector('aside').remove();
-   const opener=document.createElement('button');opener.textContent='Open sidebar';opener.dataset.testid='open-sidebar-button';
-   window.openAttempts=0;opener.onclick=()=>window.openAttempts++;document.querySelector('header').prepend(opener);
-  });
-  const frame=await split(f.page);await frame.locator('#prompt-textarea').fill('Fallback draft');
+  await f.page.evaluate(()=>{window.nativeSidebar=document.querySelector('aside');window.nativeSidebar.remove();});
+  const frame=await split(f.page);await frame.locator('#prompt-textarea').fill('Preserve native-only draft');
   const editor=await frame.locator('#prompt-textarea').elementHandle();
-  const dock=f.page.locator('#cgww-host .dock'),toggle=f.page.locator('#cgww-host .overlay-sidebar');
-  await expect(dock).toBeVisible();await dock.getByRole('button',{name:'公式履歴を開く',exact:true}).click();
-  await expect(dock).toBeVisible();
-  await dock.getByRole('button',{name:'メイン画面に戻る',exact:true}).click();
-  await expect(dock).toBeHidden();await expect(f.page.locator('#cgww-return button')).toBeVisible();
-  await f.page.locator('#cgww-return button').click();await expect(dock).toBeVisible();
-  await toggle.click();await expect(dock).toBeHidden();await expect.poll(async()=>(await f.page.locator('#cgww-host .board').boundingBox()).x).toBe(40);
-  await toggle.click();await expect(dock).toBeVisible();
-  expect(await editor.evaluate(e=>e.isConnected)).toBe(true);await expect(frame.locator('#prompt-textarea')).toHaveText('Fallback draft');
+  const toggle=f.page.locator('#cgww-host .overlay-sidebar');
+  await expect(f.page.locator('#cgww-host .dock')).toHaveCount(0);
+  await expect(f.page.getByRole('button',{name:'公式履歴を開く',exact:true})).toHaveCount(0);
+  await f.page.getByRole('button',{name:'メインチャット（元画面）を表示',exact:true}).click();
+  await expect(f.page.locator('#cgww-return button')).toBeVisible();await f.page.locator('#cgww-return button').click();
+  await toggle.click();await expect.poll(async()=>(await f.page.locator('#cgww-host .board').boundingBox()).x).toBe(40);
+  await toggle.click();await expect(f.page.locator('#cgww-host .dock')).toHaveCount(0);
+  await f.page.evaluate(()=>document.body.prepend(window.nativeSidebar));
+  await expect(f.page.locator('#app-shell-sidebar')).toBeVisible();
+  expect(await f.page.locator('#app-shell-sidebar').evaluate(e=>e===window.nativeSidebar)).toBe(true);
+  await expect(f.page.locator('#app-shell-sidebar a').first()).toBeVisible();
+  expect(await editor.evaluate(e=>e.isConnected)).toBe(true);await expect(frame.locator('#prompt-textarea')).toHaveText('Preserve native-only draft');
  }finally{await f.close();}
 });

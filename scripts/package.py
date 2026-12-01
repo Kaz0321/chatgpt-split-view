@@ -22,7 +22,6 @@ REPO_FILES = (
     'tests/qa/history-requirements.json', 'tests/qa/case-aliases.json', 'tests/qa/live-results.example.json',
 )
 DOC_ASSETS = (
-    'docs/assets/fallback-return.png',
     'docs/assets/icons/add.png',
     'docs/assets/icons/branch.png',
     'docs/assets/icons/close.png',
@@ -39,10 +38,7 @@ DOC_ASSETS = (
     'docs/assets/icons/sidebar.png',
     'docs/assets/icons/tabs.png',
     'docs/assets/icons/wide.png',
-    'docs/assets/left-menu.png',
     'docs/assets/provenance.json',
-    'docs/assets/sidebar-hidden.png',
-    'docs/assets/sidebar-visible.png',
     'docs/assets/tab-toolbar.png',
 )
 FILES = {name: EXTENSION / name for name in RUNTIME_FILES}

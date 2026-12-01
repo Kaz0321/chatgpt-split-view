@@ -81,13 +81,12 @@ test('SIDEBAR-ALWAYS-005 old imported hide and unpin preferences do not hide nat
   expect.soft(after.boardLeft).toBe(410);expect.soft(after.events.open).toBeLessThanOrEqual(1);expect(await retained(f.page)).toEqual(preserved);
  }finally{await f.close();}
 });
-test('SIDEBAR-ALWAYS-006 unavailable native history leaves an honest usable limited list without repeated automatic opening',async({},info)=>{
+test('SIDEBAR-ALWAYS-006 unavailable native history remains original without a substitute or repeated automatic opening',async({},info)=>{
  const f=await fixture(info,{site:'interactions',startPath:'/c/fixture001'});try{
   await sidebar(f.page,{collapsed:true,noOp:true});const frame=await split(f.page);await seed(frame);
-  const dock=f.page.locator('#cgww-host .dock');await expect.soft(dock).toBeVisible({timeout:2500});await expect.soft(dock.locator('.dock-note')).toContainText('全履歴や同期一覧ではありません');await expect.soft(dock.locator('.dock-item')).toHaveCount(1);
+  const dock=f.page.locator('#cgww-host .dock');await expect(dock).toHaveCount(0);
   for(let i=0;i<5;i++){await f.page.locator('#review-native-list').evaluate((e,i)=>e.style.outlineWidth=i+'px',i);await f.page.waitForTimeout(100);}
-  const state=await visible(f.page);record(info,'fallback',{state,dockVisible:await dock.isVisible(),note:await dock.locator('.dock-note').textContent()});expect(state.events.open).toBeLessThanOrEqual(1);
-  if(await dock.isVisible()){await dock.locator('.dock-item').click();await expect(frame.locator('#prompt-textarea')).toHaveText('Preserve the original unsent text');}
+  const state=await visible(f.page);record(info,'native-only',{state,substituteCount:await dock.count()});expect(state.events.open).toBeLessThanOrEqual(1);
   expect(await retained(frame)).toEqual(preserved);
  }finally{await f.close();}
 });

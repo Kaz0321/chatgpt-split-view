@@ -15,7 +15,7 @@ async function harness(panes,enabled=true){
  context.window=context;context.top=context;vm.createContext(context);
  vm.runInContext(source.replace('  void initialize();',`
  makeUI=()=>{panel={};scroller=document.createElement('div');scroller.clientWidth=1000;};
- updateGeometry=closeOverlay=startMasterWatch=ensureMasterSidebar=startNativeMenuWatch=stopNativeMenuWatch=stopMasterWatch=updateFallbackDock=syncOverlay=setStatus=attachPaneDrag=()=>{};
+ updateGeometry=closeOverlay=startMasterWatch=ensureMasterSidebar=startNativeMenuWatch=stopNativeMenuWatch=stopMasterWatch=syncOverlay=setStatus=attachPaneDrag=()=>{};
  globalThis.api={initialize,renderPane,setPaneFolded,setEnabled,selectConversation,restoreParkedPane,mergeGroupPanes,reorderPane,closePane,restoreClosedPane,undoClose,captureDrafts, get:()=>({state,paneNodes,closedPanes}),append(p){state.panes.push(p);renderPane(p);}};`),context);
  await context.api.initialize();return {a:context.api,frames,writes,p:id=>context.api.get().state.panes.find(p=>p.id===id),frame:id=>context.api.get().paneNodes.get(id)?.iframe};
 }
