@@ -69,15 +69,22 @@
     const tagged=[...doc.querySelectorAll('['+COLUMN_ATTR+']')];
     const tags=tagged.map(node=>[node,node.getAttribute(COLUMN_ATTR)]);
     tagged.forEach(node=>node.removeAttribute(COLUMN_ATTR));
+    // Discovery and geometry share ancestors. Reuse style reads only within
+    // this synchronous, read-only measurement; never across DOM/CSS changes.
+    const styles=new Map();
+    const view={getComputedStyle(node){
+      if(!styles.has(node))styles.set(node,win.getComputedStyle(node));
+      return styles.get(node);
+    }};
     let columns;
     try{
-      columns=findColumns(doc,win).map(({node})=>{
-        const geometry=columnGeometry(win.getComputedStyle(node),compact,gutter);
+      columns=findColumns(doc,view).map(({node})=>{
+        const geometry=columnGeometry(view.getComputedStyle(node),compact,gutter);
         if(compact&&Number.isFinite(contentMax)&&contentMax>=320&&contentMax<=1400){
           geometry.contentMax=contentMax;
           geometry.columnMax=contentMax+geometry.paddingLeft+geometry.paddingRight+geometry.border;
         }
-        const ancestor=ancestorInsets(node,doc,win);
+        const ancestor=ancestorInsets(node,doc,view);
         return {node,...geometry,ancestorInsets:ancestor.insets,ancestorScrollbars:ancestor.scrollbars};
       });
     }finally{tags.forEach(([node,value])=>node.setAttribute(COLUMN_ATTR,value));}

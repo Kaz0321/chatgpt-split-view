@@ -353,11 +353,11 @@ test('wide button is reversible, preserves frame and drafts, and works without d
 
 test('live layout refresh expands and restores one frame without feeding split widths into siblings',()=>{
  const applied=[],inspected=[];const h=harness({CGWWLayout:{splitPanelOpen:d=>d.open,inspect:d=>{inspected.push(d);return {detected:true,outerMax:800,columns:[{contentMax:768}],scrollbarAllowance:0};},apply:(d,m)=>applied.push([d,m.columns.length])}});
- const p={id:'a',visible:true,autoWidth:true},q={id:'b',visible:true,autoWidth:true};h.a.init([p,q]);h.a.nativeCap(800);
+ const p={id:'a',visible:true,autoWidth:true},q={id:'b',visible:true,autoWidth:true};h.a.init([p,q]);h.a.enabled(true);h.a.nativeCap(800);
  const d={open:true},other={open:false};
  for(const [pane,doc] of [[p,d],[q,other]])h.a.entries().set(pane.id,{root:new h.Element(),iframe:{_cgwwPane:pane,contentDocument:doc,contentWindow:{location:{origin:'https://chatgpt.com',href:'/c/'+pane.id}}}});
  h.a.refreshContentLayout();assert.equal(h.a.getPaneWidth(p),1100);assert.equal(h.a.getPaneWidth(q),800);assert.equal(inspected.includes(d),false);assert.ok(applied.some(([doc,n])=>doc===d&&n===0));
- p.folded=true;h.a.resizeSplitWidth(p,1600);h.a.refreshContentLayout();p.folded=false;assert.equal(h.a.getPaneWidth(p),1600);
+ h.a.setPaneFolded(p,true);h.a.resizeSplitWidth(p,1600);h.a.refreshContentLayout();h.a.setPaneFolded(p,false);assert.equal(h.a.getPaneWidth(p),1600);
  d.open=false;h.a.refreshContentLayout();assert.equal(h.a.getPaneWidth(p),800);assert.equal(h.a.getPaneWidth(q),800);
  d.open=true;h.a.refreshContentLayout();h.a.entries().get('a').iframe.contentWindow.location.origin='https://example.com';h.a.refreshContentLayout();assert.equal(h.a.getPaneWidth(p),800);
 });

@@ -15,6 +15,17 @@
   }
   function create(storage,newId=()=>crypto.randomUUID()){
     let queue=Promise.resolve();
+    function enqueue(operation){
+      const task=queue.then(operation);
+      // Keep a rejected operation visible to its caller without blocking later work.
+      queue=task.catch(()=>{});
+      return task;
+    }
+    function requireOwner(owners,message,tabId){
+      const owner=owners[tabId];
+      if(!owner||owner.token!==message.token||owner.id!==message.id)throw Error('Stale workspace writer');
+      return owner;
+    }
     async function run(message,tabId,hostUrl){
       const owners=(await storage.session.get(OWNERS))[OWNERS]||{};
       if(message.action==='load'){
@@ -34,8 +45,7 @@
         return {ok:true,items:Object.entries(all).filter(([key,value])=>(key.startsWith(PREFIX)||key.startsWith(GROUP_PREFIX))&&Array.isArray(value?.panes)).map(([,s])=>({id:s.workspaceId,group:!!s.groupName,title:s.groupName||s.panes[0]?.title||'以前の作業',count:s.panes.length,savedAt:s.savedAt||0})).sort((a,b)=>b.savedAt-a.savedAt)};
       }
       if(message.action==='saveGroup'){
-        const owner=owners[tabId];
-        if(!owner||owner.token!==message.token||owner.id!==message.id)throw Error('Stale workspace writer');
+        const owner=requireOwner(owners,message,tabId);
         const base=typeof message.name==='string'?message.name.trim().normalize('NFKC'):'';
         if(!base||base.length>100)throw Error('Invalid group name');
         const all=await storage.local.get(null),names=new Set(Object.entries(all).filter(([key])=>key.startsWith(GROUP_PREFIX)).map(([,value])=>(value.groupName||'').toLocaleLowerCase()));
@@ -53,15 +63,26 @@
         return {ok:true,snapshot:(await storage.local.get(PREFIX+message.id))[PREFIX+message.id]||null};
       }
       if(message.action==='save'){
-        const owner=owners[tabId];
-        if(!owner||owner.token!==message.token||owner.id!==message.id||!Number.isInteger(message.sequence)||message.sequence<=owner.sequence)throw Error('Stale workspace writer');
+        const owner=requireOwner(owners,message,tabId);
+        if(!Number.isInteger(message.sequence)||message.sequence<=owner.sequence)throw Error('Stale workspace writer');
         const saved={...snapshot(message.snapshot,owner.id,newId),hostUrl:owner.hostUrl};
         await storage.local.set({[PREFIX+owner.id]:saved});
         owner.sequence=message.sequence;await storage.session.set({[OWNERS]:owners});return {ok:true};
       }
       throw Error('Unknown workspace action');
     }
-    return {handle(message,tabId,hostUrl=Core.ORIGIN+'/'){const task=queue.then(()=>run(message,tabId,hostUrl));queue=task.catch(()=>{});return task;},release(tabId){const task=queue.then(async()=>{const owners=(await storage.session.get(OWNERS))[OWNERS]||{};delete owners[tabId];await storage.session.set({[OWNERS]:owners});});queue=task.catch(()=>{});return task;}};
+    return {
+      handle(message,tabId,hostUrl=Core.ORIGIN+'/'){
+        return enqueue(()=>run(message,tabId,hostUrl));
+      },
+      release(tabId){
+        return enqueue(async()=>{
+          const owners=(await storage.session.get(OWNERS))[OWNERS]||{};
+          delete owners[tabId];
+          await storage.session.set({[OWNERS]:owners});
+        });
+      }
+    };
   }
   const api={create,snapshot,PREFIX,OWNERS,GROUP_PREFIX};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CGWWPersistence=api;
 })(globalThis);

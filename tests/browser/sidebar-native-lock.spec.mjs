@@ -35,10 +35,10 @@ async function retained(target){return target.locator('#native-upload').evaluate
 const original={document:true,editor:true,file:true,text:'Keep original draft while locking native navigation',bytes:'Exact original attachment bytes'};
 const record=(info,name,value)=>fs.writeFileSync(info.outputPath(name+'.json'),JSON.stringify(value,null,2));
 
-for(const [id,markers,language]of [['001',true,'ja'],['002',false,'en']])test(`SIDEBAR-LOCK-${id} ${language} native opener expands ${markers?'marked':'markerless'} collapsed content rather than trusting forced width`,async({},info)=>{
+for(const [id,markers,language]of [['001',true,'ja'],['002',false,'en']])test(`SIDEBAR-LOCK-${id} ${language} ${markers?'retained content renders without changing native preference':'native opener expands markerless collapsed content'}`,async({},info)=>{
  const f=await fixture(info,{site:'interactions',startPath:'/c/fixture001'});try{
   await nativeSidebar(f.page,{collapsed:true,markers,language});await seed(f.page);expect((await state(f.page)).readable).toBe(false);await split(f.page);
-  await soft.poll(async()=>(await state(f.page)).readable,{timeout:2000}).toBe(true);const after=await state(f.page);record(info,'auto-open',after);await f.page.screenshot({path:info.outputPath('auto-open.png')});expect.soft(after.events.open).toBe(1);expect(await retained(f.page)).toEqual(original);
+  await soft.poll(async()=>(await state(f.page)).readable,{timeout:2000}).toBe(true);const after=await state(f.page);record(info,'auto-open',after);await f.page.screenshot({path:info.outputPath('auto-open.png')});expect.soft(after.events.open).toBe(markers?0:1);expect(await retained(f.page)).toEqual(original);
  }finally{await f.close();}
 });
 

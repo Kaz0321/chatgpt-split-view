@@ -10,6 +10,7 @@
   "scripts": {
     "check": "node scripts/check.mjs",
     "test": "node scripts/test.mjs",
+    "dev:check": "node scripts/dev-check.mjs",
     "test:restart": "node --test tests/restart-process.test.cjs tests/recovery.test.cjs tests/drafts.test.cjs",
     "test:restart:gaps": "node scripts/restart-known-gaps.cjs",
     "verify": "npm run check && npm test",

@@ -39,6 +39,20 @@ test('compact stylesheet is scoped and preserves pre, tables and input styles',(
 test('repeat measurement reads native styles, not feedback from previous compact CSS',()=>{const {doc,col}=fixture();const first=L.inspect(doc,{compact:true});L.apply(doc,first);const again=L.inspect(doc,{compact:true});assert.equal(again.columns[0].contentMax,728);assert.equal(again.outerMax,first.outerMax);assert.equal(col.getAttribute(L.COLUMN_ATTR),'1');});
 test('unchanged repeated application does not rewrite the stylesheet',()=>{const {doc}=fixture();const m=L.inspect(doc,{compact:true});L.apply(doc,m);const style=doc.styles[0];let writes=0,css=style.textContent;Object.defineProperty(style,'textContent',{get(){return css;},set(v){writes++;css=v;}});L.apply(doc,L.inspect(doc,{compact:true}));assert.equal(writes,0);});
 test('native responsive style changes are remeasured after resize',()=>{const {doc,col}=fixture();L.apply(doc,L.inspect(doc,{compact:true}));col.baseStyle.paddingLeft='32px';col.baseStyle.paddingRight='32px';const m=L.inspect(doc,{compact:true});assert.equal(m.columns[0].contentMax,704);assert.equal(m.columns[0].columnMax,728);});
+
+test('shared message wrappers read each computed style once per measurement and refresh on the next measurement',()=>{
+ const {doc,col,message}=fixture(),query=doc.querySelectorAll,read=doc.defaultView.getComputedStyle,calls=new Map();
+ doc.querySelectorAll=selector=>selector==='['+L.COLUMN_ATTR+']'?query(selector):selector.startsWith('[class~')?[]:Array(16).fill(message);
+ doc.defaultView.getComputedStyle=node=>{calls.set(node,(calls.get(node)||0)+1);return read(node);};
+ const first=L.inspect(doc,{compact:true});
+ assert.equal(first.columns.length,1);assert.equal(first.outerMax,754);
+ assert.equal(calls.get(col),1,'shared wrapper should not repeat style reads for each message');
+ assert.ok([...calls.values()].every(n=>n===1));
+ L.apply(doc,first);calls.clear();col.baseStyle.maxWidth='808px';
+ const next=L.inspect(doc,{compact:true});
+ assert.equal(next.outerMax,794);assert.equal(calls.get(col),1);
+ assert.equal(col.getAttribute(L.COLUMN_ATTR),'1');
+});
 test('missing document or unsupported view returns fallback without mutation',()=>{assert.equal(L.inspect(null).detected,false);assert.equal(L.inspect({}).outerMax,1400);});
 test('layout scheduling is coalesced and does not poll or rebuild frames',()=>{const s=fs.readFileSync(path.join(ROOT,'workspace.js'),'utf8');const body=s.slice(s.indexOf('  function refreshContentLayout()'),s.indexOf('  function measureNativeSidebar()'));assert.match(body,/contentLayoutTimer!==null/);assert.match(body,/setTimeout\(refreshContentLayout,100\)/);assert.doesNotMatch(body,/setInterval|replaceChildren|\.src\s*=/);assert.match(body,/unknownFrame/);});
 test('a nested scroll container contributes its gutter without counting borders twice',()=>{

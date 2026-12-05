@@ -22,6 +22,7 @@
         "drafts.js",
         "detached.js",
         "title-rename.js",
+        "memory-debug.js",
         "workspace.js"
       ],
       "all_frames": false,

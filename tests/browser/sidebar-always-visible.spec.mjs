@@ -102,11 +102,13 @@ test('SIDEBAR-ALWAYS-007 unchanged unavailable native history does not re-click 
 });
 
 
-test('SIDEBAR-ALWAYS-008 returning to main restores a sidebar opened only for split',async({},info)=>{
+test('SIDEBAR-ALWAYS-008 split renders retained history while preserving the original collapsed preference',async({},info)=>{
  const f=await fixture(info,{site:'interactions',startPath:'/c/fixture001'});try{
   await sidebar(f.page,{collapsed:true});
   const frame=await split(f.page);await seed(frame);const original=await retained(frame);
-  await expect(f.page.locator('#app-shell-sidebar')).toHaveAttribute('data-app-shell-sidebar-open','true');
+  await expect(f.page.locator('#review-native-list')).toBeVisible();
+  await expect(f.page.locator('#app-shell-sidebar')).toHaveAttribute('data-app-shell-sidebar-open','false');
+  expect(await f.page.evaluate(()=>window.reviewNativeEvents)).toEqual({open:0,close:0});
   await f.page.locator('#cgww-host .overlay-sidebar').click();
   await expect(f.page.locator('#app-shell-sidebar')).toBeHidden();
   await f.page.getByRole('button',{name:'メインチャット（元画面）を表示',exact:true}).click();

@@ -28,6 +28,8 @@
   let equalButton, maxWidthNote, nativeSidebarCheck;
   let geometryObserver = null;
   let masterObserver=null,masterFrame=null,masterStyle=null,pinnedMaster=null,pendingOpener=null,masterSidebarHidden=false;
+  const masterContentShells=new Set();
+  let retainedSidebarForSplit=false;
   let nativeMenuObserver=null,nativeMenuFrame=null,nativeMenuStyle=null;
   const nativeMenuMarks=new Map();
   const nativeCloseLocks=new Map();
@@ -106,6 +108,7 @@
     for(const entry of paneNodes.values()){
       const frame=entry.iframe;
       try{
+        if(frame?._cgwwVisualSuspended)continue;
         if(frame?._cgwwPane?.folded)continue;
         if(!frame?.contentDocument||frame.contentWindow.location.origin!==Core.ORIGIN){
           if(frame?._cgwwPane)splitChanged=splitWidths.delete(frame._cgwwPane)||splitChanged;
@@ -141,6 +144,15 @@
   }
 
   function measureNativeSidebar() {
+    // Retained native content can be drawn locally without toggling the site's
+    // shared sidebar preference (which also affects other ChatGPT windows).
+    if(state.enabled&&!nativeModalOpen&&!sidebarRegionHidden){
+      const retained=Array.from(pinnedMaster?.querySelectorAll?.('[data-slate-sidebar-content]')||[]);
+      if(retained.some(el=>{
+        const r=el.getBoundingClientRect(),css=getComputedStyle(el);
+        return el.childElementCount>0&&r.width>0&&r.height>0&&css.display!=='none'&&css.visibility!=='hidden';
+      }))return true;
+    }
     if(nativeRailState()?.collapsed||findNativeOpener())return false;
     const selectors = '.app-shell-left-panel, #app-shell-sidebar, #ds-sidebar, #stage-slideover-sidebar, [data-testid="sidebar"], [data-testid="sidebar-navigation"]';
     const nodes = Array.from(document.querySelectorAll(selectors));
@@ -220,9 +232,11 @@
   }
 
   function releaseMasterSidebar(resetPending=true) {
+    for(const node of masterContentShells)node.removeAttribute('data-cgww-sidebar-shell');
+    masterContentShells.clear();
     if(pinnedMaster){pinnedMaster.removeAttribute('data-cgww-master-sidebar');pinnedMaster=null;}
     masterStyle?.remove();masterStyle=null;if(resetPending)pendingOpener=null;masterSidebarHidden=false;
-    if(!state.enabled)restoreNativeCloseLocks();
+    if(!state.enabled){retainedSidebarForSplit=false;restoreNativeCloseLocks();}
   }
 
   function pinMasterSidebar() {
@@ -232,6 +246,16 @@
     const native=candidates.find(el=>el.childElementCount>0);
     if(!native){if(pinnedMaster&&!pinnedMaster.isConnected)releaseMasterSidebar(false);return;}
     if(pinnedMaster!==native){pinnedMaster?.removeAttribute('data-cgww-master-sidebar');pinnedMaster=native;native.setAttribute('data-cgww-master-sidebar','true');}
+    // A collapsed native sidebar can retain its list inside translated/clipped
+    // shells. Scope overrides to that known list's ancestors, not all children.
+    const shells=new Set();
+    for(const content of native.querySelectorAll?.('[data-slate-sidebar-content]')||[]){
+      if(content.childElementCount>0)retainedSidebarForSplit=true;
+      for(let node=content.parentElement;node&&node!==native;node=node.parentElement)shells.add(node);
+    }
+    for(const node of masterContentShells)if(!shells.has(node))node.removeAttribute('data-cgww-sidebar-shell');
+    for(const node of shells)if(!masterContentShells.has(node))node.setAttribute('data-cgww-sidebar-shell','');
+    masterContentShells.clear();for(const node of shells)masterContentShells.add(node);
     if(!masterStyle){masterStyle=document.createElement('style');masterStyle.id='cgww-master-pin';document.documentElement.appendChild(masterStyle);}
     // The app-shell sidebar relies on flex stretch to size its overflow wrapper.
     // Forcing it to block collapses the height of its contained/absolute content.
@@ -239,12 +263,19 @@
     // Hide only the allocated display region. Keep the native DOM and its
     // expanded state, without clicking ChatGPT's collapse control.
     const regionCss=sidebarRegionHidden?'[data-cgww-master-sidebar="true"]{visibility:hidden!important;clip-path:inset(0 100% 0 0)!important;pointer-events:none!important}':'';
-    const displayCss=css+regionCss;
+    const contentCss=`[data-cgww-master-sidebar="true"] [data-cgww-sidebar-shell]{display:flex!important;visibility:visible!important;opacity:1!important;content-visibility:visible!important;transform:none!important;translate:none!important;clip:auto!important;clip-path:none!important;margin:0!important;padding:0!important;gap:0!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important}
+[data-cgww-master-sidebar="true"] [data-slate-sidebar-content]{display:block!important;flex:1 1 0!important;visibility:visible!important;opacity:1!important;content-visibility:visible!important;transform:none!important;translate:none!important;clip:auto!important;clip-path:none!important;position:relative!important;inset:auto!important;margin:0!important;width:auto!important;min-width:0!important;max-width:100%!important;height:100%!important;pointer-events:auto!important}`;
+    // The explicit extension hide control still hides the entire display region.
+    const hiddenContentCss=sidebarRegionHidden?'[data-cgww-master-sidebar="true"] [data-cgww-sidebar-shell],[data-cgww-master-sidebar="true"] [data-slate-sidebar-content]{visibility:hidden!important;pointer-events:none!important}':'';
+    const displayCss=css+contentCss+regionCss+hiddenContentCss;
     if(masterStyle.textContent!==displayCss)masterStyle.textContent=displayCss;
   }
 
   function tryExpandNativeSidebar(userInitiated = false) {
     if (!state.enabled || measureNativeSidebar()) {pendingOpener=null;return true;}
+    // Once this session can render native retained content, temporary unmounts
+    // must not fall back to toggling the shared preference in other windows.
+    if(retainedSidebarForSplit)return false;
     // Split navigation stays expanded. Attempt only once per closed episode;
     // observing an expanded sidebar above resets the retry boundary.
     const opener=findNativeOpener();
@@ -395,8 +426,23 @@
     nativeModalOpen=false;nativePageRoute=null;host?.removeAttribute('data-cgww-native-modal');
   }
 
+  function setFrameVisualSuspended(frame,suspended) {
+    if(!frame||frame._cgwwVisualSuspended===suspended)return;
+    frame._cgwwVisualSuspended=suspended;
+    if(suspended){
+      frame._cgwwNavGeometry?.observer.disconnect();
+      frame._cgwwNavGeometry?.pending.clear();
+      frame._cgwwNavGeometry=null;
+      frame._cgwwSetVisualActive?.(false);
+    }else{
+      frame._cgwwSetVisualActive?.(true);
+      applyIframeSidebarRule(frame);
+      scheduleContentLayout();
+    }
+  }
+
   function tagEmbeddedNavigation(frame) {
-    if (!settings.hideFrameSidebar || frame._cgwwClosed) return;
+    if (!settings.hideFrameSidebar || frame._cgwwClosed || frame._cgwwVisualSuspended) return;
     try {
       const doc = frame.contentDocument;
       if (!doc || frame.contentWindow.location.origin !== Core.ORIGIN) return;
@@ -408,7 +454,7 @@
         // The browser still emits the original warning; no logs are filtered.
         const pending=new Set();
         const observer=new frame.contentWindow.IntersectionObserver(entries=>{
-          if(frame._cgwwClosed||!settings.hideFrameSidebar||frame.contentDocument!==doc){observer.disconnect();pending.clear();return;}
+          if(frame._cgwwClosed||frame._cgwwVisualSuspended||!settings.hideFrameSidebar||frame.contentDocument!==doc){observer.disconnect();pending.clear();return;}
           for(const entry of entries){
             const node=entry.target;observer.unobserve(node);pending.delete(node);
             if(!node.isConnected||node.ownerDocument!==doc||!entry.rootBounds)continue;
@@ -483,6 +529,7 @@
     for (const pane of state.panes) {
       const entry = paneNodes.get(pane.id);
       if (entry) {
+        if(entry.iframe?._cgwwPane)setFrameVisualSuspended(entry.iframe,!state.enabled||!pane.visible||!!pane.folded);
         entry.root.style.width = `${getPaneWidth(pane)}px`;
         if(entry.wideButton){const wide=isSplitWide(pane);entry.wideButton.setAttribute('aria-pressed',String(wide));entry.wideButton.setAttribute('aria-label',wide?'この列の幅を戻す':'この列を広げる');entry.wideButton.title=wide?'一時拡張を解除':'レビュー・分割画面用にこの列だけ広げる';}
         entry.root.classList.toggle('folded',pane.folded===true);
@@ -504,18 +551,36 @@
     setStatus(settings.equalizeColumns ? '表示中の列を等幅にしました。ウィンドウサイズに自動追従します（iframeの再読込なし）。' : '手動の列幅に戻しました（iframeの再読込なし）。');
   }
 
+  function workspaceSnapshot() {
+    return {
+      savedAt:Date.now(), schemaVersion:2, workspaceId, settings,
+      closedPanes: closedPanes.map(({url,title,width,newChat,autoWidth,titleMode})=>({
+        url,title,width,titleMode,
+        ...(typeof autoWidth==='boolean'?{autoWidth}:{}),
+        ...(newChat?{newChat:true}:{})
+      })),
+      enabled: state.enabled,
+      activeUrl: state.panes.find(p => p.id === state.activeId)?.url || null,
+      activeIndex:state.panes.findIndex(p=>p.id===state.activeId), overlayPosition,
+      panes: state.panes.map(p => ({
+        id:p.id,
+        ...(p.folded?{folded:true}:{}),
+        ...(typeof p.autoWidth==='boolean'?{autoWidth:p.autoWidth}:{}),
+        ...(typeof p.draft==='string'?{draft:p.draft}:{}),
+        ...(p.draftBackups?.length?{draftBackups:[...p.draftBackups]}:{}),
+        url:p.url, title:p.title, titleMode:p.titleMode,
+        ...(p.branchSource?{branchSource:p.branchSource,branchOrigin:p.branchOrigin}:{}),
+        width:p.width, visible:p.visible,
+        ...(p.newChat?{newChat:true}:{})
+      }))
+    };
+  }
+
   function safeSave() {
     if(initializing||restoringWorkspace)return;
     try {
       if(!workspaceId)workspaceId=newId();
-      const snapshot={savedAt:Date.now(),
-        schemaVersion:2,workspaceId,settings,
-        closedPanes: closedPanes.map(({url,title,width,newChat,autoWidth,titleMode})=>({url,title,width,titleMode,...(typeof autoWidth==='boolean'?{autoWidth}:{}),...(newChat?{newChat:true}:{})})),
-        enabled: state.enabled,
-        activeUrl: state.panes.find(p => p.id === state.activeId)?.url || null,
-        activeIndex:state.panes.findIndex(p=>p.id===state.activeId), overlayPosition,
-        panes: state.panes.map(p => ({ id:p.id, ...(p.folded?{folded:true}:{}), ...(typeof p.autoWidth==='boolean'?{autoWidth:p.autoWidth}:{}), ...(typeof p.draft==='string'?{draft:p.draft}:{}), ...(p.draftBackups?.length?{draftBackups:[...p.draftBackups]}:{}), url: p.url, title: p.title, titleMode:p.titleMode, ...(p.branchSource?{branchSource:p.branchSource,branchOrigin:p.branchOrigin}:{}), width: p.width, visible: p.visible, ...(p.newChat ? {newChat:true} : {}) }))
-      };
+      const snapshot=workspaceSnapshot();
       try{sessionStorage.setItem(SESSION_KEY,JSON.stringify(snapshot));}
       catch{setStatus('このタブ内の保存に失敗しました。再起動用の保存は継続します。',true);}
       pendingSnapshot=snapshot;if(durableToken)void flushWorkspace();else{saveProblem=true;updateRecoveryUI();}return snapshot;
@@ -709,6 +774,7 @@
       .overlay-menu .tab-row{grid-template-rows:30px;min-height:38px;padding:4px 6px}.overlay-menu .tab-row .parked-title{line-height:30px}.overlay-menu .tab-row .tab-toggle{grid-row:1;min-height:28px;height:28px}.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}.group-save-form{margin-top:8px}.group-save-form[hidden]{display:none!important}
       .overlay.docked{width:40px;max-width:40px;height:100dvh;min-height:0;flex-direction:column;align-items:center;gap:4px;padding:4px 2px;overflow-x:hidden;overflow-y:auto;border:0;border-right:1px solid #e5e7eb;z-index:2147483647}
       .overlay.docked>button{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;font-size:0;flex:none}
+      .overlay.docked>.overlay-view{border:1px solid #9cbce0;background:#e8f2ff;color:#174b7a}.overlay.docked>.overlay-view:hover{background:#dbeeff;border-color:#6f9dca}.overlay.docked>.overlay-view:active{background:#cde5fb}
       .overlay.docked>button::before{font:18px/1 system-ui}.overlay .overlay-launcher::before{content:'☰'}.overlay .overlay-add::before{content:'+'}.overlay .overlay-sidebar::before{content:'▥'}.overlay .overlay-view::before{content:'↗'}.overlay .overlay-save::before{content:'!'}.overlay .overlay-undo::before{content:'↶'}.overlay .overlay-fold-all::before{content:'⊟'}
       .overlay.docked button[aria-pressed=true]{background:#e7f0fc;border-color:#aebdcd}.overlay-menu.docked{z-index:2147483646}
 
@@ -823,7 +889,7 @@
       returnHost=document.createElement('span');returnHost.id='cgww-return';
       returnHost.style.cssText='display:inline-flex;flex:0 0 auto;align-self:center;position:static;max-width:100%;vertical-align:middle';
       returnRoot=returnHost.attachShadow({mode:'open'});
-      const css=document.createElement('style');css.textContent='button{font:12px system-ui;min-height:32px;padding:4px 6px;white-space:nowrap;border:1px solid #c8d3df;border-radius:6px;background:#fff;color:#243b51;cursor:pointer;pointer-events:auto}button:focus-visible{outline:2px solid #448af0;outline-offset:1px}';returnRoot.appendChild(css);
+      const css=document.createElement('style');css.textContent='button{box-sizing:border-box;font:12px system-ui;min-height:32px;margin:0;padding:4px 8px;white-space:nowrap;border:1px solid #c8d3df;border-radius:7px;background:#fff;color:#243b51;cursor:pointer;pointer-events:auto}button:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}.overlay-view{border-color:#1d4ed8;background:#2563eb;color:#fff;font-weight:600}.overlay-view:hover{background:#1d4ed8;border-color:#1e40af}.overlay-view:active{background:#1e40af}';returnRoot.appendChild(css);
     }
     if(!returnObserver&&typeof MutationObserver==='function'){
       // A route may retain a hidden header, replace body, or reveal its header
@@ -1001,12 +1067,14 @@
   async function detachPane(p) {
     if(detaching.has(p.id))return;
     if(!Core.chatUrl(p.url)||p.newChat){setStatus('送信済みの会話を選んでください。新規会話と入力は元の列に保持します。',true);return;}
-    if(!confirm('会話URLを新規ウィンドウで開き、元の列を折りたたみます。下書き・添付・生成中の状態は元の列に残り、自動移行しません。続けますか？'))return;
+    if(!confirm('会話URLを新規ウィンドウで開き、元の分割タブを閉じます。下書き・添付・生成中の状態は移行しません。続けますか？'))return;
     detaching.add(p.id);
     try{
       captureDrafts();if(!await flushWorkspace())return;
       await window.CGWWDetached.request({action:'detach',workspaceId,url:p.url,title:p.title});
-      if(state.panes.includes(p))setPaneFolded(p,true);
+      // The native window is now the active copy. Remove this column rather
+      // than leaving a folded duplicate in the workspace.
+      if(state.panes.includes(p))closePane(p);
     }catch(e){setStatus(e.message||'新規ウィンドウを作成できませんでした。元の列を保持しています。',true);}
     finally{detaching.delete(p.id);}
   }
@@ -1061,7 +1129,7 @@
     // The live document (including attachments) is owned only by this undo slot.
     if(p.draft)p.draftBackups=[...new Set([...(p.draftBackups||[]),p.draft])];
     const undo={pane:p,entry:frame?entry:null,index:state.panes.indexOf(p),expires:Date.now()+30000};
-    if(frame){entry.root.hidden=true;entry.root.inert=true;entry.root.classList.remove('pane');entry.root.classList.add('closed-pane');}
+    if(frame){setFrameVisualSuspended(frame,true);entry.root.hidden=true;entry.root.inert=true;entry.root.classList.remove('pane');entry.root.classList.add('closed-pane');}
     else entry?.root.remove();
     paneNodes.delete(p.id);
     state.panes=state.panes.filter(x=>x.id!==p.id);
@@ -1453,7 +1521,8 @@
         frame._cgwwFrameCleanup?.();
         frame._cgwwObservedDocument = doc;
         const observer = new MutationObserver((mutations=[]) => {
-          syncNewChatLocation(frame);attachDraftRecovery(frame);scheduleContentLayout();
+          syncNewChatLocation(frame);attachDraftRecovery(frame);
+          if(!frame._cgwwVisualSuspended)scheduleContentLayout();
           // Sample initial native labels before a fast user rename. A periodic
           // first observation after the rename cannot distinguish it from a
           // stale newly loaded document and would retain the old master title.
@@ -1461,6 +1530,9 @@
             const node=m.target?.nodeType===1?m.target:m.target?.parentElement;
             return node?.closest?.(SIDE_NAV)||Array.from(m.addedNodes||[]).some(n=>n.nodeType===1&&(n.matches?.(SIDE_NAV)||n.querySelector?.(SIDE_NAV)));
           }))syncNativeTitles();
+          // Keep draft/route/title observation alive while hidden; only visual
+          // work is deferred until the exact same document is shown again.
+          if(frame._cgwwVisualSuspended)return;
           const existing = doc.getElementById('cgww-frame-nav-hide');
           if (!existing) applyIframeSidebarRule(frame);
           else if (settings.hideFrameSidebar) tagEmbeddedNavigation(frame);
@@ -1474,6 +1546,7 @@
         // A new stylesheet may finish loading after the DOM mutation callback.
         // Recheck once layout is ready, independently of parent-sidebar pinning.
         const afterLayout = () => {
+          if(frame._cgwwVisualSuspended||frame._cgwwClosed)return;
           scheduleContentLayout();
           // Request new browser-provided geometry after a stylesheet or resize.
           // The observer also supplies initial entries outside the viewport.
@@ -1483,12 +1556,19 @@
         const onStylesheetLoad = event => {
           if (event.target?.tagName === 'LINK' && /\bstylesheet\b/i.test(event.target.rel || '')) afterLayout();
         };
-        doc.addEventListener('load', onStylesheetLoad, true);
-        frame.contentWindow.addEventListener('resize', afterLayout);
+        const win=frame.contentWindow;
+        let visualActive=false;
+        const setVisualActive=active=>{
+          if(active===visualActive)return;visualActive=active;
+          if(active){doc.addEventListener('load',onStylesheetLoad,true);win.addEventListener('resize',afterLayout);}
+          else{doc.removeEventListener('load',onStylesheetLoad,true);win.removeEventListener('resize',afterLayout);}
+        };
+        frame._cgwwSetVisualActive=setVisualActive;
+        setVisualActive(!frame._cgwwVisualSuspended);
         frame._cgwwFrameCleanup = () => {
-          if(frame._cgwwNavGeometry?.doc===doc){frame._cgwwNavGeometry.observer.disconnect();frame._cgwwNavGeometry=null;}
-          doc.removeEventListener('load', onStylesheetLoad, true);
-          frame.contentWindow.removeEventListener('resize', afterLayout);
+          if(frame._cgwwNavGeometry?.doc===doc){frame._cgwwNavGeometry.observer.disconnect();frame._cgwwNavGeometry.pending.clear();frame._cgwwNavGeometry=null;}
+          setVisualActive(false);
+          if(frame._cgwwSetVisualActive===setVisualActive)delete frame._cgwwSetVisualActive;
         };
       }
     } catch { /* security boundary: keep parent page unchanged */ }
@@ -1496,6 +1576,7 @@
 
   function buildFrame(p, main, foot) {
     const frame = create('iframe');frame._cgwwPane=p;
+    frame._cgwwVisualSuspended=!state.enabled||!p.visible||!!p.folded;
     frame.setAttribute('data-cgww-frame', 'true');
     frame.src = p.url;
     frame.title = `ChatGPT: ${p.title}`;
@@ -1865,7 +1946,7 @@
     head.appendChild(title);
     const foot=create('span','pane-status');setPaneStatus(foot,'会話URL未指定');head.appendChild(foot);
     const reloadButton=button('↻','この列だけを再読み込み。端末間の同期は保証しません。',()=>reloadPane(p),'pane-control pane-reload');reloadButton.setAttribute('aria-label','この列を更新');head.appendChild(reloadButton);
-    const detachButton=button('↗','会話を新規ウィンドウで開く。元の列は折りたたんで保持',()=>detachPane(p),'pane-control pane-detach');detachButton.setAttribute('aria-label','新規ウィンドウ');head.appendChild(detachButton);
+    const detachButton=button('↗','会話を新規ウィンドウで開き、この分割タブを閉じる',()=>detachPane(p),'pane-control pane-detach');detachButton.setAttribute('aria-label','新規ウィンドウ');head.appendChild(detachButton);
     const linkButton=button('リンク','このタブのURLをコピー',()=>copyPaneUrl(p),'pane-control pane-link');linkButton.setAttribute('aria-label','このタブのURLをコピー');head.appendChild(linkButton);
     const nativeButton=button('…','ChatGPTの会話メニューを開く',()=>openPaneNativeMenu(p),'pane-control pane-more');nativeButton.setAttribute('aria-label','ChatGPTの会話メニューを開く');head.appendChild(nativeButton);
     const branchButton=button(automaticBranches.has(p)?'分岐中…':p.branchSource?'分岐先URL':'分岐',p.branchSource?'分岐の作成状況':'最後の完了した回答から新しいチャットに分岐',()=>p.branchSource?importBranchUrl(p):startBranch(p),'pane-control pane-branch');branchButton.disabled=automaticBranches.has(p);head.appendChild(branchButton);
@@ -2067,6 +2148,8 @@
   function stopInvalidatedExtension() {
     if(extensionStopped)return;
     extensionStopped=true;state.enabled=false;
+    for(const entry of paneNodes.values())setFrameVisualSuspended(entry.iframe,true);
+    if(lastClosed?.entry)setFrameVisualSuspended(lastClosed.entry.iframe,true);
     clearInterval(titleSyncTimer);clearTimeout(contentLayoutTimer);contentLayoutTimer=null;
     returnObserver?.disconnect();returnObserver=null;geometryObserver?.disconnect();contentLayoutObserver?.disconnect();
     hideControlTooltip();stopNativeMenuWatch();stopMasterWatch();restoreSidebarBeforeSplit();
@@ -2144,6 +2227,22 @@
     });
     chrome.storage?.onChanged?.addListener((changes,area)=>{if(area==='local'&&changes[PREF_KEY])applyPreferences(changes[PREF_KEY].newValue);});
   }
+
+  // DevTools must select this extension's isolated execution context.
+  // Return scalar snapshots only; never retain inspected DOM nodes or history.
+  if(window.CGWWMemoryDebug)window.CGWWDebug=Object.freeze({
+    inspectElement:window.CGWWMemoryDebug.inspectElement,
+    memorySnapshot(options){
+      return window.CGWWMemoryDebug.snapshot({document,host,panes:state.panes,entries:paneNodes,undo:lastClosed,
+        performance:window.performance,resources:{
+          extensionStopped,initialized,saveInFlight,pendingSave:!!pendingSnapshot,
+          masterObserver:!!masterObserver,nativeMenuObserver:!!nativeMenuObserver,
+          contentLayoutObserver:!!contentLayoutObserver,geometryObserver:!!geometryObserver,
+          returnObserver:!!returnObserver,nativeMenuMarks:nativeMenuMarks.size,nativeCloseLocks:nativeCloseLocks.size,
+          layoutTimer:contentLayoutTimer!==null,titleTimer:titleSyncTimer!==null,undoTimer:undoTimer!==null
+        }},options);
+    }
+  });
 
   void initialize();
 })();
