@@ -56,6 +56,7 @@ const evidence=validateBrowserEvidence(dir,{cases,identity:candidateIdentity});a
 const mutation=stage('mutation',process.execPath,['scripts/qa/mutation.mjs']);add('MUTATION-GATE','Owner, deduplication and failed-save mutations detected by assertions',mutation.status===0?'PASS':'FAIL','node-synthetic','mutation.log');
 const memory=await memoryCollector.finish();memoryCollector=null;
 if(process.platform==='win32')add('MEM-INSTRUMENTATION','Read-only test-process memory samples were recorded',memory.status==='RECORDED'?'PASS':'ERROR','windows-process-counters','memory-summary.json');
+if(process.platform==='linux')add('MEM-INSTRUMENTATION-LINUX','Read-only Linux test-process memory samples were recorded',memory.status==='RECORDED'?'PASS':'ERROR','linux-process-counters','memory-summary.json');
 const counts={};for(const c of cases)counts[c.status]=(counts[c.status]||0)+1;
 const finalIdentity=identity(root);const integrity=finalIdentity.sourceHash===sourceHash&&finalIdentity.testSuiteHash===testSuiteHash;
 const requiredIds=JSON.parse(fs.readFileSync(path.join(root,'tests/qa/required-cases.json'),'utf8')).ids;

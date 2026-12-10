@@ -1,7 +1,9 @@
+import {startLinuxMemory} from './memory-linux.mjs';
 import fs from 'node:fs';import path from 'node:path';import {spawn} from 'node:child_process';
 export function startMemory(root,dir){
  const output=path.join(dir,'memory-processes.jsonl'),stop=path.join(dir,'memory.stop'),marker=path.join(dir,'memory-marker.json');
- if(process.platform!=='win32')return {marker,async finish(){return {status:'UNSUPPORTED',reason:'OS process counters currently implemented for Windows; JS metrics remain separate.'};}};
+ if(process.platform==='linux')return startLinuxMemory(dir,marker);
+ if(process.platform!=='win32')return {marker,async finish(){return {status:'UNSUPPORTED',reason:'OS process counters implemented for Windows and Linux; JS metrics remain separate.'};}};
  const exe=path.join(process.env.SystemRoot||'C:/Windows','System32/WindowsPowerShell/v1.0/powershell.exe');
  const child=spawn(exe,['-NoProfile','-File',path.join(root,'scripts/qa/memory-sampler.ps1'),'-RootPid',String(process.pid),'-Output',output,'-StopFile',stop,'-MarkerFile',marker],{windowsHide:true,stdio:['ignore','ignore','pipe']});let error='';child.stderr.on('data',d=>error+=d);child.on('error',e=>error+=e.message);const exited=new Promise(r=>{child.on('exit',r);child.on('error',r);});
  return {marker,async finish(){fs.writeFileSync(stop,'stop');await Promise.race([exited,new Promise(r=>setTimeout(r,10000))]);const samples=fs.existsSync(output)?fs.readFileSync(output,'utf8').trim().split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch{return {error:'Incomplete sample'}}}):[];
