@@ -126,7 +126,7 @@ export function summarize(samples, durationMs, error) {
   }
   const cadenceGap = maxSampleGapMs > 2 * intervalMs;
   return {
-    status: error || !completeSamples || !browserSamples || (browserStageSamples && !completeBrowserStageSamples) || cadenceGap ? 'ERROR' : 'RECORDED',
+    status: error || !completeBrowserStageSamples || cadenceGap ? 'ERROR' : 'RECORDED',
     platform: 'linux', intervalMs, durationMs, sampleCount: samples.length, completeSamples,
     browserSamples, browserStageSamples, completeBrowserStageSamples, missingProcessCount, maxSampleGapMs, cadenceGap,
     metric: 'Linux smaps_rollup. RSS counts resident pages and can count shared pages repeatedly across PIDs. PSS apportions shared resident pages. USS is resident Private_Clean plus Private_Dirty. Windows committed private bytes have different semantics. JS heap is recorded separately. Maxima use complete snapshots only and can miss short peaks.',
@@ -143,21 +143,23 @@ export function startLinuxMemory(dir, marker) {
   });
   let error = '';
   child.stderr.on('data', data => { error += data; });
+  child.on('error', cause => { error += cause.message; });
   const exited = new Promise(resolve => {
-    child.once('error', cause => resolve(cause.message));
     child.once('close', (code, signal) => resolve(code === 0 ? '' : 'Sampler exit: ' + (signal || code)));
   });
   return {marker, async finish() {
     const durationMs = Math.round(performance.now() - started);
     if (child.connected) child.send('stop', cause => { if (cause) error += cause.message; });
     let timeout;
-    const failure = await Promise.race([exited, new Promise(resolve => {
-      timeout = setTimeout(() => {
-        child.kill();
-        resolve('Sampler stop timeout');
-      }, 10000);
+    let failure = await Promise.race([exited, new Promise(resolve => {
+      timeout = setTimeout(() => resolve(null), 10000);
     })]);
     clearTimeout(timeout);
+    if (failure === null) {
+      child.kill('SIGKILL');
+      await exited;
+      failure = 'Sampler stop timeout';
+    }
     let samples = [];
     try {
       samples = read(output).trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
