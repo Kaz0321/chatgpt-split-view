@@ -1,22 +1,29 @@
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {spawnSync} from 'node:child_process';
 import {prepareEnvironment,checkEnvironment} from './live-environment.mjs';import {identity,sha256,fileTree,classify} from './contracts.mjs';import {obligations,validateLiveEvidence} from './live-contract.mjs';
-import {selectLiveCases,refuseUnresolvedLive,lockLiveAccount} from './live-safety.mjs';
+import {selectLiveCases,refuseUnresolvedLive,lockLiveAccount,checkLiveScope} from './live-safety.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));const argument=name=>{const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1];};
-if(process.argv.includes('--prepare'))console.log(JSON.stringify(prepareEnvironment(root),null,2));
-else if(process.argv.includes('--plan'))console.log(JSON.stringify({mode:'NO_BROWSER',cases:Object.entries(obligations).map(([id,checks])=>({id,implementation:'tests/live/recipes.mjs',checks,execution:'NOT_RUN'}))},null,2));
+if(process.argv.length===3&&process.argv[2]==='--prepare')console.log(JSON.stringify(prepareEnvironment(root),null,2));
+else if(process.argv.length===3&&process.argv[2]==='--plan')console.log(JSON.stringify({mode:'NO_BROWSER',cases:Object.entries(obligations).map(([id,checks])=>({id,implementation:'tests/live/recipes.mjs',checks,execution:'NOT_RUN'}))},null,2));
 else{
  const runId=new Date().toISOString().replace(/[:.]/g,'-'),directory=path.join(root,'artifacts/live/runs',runId);fs.mkdirSync(directory,{recursive:true,mode:0o700});const current=path.join(root,'artifacts/live/current.json');
  const run={schemaVersion:2,runId,...identity(root),packageHash:null,chromeVersion:null,testedAt:new Date().toISOString(),operator:'reviewed automated live runner',cases:Object.keys(obligations).map(id=>({id,status:'NOT_RUN',observations:[],artifacts:[]})),releaseReady:false};
- let unlock,config;const activeSessions=[];const write=status=>{fs.writeFileSync(path.join(directory,'live.json'),JSON.stringify(run,null,2));fs.writeFileSync(current,JSON.stringify({runId,status,report:path.relative(root,path.join(directory,'live.json')),releaseReady:false},null,2));};write('RUNNING');
+ let unlock,config,completed=false;const activeSessions=[];const write=status=>{fs.writeFileSync(path.join(directory,'live.json'),JSON.stringify(run,null,2));fs.writeFileSync(current,JSON.stringify({runId,status,report:path.relative(root,path.join(directory,'live.json')),releaseReady:false},null,2));};write('RUNNING');
  try{
   const order=selectLiveCases(process.argv.slice(2),obligations);
   const configFile=argument('--config');if(!configFile)throw Error('ENVIRONMENT: --config from qa:live --prepare is required');const configBytes=fs.readFileSync(configFile);config=JSON.parse(configBytes);fs.writeFileSync(path.join(directory,'environment-start.private.json'),configBytes);run.environmentHash=sha256(configBytes);checkEnvironment(root,config);
   refuseUnresolvedLive(config);
+  for(const id of order){
+   const profiles=id==='LIVE-NATIVE'?(process.argv.includes('--chrome-compat')?['chrome-base','chrome-compat']:['base','candidate']):
+    id==='LIVE-UPGRADE'||id==='LIVE-OLD-GROUP'?['upgrade']:['candidate'];
+   for(const name of profiles)checkLiveScope(config,config.profiles[name],id);
+  }
+  if(!config.fixtures)checkLiveScope(config,config.profiles.base,'SEED');
   unlock=lockLiveAccount(config.qaAccountHash,{runId,environmentId:config.environmentId});
   const packageCheck=spawnSync(process.env.PYTHON||'python',['scripts/package.py','--check'],{cwd:root,encoding:'utf8',windowsHide:true});if(packageCheck.status!==0)throw Error('ENVIRONMENT: package must match candidate before LIVE');
   const packageFile=path.join(root,'dist',`chatgpt-split-view-v${JSON.parse(fs.readFileSync(path.join(root,'extension/manifest.json'))).version}-candidate.zip`);run.packageHash=sha256(fs.readFileSync(packageFile));
   // Authenticated modules are imported only after scope/trust/access checks.
   const {LiveSession}=await import('../../tests/live/session.mjs');const {seedFixtures}=await import('../../tests/live/seed.mjs');const {recipes}=await import('../../tests/live/recipes.mjs');
+  unlock.begin();
   if(!config.fixtures){const seeding=new LiveSession({config,run,caseRecord:{id:'SEED'},directory:path.join(directory,'SEED'),profileName:'base',mode:'BASE'});activeSessions.push(seeding);try{await seeding.start();await seedFixtures(seeding,path.resolve(configFile));}finally{await seeding.close();}}
   const fixtureBytes=Buffer.from(JSON.stringify(config.fixtures,null,2));fs.writeFileSync(path.join(directory,'fixtures.private.json'),fixtureBytes);run.fixturesHash=sha256(fixtureBytes);
   for(const id of order){const c=run.cases.find(c=>c.id===id),caseDir=path.join(directory,id);fs.mkdirSync(caseDir,{recursive:true});c.startedAt=new Date().toISOString();c.profileIds={};const sessions=[];
@@ -36,9 +43,9 @@ else{
    if(c.status!=='PASS')break;
    config.lastRun.status='PASS';fs.writeFileSync(configFile,JSON.stringify(config,null,2));
   }
-  run.testedAt=new Date().toISOString();const after=identity(root);if(after.sourceHash!==run.sourceHash||after.testSuiteHash!==run.testSuiteHash)throw Error('EVIDENCE_MISMATCH: source or suite changed during live run');validateLiveEvidence(run,run,directory);write('COMPLETE');run.executionScope={caseIds:order,channel:process.argv.includes('--chrome-compat')?'chrome':'chromium'};write('COMPLETE');process.exitCode=run.cases.filter(c=>order.includes(c.id)).every(c=>c.status==='PASS')?0:1;
- }catch(error){run.setup={...classify(error),message:error.message};for(const c of run.cases.filter(c=>c.status==='NOT_RUN'))Object.assign(c,run.setup);run.testedAt=new Date().toISOString();write('BLOCKED');console.error(error.message);process.exitCode=2;}
- finally{if(activeSessions.every(s=>s.safeToUnlock()))unlock?.();}
+  run.testedAt=new Date().toISOString();const after=identity(root);if(after.sourceHash!==run.sourceHash||after.testSuiteHash!==run.testSuiteHash)throw Error('EVIDENCE_MISMATCH: source or suite changed during live run');validateLiveEvidence(run,run,directory);write('COMPLETE');run.executionScope={caseIds:order,channel:process.argv.includes('--chrome-compat')?'chrome':'chromium'};write('COMPLETE');completed=run.cases.filter(c=>order.includes(c.id)).every(c=>c.status==='PASS');process.exitCode=completed?0:1;
+ }catch(error){run.setup={...classify(error),message:error.message};for(const c of run.cases.filter(c=>c.status==='NOT_RUN'))Object.assign(c,run.setup);run.testedAt=new Date().toISOString();write('BLOCKED');fs.writeFileSync(path.join(directory,'setup-error.private.txt'),error.stack||String(error),{mode:0o600});console.error(run.setup.reasonCode);process.exitCode=2;}
+ finally{if(unlock&&activeSessions.every(s=>s.safeToUnlock())){if(completed)unlock.complete();unlock();}}
  // This public summary deliberately excludes private traces, URLs and text.
  const summary={runId,sourceHash:run.sourceHash,testSuiteHash:run.testSuiteHash,packageHash:run.packageHash,cases:run.cases.map(({id,status,reasonCode})=>({id,status,reasonCode})),releaseReady:false};fs.writeFileSync(path.join(directory,'public-results.json'),JSON.stringify(summary,null,2));console.log(JSON.stringify({directory,...summary}));
 }

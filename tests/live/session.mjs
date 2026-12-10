@@ -1,20 +1,29 @@
+import {checkLiveScope} from '../../scripts/qa/live-safety.mjs';
 import fs from 'node:fs';import path from 'node:path';import {chromium,expect} from '@playwright/test';
 import {recordContext} from '../browser/evidence.mjs';import {fileTree,sha256,acquireLock} from '../../scripts/qa/contracts.mjs';import {NativeSite,SITE,checkURL} from './native.mjs';import {SplitView} from './split-view.mjs';
+const appStartupURL='data:text/html,%3Ctitle%3EQA%3C/title%3E';
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function alive(pid){try{process.kill(pid,0);return true;}catch(e){if(e.code==='ESRCH')return false;throw e;}}
 export class LiveSession{
  constructor({config,run,caseRecord,directory,profileName='candidate',mode='ON',windowMode='normal'}){Object.assign(this,{config,run,caseRecord,directory,profileName,mode,windowMode});this.profile=config.profiles[profileName];this.epoch=0;this.bindings=new Map();this.unlock=acquireLock(this.profile.directory+'.qa-lock',{runId:run.runId,caseId:caseRecord.id});}
  async start(url=SITE+'/'){
   checkURL(url);this.startURL=url;const p=this.profile,extension=p.kind!=='BASE';
+  checkLiveScope(this.config,p,this.caseRecord.id);
+  const root=fs.realpathSync(this.config.root);
+  if(!fs.realpathSync(p.directory).startsWith(root+path.sep))throw Error('PROFILE_SCOPE: unexpected profile directory');
+  const seed=this.caseRecord.id==='SEED';
+  const startupURL=this.windowMode==='app-mode'?appStartupURL:'about:blank';
+  const fixture=this.config.fixtures?.chats.normal;
+  if(seed?url!==SITE+'/':!fixture||url!==fixture.url)throw Error('OUTCOME_UNKNOWN: start URL is outside the approved fixture scope');
   if(extension&&p.channel==='chrome'&&!p.manuallyInstalledExtensionId)throw Error('ENVIRONMENT: install the frozen candidate using Chrome extensions UI before compatibility testing');
-  const args=['--disable-sync','--no-first-run',...(this.windowMode==='app-mode'?['--app='+url]:[])];
+  const args=['--disable-sync','--no-first-run','--enable-automation',...(this.windowMode==='app-mode'?['--app='+startupURL]:[])];
   // Branded Chrome uses a manually installed unpacked extension; unsupported
   // side-loading flags are restricted to bundled Chromium.
   if(extension&&p.channel==='chromium')args.push('--disable-extensions-except='+p.extension,'--load-extension='+p.extension);
   this.context=await chromium.launchPersistentContext(p.directory,{channel:p.channel,headless:false,chromiumSandbox:true,args,ignoreDefaultArgs:[...(extension?['--disable-extensions']:[]),...(this.windowMode==='app-mode'?['about:blank']:[])],viewport:{width:1440,height:1000},timeout:20000});
   const browser=this.context.browser();if(!browser)throw Error('ENVIRONMENT: owned browser process inspection unavailable');const cdp=await browser.newBrowserCDPSession();
   const processes=await cdp.send('SystemInfo.getProcessInfo');this.pid=processes.processInfo.find(p=>p.type==='browser')?.id;if(!Number.isInteger(this.pid))throw Error('ENVIRONMENT: owned browser PID unavailable');
-  const command=await cdp.send('Browser.getBrowserCommandLine');if(this.windowMode==='app-mode'&&!command.arguments.includes('--app='+url))throw Error('ENVIRONMENT: app-mode flag missing');
+  const command=await cdp.send('Browser.getBrowserCommandLine');if(this.windowMode==='app-mode'&&!command.arguments.includes('--app='+startupURL))throw Error('ENVIRONMENT: app-mode flag missing');
   const actualProfile=command.arguments.find(a=>a.startsWith('--user-data-dir='))?.slice('--user-data-dir='.length);if(!actualProfile||fs.realpathSync(actualProfile)!==fs.realpathSync(p.directory)||!command.arguments.includes('--disable-sync'))throw Error('PROFILE_SCOPE: actual browser profile/sync does not match QA configuration');await cdp.detach();
   this.extensionId=null;
   if(extension){const w=this.context.serviceWorkers()[0]||await this.context.waitForEvent('serviceworker',{timeout:15000});this.extensionId=new URL(w.url()).host;
@@ -29,13 +38,20 @@ export class LiveSession{
    this.installedFiles=Object.fromEntries(actual.files.map(f=>[f.name,sha256(Buffer.from(f.bytes))]));
    if(p.manuallyInstalledExtensionId&&actual.id!==p.manuallyInstalledExtensionId)throw Error('INSTALLED_CANDIDATE_MISMATCH: Chrome extension ID');
   }
-  this.run.chromeVersion=browser.version();this.page=this.context.pages().find(page=>page.url()===url)||this.context.pages()[0];
-  if(!this.page&&this.windowMode==='app-mode')this.page=await this.context.waitForEvent('page',{timeout:12000});
-  this.page??=await this.context.newPage();this.page.setDefaultTimeout(12000);
-  if(this.windowMode==='app-mode')await this.page.waitForURL(url,{waitUntil:'domcontentloaded'});
-  else if(this.page.url()!==url)await this.page.goto(url,{waitUntil:'domcontentloaded'});
-  checkURL(this.page.url());this.native=new NativeSite(this.page);await this.native.qaAccount(this.config.qaAccountHash);
-  if(this.page.url()!==url)throw Error('OUTCOME_UNKNOWN: starting page did not match its expected URL');
+  this.run.chromeVersion=browser.version();
+  if(!this.context.pages().length&&this.windowMode==='app-mode')await this.context.waitForEvent('page',{timeout:12000});
+  const pages=this.context.pages();
+  if(pages.length!==1||pages[0].url()!==startupURL)throw Error('PROFILE_SCOPE: only an isolated blank startup window is allowed');
+  this.page=pages[0];this.page.setDefaultTimeout(12000);
+  await this.page.goto(SITE+'/',{waitUntil:'domcontentloaded'});
+  if(this.page.url()!==SITE+'/')throw Error('AUTH_REQUIRED: neutral QA account page unavailable');
+  this.native=new NativeSite(this.page);await this.native.qaAccount(this.config.qaAccountHash);
+  if(!seed){
+   await this.page.goto(url,{waitUntil:'domcontentloaded'});
+   if(this.page.url()!==url)throw Error('OUTCOME_UNKNOWN: starting page did not match its expected URL');
+   const first=this.config.syntheticPrefix+' normal first message. Reply with ACK only.';
+   await this.native.historyReady([first]);
+  }
   this.epoch++;
   if(this.caseRecord.id!=='SEED'){
    const info={title:this.caseRecord.id,retry:0,outputPath:(...parts)=>path.join(this.directory,this.profileName+'-'+this.mode,...parts)};
@@ -46,7 +62,20 @@ export class LiveSession{
   if(this.mode==='ON')await expect(this.split.frame().locator('#prompt-textarea')).toBeVisible();
   return this;
  }
- ui(n=0){return new NativeSite(this.mode==='ON'?this.split.frame(n):this.page,async()=>{const expected=this.mode==='ON'?this.bindings.get(n):this.startURL,actual=this.mode==='ON'?await this.frameURL(n):this.page.url();if(!expected||actual!==expected)throw Error('OUTCOME_UNKNOWN: native mutation target does not match its bound synthetic conversation');checkURL(actual);},(kind,value)=>this.recordAction(kind,value));}
+ ui(n=0){
+  const surface=this.mode==='ON'?this.split.frame(n):this.page;
+  return new NativeSite(surface,async()=>{
+   const expected=this.mode==='ON'?this.bindings.get(n):this.startURL;
+   const actual=this.mode==='ON'?await this.frameURL(n):this.page.url();
+   if(!expected||actual!==expected)throw Error('OUTCOME_UNKNOWN: native mutation target does not match its bound synthetic conversation');
+   checkURL(actual);
+   const seed=Object.entries(this.config.fixtures?.chats||{}).find(([,chat])=>chat.url===actual);
+   if(seed){
+    const first=this.config.syntheticPrefix+' '+seed[0]+' first message. Reply with ACK only.';
+    if(await new NativeSite(surface).messageCount(first)!==1)throw Error('OUTCOME_UNKNOWN: seeded conversation ownership no longer matches');
+   }
+  },(kind,value)=>this.recordAction(kind,value));
+ }
  recordAction(kind,value){
   fs.mkdirSync(this.directory,{recursive:true,mode:0o700});
   const entry={at:new Date().toISOString(),runId:this.run.runId,caseId:this.caseRecord.id,epoch:this.epoch,kind,digest:sha256(value),state:'BEFORE_DISPATCH'};
