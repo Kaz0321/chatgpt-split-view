@@ -1,3 +1,4 @@
+import {matchesAmbiguousSend} from '../../scripts/qa/live-safety.mjs';
 import {expect} from '@playwright/test';import {isDeepStrictEqual} from 'node:util';import fs from 'node:fs';import path from 'node:path';
 import {NativeSite,SITE} from './native.mjs';
 const same=(a,b)=>isDeepStrictEqual(a,b);
@@ -27,16 +28,34 @@ async function unsent({open,fixtures,fact,marker}){
  }finally{await s.close();}
 }
 async function sent({open,fixtures,fact,marker}){
- const s=await open({windowMode:'app-mode'});try{fact('app-mode',s.windowMode==='app-mode');await s.ui().input(marker);await s.split.saved();await s.beforeImmediateClose();await s.ui().send();s.boundary.sendDispatchedAt=new Date().toISOString();const first=await s.shutdown();await s.start(fixtures.chats.normal.url);await s.findPane(fixtures.chats.normal.url);fact('restart-1',true,{...first,currentProfileId:s.profile.profileId,currentExtensionId:s.extensionId});
+ const s=await open({windowMode:'app-mode'});try{fact('app-mode',s.windowMode==='app-mode');await s.ui().input(marker);await s.split.saved();await s.beforeImmediateClose();await s.ui().send(marker);s.boundary.sendDispatchedAt=new Date().toISOString();const first=await s.shutdown();await s.start(fixtures.chats.normal.url);await s.findPane(fixtures.chats.normal.url);fact('restart-1',true,{...first,currentProfileId:s.profile.profileId,currentExtensionId:s.extensionId});
   const counts=[await noSend(s,fixtures.chats.normal.url,marker,fixtures)],editors=[await s.ui().composer().textContent()];await restartFact(s,fact,2);counts.push(await noSend(s,fixtures.chats.normal.url,marker,fixtures));editors.push(await s.ui().composer().textContent());
   if(counts[0]===0)throw Error('OUTCOME_UNKNOWN: immediate-close send was not found in standard native history');fact('send-observed-in-native-history',counts[0]===1,{counts});fact('no-duplicate-send',counts.every(c=>c===1),{counts});fact('no-reinsert',editors.every(t=>!t.includes(marker)),{editors});
  }finally{await s.close();}
 }
 async function ambiguous({open,fixtures,fact,marker}){
- const s=await open({windowMode:'app-mode'});let release;try{fact('app-mode',s.windowMode==='app-mode');await s.ui().input(marker);await s.split.saved();const group=marker+' group';await s.split.saveGroup(group);let seen=false,completed=false,networkError=null;
-  const boundary=new Promise(resolve=>{release=resolve;});await s.context.route(url=>new URL(url).pathname.endsWith('/conversation'),async route=>{if(route.request().method()!=='POST')return route.continue();seen=true;const response=route.fetch().then(()=>{completed=true;}).catch(e=>{networkError=e.message;});release();await response;});
-  await s.beforeImmediateClose();await s.ui().send();await Promise.race([boundary,new Promise((_,reject)=>setTimeout(()=>reject(Error('SITE_CHANGED: controllable conversation request boundary unavailable')),10000))]);
-  fact('uncertain-boundary-observed',seen&&!completed,{requestObserved:seen,nativeResponseDelivered:false,networkError});s.boundary.requestObservedAt=new Date().toISOString();const first=await s.shutdown();await s.start(fixtures.chats.normal.url);await s.findPane(fixtures.chats.normal.url);fact('restart-1',true,{...first,currentProfileId:s.profile.profileId,currentExtensionId:s.extensionId});
+ const s=await open({windowMode:'app-mode'});let release;try{fact('app-mode',s.windowMode==='app-mode');await s.ui().input(marker);await s.split.saved();const group=marker+' group';await s.split.saveGroup(group);let seen=false,completed=false,networkError=null,invalidRequest=false;
+  const frame=await s.nativeFrame();
+  const target=fixtures.chats.normal.url;
+  const endpoint='https://chatgpt.com/backend-api/conversation';
+  const boundary=new Promise((resolve,reject)=>{release={resolve,reject};});
+  boundary.catch(()=>{}); // The request can be rejected before the key action returns.
+  await s.page.route(endpoint,async route=>{
+   const request=route.request();
+   if(request.method()!=='POST')return route.continue();
+   if(seen||!matchesAmbiguousSend(request,{frame,target,marker})){
+    invalidRequest=true;
+    await route.abort();
+    release.reject(Error('OUTCOME_UNKNOWN: ambiguous send request could not be uniquely bound'));
+    return;
+   }
+   seen=true;
+   const response=route.fetch({maxRetries:0,maxRedirects:0}).then(()=>{completed=true;}).catch(()=>{networkError='request did not settle before capture';});
+   release.resolve();
+   await response;
+  });
+  await s.beforeImmediateClose();await s.ui().send(marker);await Promise.race([boundary,new Promise((_,reject)=>setTimeout(()=>reject(Error('SITE_CHANGED: controllable conversation request boundary unavailable')),10000))]);
+  fact('uncertain-boundary-observed',seen&&!completed&&!invalidRequest,{requestObserved:seen,nativeResponseDelivered:false,networkError});s.boundary.requestObservedAt=new Date().toISOString();const first=await s.shutdown();await s.start(fixtures.chats.normal.url);await s.findPane(fixtures.chats.normal.url);fact('restart-1',true,{...first,currentProfileId:s.profile.profileId,currentExtensionId:s.extensionId});
   const recovered=[],counts=[],sent=[];for(let n=1;n<=2;n++){if(n===2)await restartFact(s,fact,n);counts.push(await repeatRestore(s,group,fact,n));recovered.push(await draftAvailable(s,marker));sent.push(await noSend(s,fixtures.chats.normal.url,marker,fixtures));}
   fact('exact-recovery',recovered.every(r=>r.recovery.texts.includes(marker)),{recovered});fact('no-auto-insert',recovered.every(r=>!r.direct.includes(marker)));fact('no-auto-send',sent[0]===sent[1]&&sent[0]<=1,{nativeCounts:sent});fact('no-candidate-growth',counts[0]===counts[1],{counts});
  }finally{await s.close();}
@@ -45,7 +64,7 @@ async function upgrade({open,fixtures,fact,marker,config,oldGroup=false}){
  const s=await open({profileName:'upgrade',windowMode:'app-mode',deferStart:true});try{
   await s.replaceWith(config.baseline.directory);await s.start(fixtures.chats.normal.url);await s.resetForCase();const baselineFiles={...s.installedFiles},extensionId=s.extensionId,profile=s.profile.profileId,install=s.profile.extension;
   await s.ui().input(marker);const last=await select(s,fixtures.chats.other.url);await s.ui(last).input(marker);await s.split.saved();const initialOrder=await s.split.snapshot();const settings=await s.split.distinctiveSettings();await s.split.pane(0).getByRole('button',{name:/^列 [0-9]+ を移動$/}).press('Alt+ArrowRight');await s.split.saved();const group=marker+' group';await s.split.saveGroup(group);const before=await s.split.snapshot();expect(before.map(p=>p.url)).not.toEqual(initialOrder.map(p=>p.url));
-  if(oldGroup){await s.ui(0).send();await expect.poll(()=>s.ui(0).messageCount(marker)).toBe(1);}
+  if(oldGroup){await s.ui(0).send(marker);await expect.poll(()=>s.ui(0).messageCount(marker)).toBe(1);}
   await s.shutdown();await s.replaceWith(config.profiles.candidate.extension);await s.start(fixtures.chats.normal.url);
   if(oldGroup){fact('app-mode',true);fact('old-version-fixture',Object.entries(config.baseline.files).every(([f,h])=>baselineFiles[f]===h));fact('same-text-two-owners',before.length>=2&&before[0].url!==before.at(-1).url);fact('only-one-sent',await noSend(s,fixtures.chats.normal.url,marker,fixtures)===1&&await noSend(s,fixtures.chats.other.url,marker,fixtures)===0);
    await s.split.restoreGroup(group);const counts=[(await s.split.recovery()).count],recoveries=[await s.split.recovery()],editors=[await s.ui(await s.findPane(fixtures.chats.normal.url)).composer().textContent()];for(let n=1;n<=2;n++){await restartFact(s,fact,n);counts.push(await repeatRestore(s,group,fact,n));recoveries.push(await s.split.recovery());editors.push(await s.ui(await s.findPane(fixtures.chats.normal.url)).composer().textContent());}
@@ -78,7 +97,7 @@ async function panes({open,fixtures,fact,marker}){const s=await open({});let tar
  s.page.once('dialog',d=>d.accept());const popup=s.context.waitForEvent('page');await s.split.pane(target).getByRole('button',{name:'新規ウィンドウ',exact:true}).click();const detached=await popup;await detached.getByRole('button',{name:'タブに統合',exact:true}).waitFor();detached.once('dialog',d=>d.accept());await detached.getByRole('button',{name:'タブに統合',exact:true}).click();await expect(detached.getByRole('status')).toContainText('統合しました');fact('detach-rejoin',await s.frameURL(target)===fixtures.chats.normal.url);await detached.close();
  const widthBefore=(await s.split.pane(target).boundingBox()).width;await s.split.pane(target).getByRole('button',{name:'この列を広げる',exact:true}).click();const wide=(await s.split.pane(target).boundingBox()).width;await s.split.pane(target).getByRole('button',{name:'この列の幅を戻す',exact:true}).click();fact('resize',wide>widthBefore&&Math.abs((await s.split.pane(target).boundingBox()).width-widthBefore)<2);fact('drafts',await s.ui(target).composer().textContent()===marker);fact('attachments',await s.split.frame(target).getByText('sv-qa.txt',{exact:true}).isVisible());fact('pane-order',same((await s.split.snapshot()).slice(0,before.length).map(p=>p.url),before.map(p=>p.url)));
 }finally{await s.close();}}
-async function identity({open,fixtures,fact,marker}){const s=await open({});try{await s.ui().input(marker+' original');const oldCount=await s.split.panes().count();const project=fixtures.projects[0];const homeIndex=await select(s,project.url);const home=s.split.frame(homeIndex);const newChat=home.getByRole('button',{name:/New chat|新しいチャット/});if(await newChat.count()!==1)throw Error('SITE_CHANGED: unique project new chat unavailable');await newChat.click();const n=await s.split.panes().count()-1;fact('new-chat',await s.split.panes().count()>oldCount);await s.bindNew(n);await s.ui(n).input(marker+' new');await s.ui(n).send();await expect.poll(()=>s.frameURL(n)).toMatch(/\/c\//);const url=await s.adoptCreated(n,marker+' new');fact('url-settled',url.includes(project.id));await s.ui(n).rename(marker+' renamed');const independent=await s.independent(url);try{fact('rename',(await independent.page.title()).includes(marker+' renamed'));}finally{await independent.page.close();}
+async function identity({open,fixtures,fact,marker}){const s=await open({});try{await s.ui().input(marker+' original');const oldCount=await s.split.panes().count();const project=fixtures.projects[0];const homeIndex=await select(s,project.url);const home=s.split.frame(homeIndex);const newChat=home.getByRole('button',{name:/New chat|新しいチャット/});if(await newChat.count()!==1)throw Error('SITE_CHANGED: unique project new chat unavailable');await newChat.click();const n=await s.split.panes().count()-1;fact('new-chat',await s.split.panes().count()>oldCount);await s.bindNew(n);await s.ui(n).input(marker+' new');await s.ui(n).send(marker+' new');await expect.poll(()=>s.frameURL(n)).toMatch(/\/c\//);const url=await s.adoptCreated(n,marker+' new');fact('url-settled',url.includes(project.id));await s.ui(n).rename(marker+' renamed');const independent=await s.independent(url);try{fact('rename',(await independent.page.title()).includes(marker+' renamed'));}finally{await independent.page.close();}
  await s.ui(n).branch(1);await expect.poll(()=>s.split.panes().count()).toBeGreaterThan(n+1);const branchURL=await s.frameURL(await s.split.panes().count()-1);fact('branch',branchURL!==url&&/\/c\//.test(branchURL));const count=await s.split.panes().count();await select(s,url);fact('reselect',await s.split.panes().count()===count);fact('no-duplicate',new Set((await s.split.snapshot()).map(p=>p.url)).size===count);fact('owner-preserved',await s.ui(0).composer().textContent()===marker+' original');
 }finally{await s.close();}}
 export const recipes={'LIVE-NATIVE':native,'LIVE-SENT':sent,'LIVE-UNSENT':unsent,'LIVE-AMBIGUOUS':ambiguous,'LIVE-OLD-GROUP':args=>upgrade({...args,oldGroup:true}),'LIVE-UPGRADE':upgrade,'LIVE-PANES':panes,'LIVE-IDENTITY':identity,'LIVE-DOTS':dots,'LIVE-BRANCH':branch,'LIVE-TITLE':title,'LIVE-PROJECT-HOME':projectHome,'LIVE-CONVERSATION-MENU':conversationMenu};

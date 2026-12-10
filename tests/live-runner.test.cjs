@@ -19,3 +19,43 @@ test('LIVE branch cannot use ordinary sidebar history as native parent lineage',
  const session={ui:()=>({input:async()=>{},branch:async()=>{count=2;},composer:()=>({textContent:async()=>marker})}),split:{panes:()=>({count:async()=>count}),frame:()=>({locator:()=>({allTextContents:async()=>messages})})},frameURL:async(n=0)=>n===0?original:copy,independent:async()=>({page:{locator:s=>s==='[data-message-author-role]'?{allTextContents:async()=>messages.slice(0,2)}:{count:async()=>1,isVisible:async()=>true},getByRole:()=>emptyLineage,close:async()=>{}}}),close:async()=>{}};
  await assert.rejects(recipes['LIVE-BRANCH']({open:async()=>session,fixtures,marker,fact:(key,actual)=>assert.equal(actual,true,key)}),/native parent lineage/);
 });
+
+test('LIVE options fail before selection and an arbitrary reconciliation cannot replay an incomplete case', async () => {
+ const {selectLiveCases,refuseUnresolvedLive}=await import('../scripts/qa/live-safety.mjs');
+ const {obligations}=await import('../scripts/qa/live-contract.mjs');
+ assert.equal(selectLiveCases([],obligations).length,13);
+ for(const args of [['--case'],['--case','constructor'],['--case','LIVE-NATIVE','--case','LIVE-UNSENT'],['--chrome-compat']]){
+  assert.throws(()=>selectLiveCases(args,obligations),/ENVIRONMENT/);
+ }
+ assert.deepEqual(selectLiveCases(['--chrome-compat','--case','LIVE-NATIVE'],obligations),['LIVE-NATIVE']);
+ assert.throws(()=>refuseUnresolvedLive({lastRun:{status:'INCOMPLETE'},resumeResolution:true}),/OUTCOME_UNKNOWN/);
+ assert.throws(()=>refuseUnresolvedLive({seedPending:{action:'send'}}),/OUTCOME_UNKNOWN/);
+});
+
+test('LIVE account lock is exclusive across independent worktree callers',async()=>{
+ const {accountDigest,lockLiveAccount}=await import('../scripts/qa/live-safety.mjs');
+ const {randomUUID}=require('node:crypto');
+ const hash=accountDigest(randomUUID()+'@example.invalid');
+ const release=lockLiveAccount(hash,{worktree:'one'});
+ try{assert.throws(()=>lockLiveAccount(hash,{worktree:'two'}),{code:'RUN_LOCKED'});}
+ finally{release();}
+ lockLiveAccount(hash,{worktree:'two'})();
+});
+
+test('ambiguous LIVE send requires the exact endpoint, frame, conversation and synthetic marker', async()=>{
+ const {matchesAmbiguousSend}=await import('../scripts/qa/live-safety.mjs');
+ const target='https://chatgpt.com/c/example',marker='SV QA run and case';
+ const frame={url:()=>target};
+ const request={url:()=> 'https://chatgpt.com/backend-api/conversation', method:()=> 'POST',
+  frame:()=>frame,postDataJSON:()=>({conversation_id:'example',messages:[{author:{role:'user'},content:{parts:[marker]}}]})};
+ const scope={frame,target,marker};
+ assert.equal(matchesAmbiguousSend(request,scope),true);
+ for(const override of [
+  {url:()=> 'https://example.invalid/backend-api/conversation'},
+  {frame:()=>({...frame})}, {method:()=> 'GET'},
+  {postDataJSON:()=>({...request.postDataJSON(),conversation_id:'other'})},
+  {postDataJSON:()=>({...request.postDataJSON(),messages:[{author:{role:'user'},content:{parts:['other']}}]})},
+ ]){
+  assert.equal(matchesAmbiguousSend({...request,...override},scope),false);
+ }
+});
