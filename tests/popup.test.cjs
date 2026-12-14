@@ -19,7 +19,7 @@ class Element {
 }
 
 function harness(initial = {}) {
-  const ids = ['popup', 'toggle-workspace', 'workspace-controls', 'pane-count', 'add-pane', 'equal-columns', 'width-form',
+  const ids = ['build-version', 'popup', 'toggle-workspace', 'workspace-controls', 'pane-count', 'add-pane', 'equal-columns', 'width-form',
     'pane-width', 'apply-width', 'width-help', 'url-form', 'chat-url', 'add-url', 'restore-form', 'hidden-panes', 'restore-pane',
     'status', 'retry-status', 'open-options'];
   const nodes = Object.fromEntries(ids.map(id => [id, new Element()]));
@@ -51,7 +51,7 @@ function harness(initial = {}) {
         return structuredClone(data.state);
       }
     },
-    runtime: { async openOptionsPage() { data.optionsCalls++; if (data.optionsError) throw new Error('failed'); } }
+    runtime: { getManifest: () => require('../extension/manifest.json'), async openOptionsPage() { data.optionsCalls++; if (data.optionsError) throw new Error('failed'); } }
   };
   const controller = Popup.mount(document, chrome);
   return { nodes, data, document, chrome, controller };
@@ -68,6 +68,8 @@ test('state validation rejects malformed replies and bounds displayed width', ()
 
 test('initial status queries active current-window ID without reading a URL', async () => {
   const h = harness();
+  assert.equal(h.nodes['build-version'].textContent, require('../extension/manifest.json').version_name);
+  assert.match(h.nodes['build-version'].textContent, /通常版|メモリ診断版/);
   assert.equal(h.nodes['toggle-workspace'].disabled, true);
   await settle();
   assert.deepEqual(h.data.queries, [{ active: true, currentWindow: true }]);

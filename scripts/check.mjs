@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const extension = join(root, 'extension');
 const manifest = JSON.parse(readFileSync(join(extension, 'manifest.json'), 'utf8'));
-const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-assert.equal(pkg.version, manifest.version);
+execFileSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
+  ['scripts/check-version.py'], { cwd: root, stdio: 'inherit' });
 assert.equal(manifest.manifest_version, 3);
 for (const entry of [manifest.background.service_worker, manifest.action.default_popup,
   manifest.options_ui.page, ...manifest.content_scripts.flatMap(script => script.js)]) {

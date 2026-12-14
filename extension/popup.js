@@ -28,6 +28,7 @@
   function mount(document, chromeApi) {
     const node = id => document.getElementById(id);
     const panel = node('popup');
+    node('build-version').textContent = chromeApi.runtime.getManifest().version_name;
     const toggle = node('toggle-workspace');
     const controls = node('workspace-controls');
     const add = node('add-pane');

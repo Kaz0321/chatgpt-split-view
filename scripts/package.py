@@ -5,6 +5,8 @@ import io
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,22 +66,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Validate an existing package against source')
     args = parser.parse_args()
+    check = subprocess.run([sys.executable, str(ROOT / 'scripts/check-version.py'), '--print-zip'],
+                           stdout=subprocess.PIPE, text=True)
+    if check.returncode:
+        raise SystemExit(check.returncode)
     manifest = json.loads((EXTENSION / 'manifest.json').read_text(encoding='utf-8'))
     version = manifest['version']
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:\.\d+)?', version):
         raise ValueError('Invalid manifest version')
     target = ROOT / 'dist' / f'chatgpt-split-view-v{version}-candidate.zip'
+    # Keep the original version-only path for the QA evidence tools.
+    named = target.with_name(check.stdout.strip())
     expected = archive_bytes()
     if args.check:
-        if target.read_bytes() != expected:
+        if target.read_bytes() != expected or named.read_bytes() != expected:
             raise ValueError('Package bytes differ from current allowlisted source')
     else:
         target.parent.mkdir(exist_ok=True)
         target.write_bytes(expected)
+        named.write_bytes(expected)
     with zipfile.ZipFile(target) as archive:
         if archive.testzip() is not None or set(archive.namelist()) != set(FILES):
             raise ValueError('Archive integrity or allowlist mismatch')
-    print(f'PASS: {target.relative_to(ROOT)} ({len(expected)} bytes)')
+    print(f'PASS: {named.relative_to(ROOT)} ({len(expected)} bytes)')
     print(f'SHA256 {hashlib.sha256(expected).hexdigest()}')
 
 

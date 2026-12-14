@@ -1,6 +1,6 @@
 {
   "name": "chatgpt-split-view",
-  "version": "1.0.20",
+  "version": "1.0.21",
   "private": true,
   "description": "ChatGPT conversations in resizable side-by-side columns; experimental Chrome extension",
   "license": "MIT",
