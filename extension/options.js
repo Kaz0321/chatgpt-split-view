@@ -53,7 +53,57 @@
     });
   }
 
+  // Session-scoped. The common settings form and its JSON never include this choice.
+  function mountMainSidebar(document, api) {
+    const select = document.getElementById('main-sidebar-mode');
+    if (!select) return;
+    const note = document.getElementById('main-sidebar-note');
+    const help = note.textContent;
+    let tabId, key, revision = 0;
+    const normalize = value => ['show', 'hide'].includes(value) ? value : 'default';
+    async function load() {
+      const request = ++revision;
+      select.disabled = true;
+      try {
+        const tab = await api.tabs.getCurrent();
+        if (request !== revision) return;
+        if (!Number.isInteger(tab?.windowId) || tab.windowId < 0) throw Error('No window');
+        tabId = tab.id;
+        key = 'cgww.mainSidebar.' + tab.windowId;
+        const values = await api.storage.session.get(key);
+        if (request !== revision) return;
+        select.value = normalize(values[key]);
+        note.textContent = help;
+        select.disabled = false;
+      } catch {
+        if (request === revision) note.textContent = 'ウィンドウ設定を取得できません。設定画面を再読み込みしてください。';
+      }
+    }
+    api.tabs.onAttached.addListener(id => { if (id === tabId) void load(); });
+    api.storage.onChanged.addListener((changes,area) => {
+      if (area === 'session' && changes[key]) void load();
+    });
+    select.addEventListener('change', async () => {
+      const next = select.value, request = ++revision;
+      select.disabled = true;
+      try {
+        const tab = await api.tabs.getCurrent();
+        if (request !== revision) return;
+        if ('cgww.mainSidebar.' + tab.windowId !== key) return void load();
+        if (next === 'default') await api.storage.session.remove(key);
+        else await api.storage.session.set({[key]: next});
+        if (request === revision) await load();
+      } catch {
+        if (request !== revision) return;
+        await load();
+        note.textContent = '左ペインの設定を保存できませんでした。もう一度お試しください。';
+      }
+    });
+    void load();
+  }
+
   function mount(document, chromeApi, browser = root) {
+    mountMainSidebar(document, chromeApi);
     const find = id => document.getElementById(id);
     const form = find('settings-form');
     const fieldset = find('settings-fields');

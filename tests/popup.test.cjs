@@ -27,6 +27,11 @@ function harness(initial = {}) {
   const document = { getElementById: id => nodes[id], createElement: tag => { assert.equal(tag, 'option'); return new Element(); } };
   const chrome = {
     tabs: {
+      async create(options) {
+        data.optionsCalls++;
+        data.created = options;
+        if (data.optionsError) throw new Error('failed');
+      },
       async query(query) {
         data.queries.push(query);
         if (data.queryError) throw new Error('query rejected');
@@ -51,7 +56,8 @@ function harness(initial = {}) {
         return structuredClone(data.state);
       }
     },
-    runtime: { getManifest: () => require('../extension/manifest.json'), async openOptionsPage() { data.optionsCalls++; if (data.optionsError) throw new Error('failed'); } }
+    windows: { async getCurrent() { return {id: 28}; } },
+    runtime: { getManifest: () => require('../extension/manifest.json'), getURL: page => 'chrome-extension://test/' + page }
   };
   const controller = Popup.mount(document, chrome);
   return { nodes, data, document, chrome, controller };
@@ -190,6 +196,7 @@ test('unavailable tabs show recoverable error; options still opens and retry ref
   assert.match(h.nodes.status.textContent, /未送信/);
   await h.nodes['open-options'].emit('click');
   assert.equal(h.data.optionsCalls, 1);
+  assert.deepEqual(h.data.created,{windowId:28,active:true,url:'chrome-extension://test/options.html'});
   h.data.sendError = false; h.data.tabId = 30;
   await h.nodes['retry-status'].emit('click');
   assert.equal(h.data.calls.at(-1).tabId, 30);
@@ -240,6 +247,7 @@ test('static popup is CSP-compatible, accessible, and uses native forms rather t
   for (const id of ['pane-width', 'chat-url', 'hidden-panes']) assert.match(html, new RegExp(`for="${id}"`));
   assert.match(html, /role="status"/);
   assert.match(html, /候補版/);
+  assert.doesNotMatch(html, /main-sidebar-mode/);
   assert.match(html, /別端末との同期を保証するものではありません/);
 });
 

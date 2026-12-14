@@ -167,6 +167,80 @@
   const NATIVE_OPEN_LABELS = ['Open sidebar','Show sidebar','サイドバーを開く','サイドバーを表示','サイドバーを表示する'];
   const NATIVE_CLOSE_LABELS = ['Close sidebar','Hide sidebar','サイドバーを閉じる','サイドバーを非表示','サイドバーを非表示にする'];
   const MASTER_SIDEBAR='.app-shell-left-panel, #app-shell-sidebar, #ds-sidebar, #stage-slideover-sidebar, [data-testid="sidebar"], [data-testid="sidebar-navigation"]';
+  // Window-specific main page presentation. Never invoke a site preference
+  // toggle or carry this override into a split pane, workspace or saved group.
+  let mainSidebarMode='default',mainSidebarRequest=0,mainSidebarNode=null,mainSidebarStyle=null,mainSidebarSizer=null;
+  function clearMainSidebar(){
+    if(!mainSidebarNode&&!mainSidebarStyle)return;
+    mainSidebarSizer?.disconnect();mainSidebarSizer=null;
+    mainSidebarNode?.removeAttribute('data-cgww-main-sidebar');
+    document.documentElement.removeAttribute('data-cgww-main-fixed');
+    document.documentElement.style.removeProperty('--cgww-main-inset');
+    mainSidebarNode=null;
+    mainSidebarStyle?.remove();mainSidebarStyle=null;
+  }
+  function syncMainSidebar(){
+    if(extensionStopped||state.enabled||mainSidebarMode==='default'){clearMainSidebar();return;}
+    const node=Array.from(document.querySelectorAll(MASTER_SIDEBAR)).find(el=>
+      !el.closest('dialog,[role="dialog"],[role="alertdialog"],[role="menu"]'));
+    if(!node){clearMainSidebar();return;}
+    if(mainSidebarNode===node&&mainSidebarStyle?.isConnected&&
+       node.getAttribute('data-cgww-main-sidebar')===mainSidebarMode)return;
+    clearMainSidebar();mainSidebarNode=node;
+    node.setAttribute('data-cgww-main-sidebar',mainSidebarMode);
+    mainSidebarStyle=document.createElement('style');
+    mainSidebarStyle.id='cgww-main-sidebar-style';
+    mainSidebarStyle.textContent=`
+      [data-cgww-main-sidebar="hide"]{display:none!important}
+      [data-cgww-main-sidebar="hide"] + main{margin-left:0!important}
+      html[data-cgww-main-fixed] [data-cgww-main-sidebar="show"] + main{margin-left:var(--cgww-main-inset)!important}
+      [data-cgww-main-sidebar="show"]{
+        display:flex!important;visibility:visible!important;opacity:1!important;
+        transform:none!important;translate:none!important;clip-path:none!important;
+        min-width:min(260px,70vw)!important;pointer-events:auto!important
+      }
+      [data-cgww-main-sidebar="show"] :has([data-slate-sidebar-content]),
+      [data-cgww-main-sidebar="show"] [data-slate-sidebar-content]{
+        display:flex!important;visibility:visible!important;opacity:1!important;
+        content-visibility:visible!important;transform:none!important;translate:none!important;
+        clip:auto!important;clip-path:none!important;pointer-events:auto!important;
+        min-width:0!important;max-width:100%!important;width:100%!important;
+        margin:0!important;height:100%!important
+      }
+      [data-cgww-main-sidebar="show"] [data-slate-sidebar-content]{
+        display:block!important;position:relative!important;inset:auto!important;flex:1 1 0!important
+      }`;
+    document.documentElement.appendChild(mainSidebarStyle);
+    // Fixed sidebars do not reserve space in the document flow.
+    if(mainSidebarMode==='show'&&node.nextElementSibling?.matches('main')){
+      const align=()=>{
+        if(mainSidebarNode!==node||mainSidebarMode!=='show'||state.enabled)return;
+        const style=document.documentElement.style;
+        const fixed=getComputedStyle(node).position==='fixed';
+        document.documentElement.toggleAttribute('data-cgww-main-fixed',fixed);
+        if(fixed)
+          style.setProperty('--cgww-main-inset',Math.max(0,node.getBoundingClientRect().right)+'px');
+        else style.removeProperty('--cgww-main-inset');
+      };
+      align();
+      mainSidebarSizer=new ResizeObserver(align);mainSidebarSizer.observe(node);
+    }
+  }
+  async function refreshMainSidebar(){
+    if(extensionStopped||!chrome.runtime?.id)return;
+    const request=++mainSidebarRequest;
+    try{
+      const result=await chrome.runtime.sendMessage({type:'CGWW_MAIN_SIDEBAR'});
+      if(extensionStopped||request!==mainSidebarRequest)return;
+      mainSidebarMode=result?.ok&&['show','hide'].includes(result.mode)?result.mode:'default';
+    }catch{
+      if(extensionStopped||request!==mainSidebarRequest)return;
+      mainSidebarMode='default';
+    }
+    syncMainSidebar();
+    if(viewToggle&&!state.enabled)mountReturnButton();
+  }
+
   function nativeSidebarControls(open) {
     const labels=open?NATIVE_OPEN_LABELS:NATIVE_CLOSE_LABELS;
     const testid=open?'open-sidebar-button':'close-sidebar-button';
@@ -875,6 +949,7 @@
       // after a temporary fallback. Reparent only when the native target changes.
       returnObserver=new MutationObserver(records=>{
         if(state.enabled||records.every(record=>record.target===returnHost))return;
+        syncMainSidebar();
         const next=returnMountTarget();
         if(next&&(!returnHost.isConnected||returnHost.parentElement!==next.target||(next.after&&returnHost.previousElementSibling!==next.after)||(!next.after&&returnHost.style.marginLeft!==`${next.inset||0}px`)))mountReturnButton();
       });
@@ -1234,6 +1309,7 @@
   function setEnabled(enabled, restoring=false) {
     if(extensionStopped)return;
     hideControlTooltip();
+    if(enabled)clearMainSidebar();
     if(enabled&&(!state.enabled||!masterObserver)){sidebarInitiallyClosed=!!findNativeOpener()&&!measureNativeSidebar();sidebarOpenedForSplit=null;}
     state.enabled = Boolean(enabled);
     panel.hidden = !state.enabled;
@@ -1247,7 +1323,7 @@
     if (state.enabled) {
       for (const p of state.panes) if (p.visible) renderPane(p);
       startMasterWatch();ensureMasterSidebar();startNativeMenuWatch();
-    } else {stopNativeMenuWatch();stopMasterWatch();restoreSidebarBeforeSplit();}
+    } else {stopNativeMenuWatch();stopMasterWatch();restoreSidebarBeforeSplit();syncMainSidebar();}
     applyColumnWidths(); syncOverlay(); safeSave();
   }
 
@@ -2122,7 +2198,7 @@
 
   function stopInvalidatedExtension() {
     if(extensionStopped)return;
-    extensionStopped=true;state.enabled=false;
+    extensionStopped=true;state.enabled=false;clearMainSidebar();
     memoryPanel?.dialog.close();memoryPanel?.dialog.remove();memoryPanel=null;
     clearInterval(titleSyncTimer);clearTimeout(contentLayoutTimer);contentLayoutTimer=null;
     returnObserver?.disconnect();returnObserver=null;geometryObserver?.disconnect();contentLayoutObserver?.disconnect();
@@ -2170,6 +2246,12 @@
         if(Number.isFinite(stored?.overlayPosition?.x)&&Number.isFinite(stored?.overlayPosition?.y))overlayPosition={x:stored.overlayPosition.x,y:stored.overlayPosition.y};
       }
     } catch { /* corrupted session data: keep empty state, do not remove existing storage */ }
+    chrome.runtime?.onMessage?.addListener((message,sender)=>{
+      if(message?.type==='CGWW_REFRESH_MAIN_SIDEBAR'&&sender.id===chrome.runtime.id&&!sender.tab)
+        void refreshMainSidebar();
+    });
+    window.addEventListener('pageshow',event=>{if(event.persisted)void refreshMainSidebar();});
+    await refreshMainSidebar();
     makeUI();
     for (const p of state.panes) renderPane(p);
     applyColumnWidths(); markActive();

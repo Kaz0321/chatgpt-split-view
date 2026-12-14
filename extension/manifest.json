@@ -3,8 +3,8 @@
   "name": "ChatGPT Split View — メモリ診断版",
   "short_name": "Split View",
   "description": "ChatGPTの左サイドバーを残して、複数の会話を横一列に表示するローカルUI試作版です。",
-  "version": "1.1.0",
-  "version_name": "1.1.0 メモリ診断版 (feat/pane-memory-diagnostics)",
+  "version": "1.1.1",
+  "version_name": "1.1.1 メモリ診断版 (feat/pane-memory-diagnostics)",
   "minimum_chrome_version": "114",
   "permissions": [
     "storage"

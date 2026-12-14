@@ -2,7 +2,11 @@
 
 ChatGPTの会話を横に並べるChrome拡張です。OpenAIの公式製品ではありません。
 
-**1.1.0 メモリ診断版 (feat/pane-memory-diagnostics)** · [更新履歴](docs/changelog.md) · [詳しい使い方](docs/usage.md)
+**1.1.1 メモリ診断版 (feat/pane-memory-diagnostics)** · [更新履歴](docs/changelog.md) · [詳しい使い方](docs/usage.md)
+
+## ウィンドウごとにメイン画面の左ペインを選ぶ
+
+各ウィンドウで拡張の「その他の設定」を開き、「メイン画面の左ペイン」を選びます。縦長のウィンドウでは「非表示」、横長のウィンドウでは「表示」にできます。サイズを変えても選択は変わりません。[保存期間と解除方法](docs/usage.md#ウィンドウごとの左ペイン)
 
 ## 左ペインを使う
 

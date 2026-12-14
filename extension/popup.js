@@ -185,7 +185,8 @@
       pending = true;
       updateDisabled();
       try {
-        await chromeApi.runtime.openOptionsPage();
+        const {id: windowId} = await chromeApi.windows.getCurrent();
+        await chromeApi.tabs.create({windowId, active: true, url: chromeApi.runtime.getURL('options.html')});
         setStatus('その他の設定を開きました。');
       } catch { setStatus('設定画面を開けませんでした。拡張が有効か確認してください。', true); }
       finally { pending = false; updateDisabled(); }
