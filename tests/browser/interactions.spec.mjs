@@ -39,6 +39,32 @@ test('TITLE-SPLIT-004 current inline header rename persists without changing oth
   const verification=await f.context.newPage();await verification.goto(f.origin+'/c/fixture001');await expect(verification.locator('#route-title')).toHaveText('Inline renamed Alpha');await verification.close();
  }finally{await f.close();}
 });
+test('TITLE-SPLIT-005 folded titles center emoji sequences alongside vertical Japanese text',async({},info)=>{
+ const f=await site(info);try{
+  const {pane,frame}=await openSplit(f);
+  const title='🟠調査👩🏽‍💻AI🇯🇵❤️1️⃣';
+  await nativeRename(frame,title);
+  await expect(pane.locator('.pane-title')).toHaveValue(title);
+  await pane.getByRole('button',{name:'この列を折りたたむ',exact:true}).click();
+  const spine=pane.locator('.pane-spine');
+  await expect(spine).toHaveText(title);
+  const emoji=spine.locator('.spine-emoji');
+  await expect(emoji).toHaveText(['🟠','👩🏽‍💻','🇯🇵','❤️','1️⃣']);
+  const offsets=await spine.evaluate(button=>{
+   const box=button.getBoundingClientRect();
+   return [...button.querySelectorAll('.spine-emoji')].map(el=>{
+    const range=document.createRange();
+    range.selectNodeContents(el);
+    const rect=range.getBoundingClientRect();
+    return Math.abs(rect.x+rect.width/2-(box.x+box.width/2));
+   });
+  });
+  expect(Math.max(...offsets)).toBeLessThanOrEqual(0.5);
+  await spine.click();
+  await expect(pane.locator('.pane-title')).toHaveValue(title);
+ }finally{await f.close();}
+});
+
 const branchEvents=f=>f.siteState().events.filter(e=>e.type==='branch');
 
 test('BRANCH-SPLIT-004 current keyed turns and pointer menus keep the source and select the exact turn',async({},info)=>{

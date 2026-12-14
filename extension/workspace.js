@@ -478,6 +478,14 @@
     return Core.boundedNumber(pane.width, settings.paneWidth, 320, originalMaxWidth);
   }
 
+  function updateSpineTitle(label,title) {
+    if(label.textContent===title)return;
+    // Keep each emoji sequence together and center it independently of vertical font metrics.
+    const parts=title.split(/(\p{RGI_Emoji})/v);
+    if(parts.length===1){label.textContent=title;return;}
+    label.replaceChildren(...parts.map((part,i)=>i%2 ? create('span','spine-emoji',part) : part));
+  }
+
   function applyColumnWidths() {
     if (!scroller) return;
     for (const pane of state.panes) {
@@ -490,7 +498,11 @@
         if(entry.foldedGrip)entry.foldedGrip.hidden=!pane.folded;
         if(entry.foldedCloseButton){entry.foldedCloseButton.hidden=!pane.folded;entry.foldedCloseButton.setAttribute('aria-label',`${pane.title} の縮小タブを閉じる`);}
         if(entry.foldButton)entry.foldButton.setAttribute('aria-expanded',String(!pane.folded));
-        if(entry.spine){entry.spine.setAttribute('aria-label',`分割タブ: ${pane.title} を${pane.folded?'展開':'折りたたむ'}`);entry.spine.setAttribute('aria-expanded',String(!pane.folded));entry.spine.firstChild.textContent=pane.title;}
+        if(entry.spine){
+          entry.spine.setAttribute('aria-label',`分割タブ: ${pane.title} を${pane.folded?'展開':'折りたたむ'}`);
+          entry.spine.setAttribute('aria-expanded',String(!pane.folded));
+          if(pane.folded)updateSpineTitle(entry.spine.firstChild,pane.title);
+        }
       }
     }
     if (equalButton) { equalButton.textContent = settings.equalizeColumns ? '等分: ON' : '等分: OFF'; equalButton.setAttribute('aria-pressed',String(settings.equalizeColumns)); }
@@ -728,7 +740,10 @@
       .board::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:#879bb3;z-index:4;pointer-events:none}
       .scroller{flex:1;min-height:0;display:flex;gap:4px;padding:4px;overflow-x:auto;overflow-y:hidden;background:#dfe6ef;scroll-snap-type:x proximity}
       .pane{position:relative;flex:none;min-width:320px;display:flex;flex-direction:column;height:100%;border:1px solid #aebdcd;border-radius:8px;overflow:hidden;background:#fff;scroll-snap-align:start}
-      .tab-state{font-size:11px;color:#52657a;max-width:100px}.pane-restore{position:relative;flex:0 0 32px;align-self:stretch;width:100%;height:32px;min-width:0;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-bottom:1px solid #aebdcd;border-radius:0;background:#e5edf5;color:#243b51;cursor:pointer}.pane-restore:hover{background:#d5e3f0}.pane-restore:focus-visible{outline:2px solid #347ed5;outline-offset:-3px}.pane-spine{position:absolute;left:0;top:0;bottom:0;width:8px;padding:0;border:0;background:#e5edf5;z-index:2;cursor:pointer}.pane-spine span{display:none}.pane-spine:focus-visible{outline:2px solid #347ed5;outline-offset:-2px}.pane:not(.folded){padding-left:8px}.pane.folded{min-width:32px;padding:0}.pane.folded .pane-head,.pane.folded .pane-main,.pane.folded .branch-notice,.pane.folded .resize{display:none}.pane.folded .pane-spine{top:64px;bottom:32px;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}.pane.folded .pane-spine span{display:block;max-height:100%;padding:8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;writing-mode:vertical-rl;text-orientation:mixed;font:13px system-ui;color:#243b51}.pane.active{outline:2px solid #347ed5;outline-offset:-2px}.pane.dragging{opacity:.65}.pane.drop-before::before,.pane.drop-after::after{content:"";position:absolute;top:32px;bottom:0;width:4px;background:#1684ed;z-index:3;pointer-events:none}.pane.drop-before::before{left:0}.pane.drop-after::after{right:0}
+      .tab-state{font-size:11px;color:#52657a;max-width:100px}.pane-restore{position:relative;flex:0 0 32px;align-self:stretch;width:100%;height:32px;min-width:0;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-bottom:1px solid #aebdcd;border-radius:0;background:#e5edf5;color:#243b51;cursor:pointer}.pane-restore:hover{background:#d5e3f0}.pane-restore:focus-visible{outline:2px solid #347ed5;outline-offset:-3px}.pane-spine{position:absolute;left:0;top:0;bottom:0;width:8px;padding:0;border:0;background:#e5edf5;z-index:2;cursor:pointer}.spine-title{display:none}.pane-spine:focus-visible{outline:2px solid #347ed5;outline-offset:-2px}.pane:not(.folded){padding-left:8px}.pane.folded{min-width:32px;padding:0}.pane.folded .pane-head,.pane.folded .pane-main,.pane.folded .branch-notice,.pane.folded .resize{display:none}.pane.folded .pane-spine{top:64px;bottom:32px;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+      .pane.folded .spine-title{display:block;max-height:100%;padding:8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;writing-mode:vertical-rl;text-orientation:mixed;font:13px/20px system-ui;color:#243b51}
+      .spine-emoji{display:inline-flex;writing-mode:horizontal-tb;align-items:center;justify-content:center;width:20px;height:16px;line-height:1}
+      .pane.active{outline:2px solid #347ed5;outline-offset:-2px}.pane.dragging{opacity:.65}.pane.drop-before::before,.pane.drop-after::after{content:"";position:absolute;top:32px;bottom:0;width:4px;background:#1684ed;z-index:3;pointer-events:none}.pane.drop-before::before{left:0}.pane.drop-after::after{right:0}
       .pane-folded-grip{flex:0 0 32px;width:100%;height:32px;min-height:32px;padding:0;border:0;border-bottom:1px solid #aebdcd;border-radius:0;background:#e5edf5;color:#243b51;cursor:grab;font:16px system-ui}.pane-folded-grip:active{cursor:grabbing}.pane-folded-grip:hover{background:#d5e3f0}.pane-folded-grip:focus-visible{outline:2px solid #347ed5;outline-offset:-3px}
       .pane-folded-close{position:absolute;bottom:0;left:0;z-index:3;width:100%;height:32px;padding:0;border:0;border-top:1px solid #aebdcd;border-radius:0;background:#e5edf5;color:#526579;cursor:pointer}.pane-folded-close:hover{background:#fbe4e4;color:#a52222}.pane-folded-close:focus-visible{outline:2px solid #347ed5;outline-offset:-3px}
       .pane-head{height:32px;min-height:32px;box-sizing:border-box;display:flex;align-items:center;gap:3px;padding:3px 5px;border-bottom:1px solid #e0e6ed;background:#fff}
@@ -1842,7 +1857,7 @@
     root.style.width = `${getPaneWidth(p)}px`;
     root.hidden = !p.visible;
     const spine=button('','列を折りたたむ / 展開',()=>setPaneFolded(p,!p.folded),'pane-spine');
-    spine.appendChild(create('span','',p.title));root.appendChild(spine);
+    spine.appendChild(create('span','spine-title'));root.appendChild(spine);
     const foldedGrip=button('⠿','列をドラッグで移動',()=>{state.activeId=p.id;markActive();},'pane-folded-grip');root.appendChild(foldedGrip);
     const restoreButton=button('□','この列を元の幅に復元',()=>setPaneFolded(p,false),'pane-restore');restoreButton.setAttribute('aria-label','この列を復元');root.appendChild(restoreButton);
     const foldedCloseButton=button('×','この縮小タブを閉じる',event=>{
