@@ -28,6 +28,8 @@
   let equalButton, maxWidthNote, nativeSidebarCheck;
   let geometryObserver = null;
   let masterObserver=null,masterFrame=null,masterStyle=null,pinnedMaster=null,pendingOpener=null,masterSidebarHidden=false;
+  const masterContentShells=new Set();
+  let retainedSidebarForSplit=false;
   let nativeMenuObserver=null,nativeMenuFrame=null,nativeMenuStyle=null;
   const nativeMenuMarks=new Map();
   const nativeCloseLocks=new Map();
@@ -141,6 +143,15 @@
   }
 
   function measureNativeSidebar() {
+    // Retained native content can be drawn locally without toggling the site's
+    // shared sidebar preference (which also affects other ChatGPT windows).
+    if(state.enabled&&!nativeModalOpen&&!sidebarRegionHidden){
+      const retained=Array.from(pinnedMaster?.querySelectorAll?.('[data-slate-sidebar-content]')||[]);
+      if(retained.some(el=>{
+        const r=el.getBoundingClientRect(),css=getComputedStyle(el);
+        return el.childElementCount>0&&r.width>0&&r.height>0&&css.display!=='none'&&css.visibility!=='hidden';
+      }))return true;
+    }
     if(nativeRailState()?.collapsed||findNativeOpener())return false;
     const selectors = '.app-shell-left-panel, #app-shell-sidebar, #ds-sidebar, #stage-slideover-sidebar, [data-testid="sidebar"], [data-testid="sidebar-navigation"]';
     const nodes = Array.from(document.querySelectorAll(selectors));
@@ -220,9 +231,11 @@
   }
 
   function releaseMasterSidebar(resetPending=true) {
+    for(const node of masterContentShells)node.removeAttribute('data-cgww-sidebar-shell');
+    masterContentShells.clear();
     if(pinnedMaster){pinnedMaster.removeAttribute('data-cgww-master-sidebar');pinnedMaster=null;}
     masterStyle?.remove();masterStyle=null;if(resetPending)pendingOpener=null;masterSidebarHidden=false;
-    if(!state.enabled)restoreNativeCloseLocks();
+    if(!state.enabled){retainedSidebarForSplit=false;restoreNativeCloseLocks();}
   }
 
   function pinMasterSidebar() {
@@ -232,6 +245,16 @@
     const native=candidates.find(el=>el.childElementCount>0);
     if(!native){if(pinnedMaster&&!pinnedMaster.isConnected)releaseMasterSidebar(false);return;}
     if(pinnedMaster!==native){pinnedMaster?.removeAttribute('data-cgww-master-sidebar');pinnedMaster=native;native.setAttribute('data-cgww-master-sidebar','true');}
+    // A collapsed native sidebar can retain its list inside translated/clipped
+    // shells. Scope overrides to that known list's ancestors, not all children.
+    const shells=new Set();
+    for(const content of native.querySelectorAll?.('[data-slate-sidebar-content]')||[]){
+      if(content.childElementCount>0)retainedSidebarForSplit=true;
+      for(let node=content.parentElement;node&&node!==native;node=node.parentElement)shells.add(node);
+    }
+    for(const node of masterContentShells)if(!shells.has(node))node.removeAttribute('data-cgww-sidebar-shell');
+    for(const node of shells)if(!masterContentShells.has(node))node.setAttribute('data-cgww-sidebar-shell','');
+    masterContentShells.clear();for(const node of shells)masterContentShells.add(node);
     if(!masterStyle){masterStyle=document.createElement('style');masterStyle.id='cgww-master-pin';document.documentElement.appendChild(masterStyle);}
     // The app-shell sidebar relies on flex stretch to size its overflow wrapper.
     // Forcing it to block collapses the height of its contained/absolute content.
@@ -239,12 +262,19 @@
     // Hide only the allocated display region. Keep the native DOM and its
     // expanded state, without clicking ChatGPT's collapse control.
     const regionCss=sidebarRegionHidden?'[data-cgww-master-sidebar="true"]{visibility:hidden!important;clip-path:inset(0 100% 0 0)!important;pointer-events:none!important}':'';
-    const displayCss=css+regionCss;
+    const contentCss=`[data-cgww-master-sidebar="true"] [data-cgww-sidebar-shell]{display:flex!important;visibility:visible!important;opacity:1!important;content-visibility:visible!important;transform:none!important;translate:none!important;clip:auto!important;clip-path:none!important;margin:0!important;padding:0!important;gap:0!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important}
+[data-cgww-master-sidebar="true"] [data-slate-sidebar-content]{display:block!important;flex:1 1 0!important;visibility:visible!important;opacity:1!important;content-visibility:visible!important;transform:none!important;translate:none!important;clip:auto!important;clip-path:none!important;position:relative!important;inset:auto!important;margin:0!important;width:auto!important;min-width:0!important;max-width:100%!important;height:100%!important;pointer-events:auto!important}`;
+    // The explicit extension hide control still hides the entire display region.
+    const hiddenContentCss=sidebarRegionHidden?'[data-cgww-master-sidebar="true"] [data-cgww-sidebar-shell],[data-cgww-master-sidebar="true"] [data-slate-sidebar-content]{visibility:hidden!important;pointer-events:none!important}':'';
+    const displayCss=css+contentCss+regionCss+hiddenContentCss;
     if(masterStyle.textContent!==displayCss)masterStyle.textContent=displayCss;
   }
 
   function tryExpandNativeSidebar(userInitiated = false) {
     if (!state.enabled || measureNativeSidebar()) {pendingOpener=null;return true;}
+    // Once this session can render native retained content, temporary unmounts
+    // must not fall back to toggling the shared preference in other windows.
+    if(retainedSidebarForSplit)return false;
     // Split navigation stays expanded. Attempt only once per closed episode;
     // observing an expanded sidebar above resets the retry boundary.
     const opener=findNativeOpener();
