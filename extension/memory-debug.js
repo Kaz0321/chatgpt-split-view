@@ -113,6 +113,9 @@
   }
   function attribute(sample,before,after,mainURL){
     const result={status:'ok',totalBytes:sample.bytes,mainBytes:null,byPane:{},unattributedBytes:sample.bytes};
+    // Chromium may omit container metadata for same-URL child windows. If more
+    // than one bucket could be the top window, leave all of them unattributed.
+    let mainCandidate=null,ambiguous=false;
     for(const item of sample.breakdown){
       if(item.attribution?.length!==1||!Number.isSafeInteger(item.bytes)||item.bytes<=0)continue;
       const [a]=item.attribution;
@@ -122,9 +125,15 @@
         const {key}=prior;
         result.byPane[key]=(result.byPane[key]||0)+item.bytes;
       }else if(!a.container&&mainURL&&a.url===mainURL){
-        result.mainBytes=(result.mainBytes||0)+item.bytes;
+        if(mainCandidate!==null)ambiguous=true;
+        mainCandidate=item.bytes;
+        continue;
       }else continue;
       result.unattributedBytes-=item.bytes;
+    }
+    if(!ambiguous&&mainCandidate!==null){
+      result.mainBytes=mainCandidate;
+      result.unattributedBytes-=mainCandidate;
     }
     return result;
   }

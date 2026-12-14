@@ -97,7 +97,16 @@ test('MEM-DEBUG-003 isolated Chromium attributes bytes to two same-URL panes ind
   await page.reload();await split(page);
   const host=page.locator('#cgww-host');
   await host.locator('.overlay-add').click();
+  // Check readiness from the top document before accessing the child worlds.
+  // Give each same-URL window a distinct, retained allocation for the UA sample.
+  const frames=host.locator('.pane iframe');
+  await expect.poll(()=>frames.evaluateAll(els=>els.map(e=>e.contentDocument?.readyState))).toEqual(['complete','complete']);
   await host.locator('.pane').last().frameLocator('iframe').locator('#prompt-textarea').waitFor();
+  for(const [index,mib] of [4,16].entries()){
+    await host.locator('.pane').nth(index).frameLocator('iframe').locator('#transcript').evaluate((_,size)=>{
+      window.fixtureAllocation=new Uint8Array(size*1024*1024).fill(42);
+    },mib);
+  }
   const urls=await host.locator('.pane iframe').evaluateAll(els=>els.map(e=>e.src));
   expect(urls).toHaveLength(2);expect(urls[0]).toBe(urls[1]);
   await host.getByRole('button',{name:'タブ管理',exact:true}).click();
@@ -111,6 +120,12 @@ test('MEM-DEBUG-003 isolated Chromium attributes bytes to two same-URL panes ind
   await expect(dialog).toContainText('対象を特定できた分');
   const rows=dialog.locator('tbody tr');
   for(const i of [0,2,3])await expect(rows.nth(i).locator('td').first()).toHaveText(/[0-9] (?:[KMG]i)?B/);
+  const numbers=await Promise.all([2,3].map(i=>rows.nth(i).locator('td').first().textContent()));
+  for(const text of numbers)expect(text).toMatch(/ MiB$/);
+  const [a,b]=numbers.map(n=>Number.parseFloat(n));
+  expect(a).toBeGreaterThanOrEqual(4);
+  expect(b).toBeGreaterThanOrEqual(16);
+  expect(b-a).toBeGreaterThan(8);
   await expect(rows.nth(1).locator('td').first()).toHaveText('—');
   await page.screenshot({path:info.outputPath('detailed.png')});
  }finally{await f.close();}

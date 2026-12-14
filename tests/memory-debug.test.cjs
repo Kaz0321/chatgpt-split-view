@@ -86,3 +86,17 @@ test('manual detail coalesces requests and maintains anonymous identity across r
  assert.equal((await api.memoryDetails()).ua.status,'failed');
  win.crossOriginIsolated=false;assert.equal((await api.memoryDetails()).ua.status,'unsupported');
 });
+
+test('same-URL windows without container IDs are never silently billed to the main page',()=>{
+ const url='https://example.com/',top={scope:'Window',url};
+ const owner={key:7,documentKey:2},ids=new Map([['first',owner]]);
+ const sample={bytes:120,breakdown:[
+   {bytes:20,attribution:[top]},
+   {bytes:40,attribution:[{...top,container:{id:'first'}}]},
+   {bytes:60,attribution:[top]}
+ ]};
+ const r=D.attribute(sample,ids,ids,url);
+ assert.equal(r.mainBytes,null);
+ assert.deepEqual(r.byPane,{7:40});
+ assert.equal(r.unattributedBytes,80);
+});
