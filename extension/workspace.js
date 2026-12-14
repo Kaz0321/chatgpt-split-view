@@ -1131,6 +1131,14 @@
     safeSave();syncOverlay();updateRecoveryUI();return true;
   }
 
+  let memoryPanel=null;
+  function openMemoryPanel(){
+    if(extensionStopped)return;
+    closeOverlay();
+    memoryPanel??=window.CGWWMemoryPanel.create(shadow,window.CGWWDebug);
+    memoryPanel.open();
+  }
+
   function makeOverlay() {
     overlay=create('div','overlay');overlay.setAttribute('role','group');overlay.setAttribute('aria-label','Split View 操作');
     saveBadge=button('未保存・再試行','最新状態の保存を再試行',retryWorkspaceSave);saveBadge.className='overlay-save';saveBadge.setAttribute('aria-label','未保存・再試行');saveBadge.setAttribute('aria-live','polite');
@@ -1144,6 +1152,7 @@
     viewToggle=button('分割を開始','分割表示を開始',()=>{setEnabled(!state.enabled);viewToggle.focus();},'overlay-view');overlay.appendChild(viewToggle);undoButton.className='overlay-undo';undoButton.setAttribute('aria-label','閉じた列を元に戻す');overlay.append(saveBadge,undoButton);const optionsButton=button('設定','列幅・余白・タブ数の警告を変更する',openOptions,'overlay-options');optionsButton.setAttribute('aria-label','オプションを開く');overlay.appendChild(optionsButton);updateRecoveryUI();shadow.appendChild(overlay);
     overlayMenu=create('section','overlay-menu');overlayMenu.id='cgww-overlay-menu';overlayMenu.hidden=true;overlayMenu.setAttribute('role','dialog');overlayMenu.setAttribute('aria-label','タブ管理');
     const heading=create('div','menu-heading');heading.appendChild(create('h3','','タブ管理'));const close=button('×','メニューを閉じる',()=>closeOverlay());close.setAttribute('aria-label','メニューを閉じる');heading.appendChild(close);overlayMenu.appendChild(heading);
+    if(window.CGWWDebug)overlayMenu.appendChild(button('メモリ診断','各タブのメモリ指標を比較する',openMemoryPanel));
     const help=create('details','operation-help');help.appendChild(create('summary','','左側の操作ボタンの使い方'));for(const text of ['メニュー：タブ一覧・グループの保存と切替・表示設定を開きます。','左ペインを隠す／表示：本体の履歴を開いたまま、左の表示領域だけを切り替えます。','新しいチャット：右端に空のチャットを追加します。','全部縮小：すべての列を折りたたみます。ページ・入力・添付は保持します。','メイン（元画面）／分割へ：横並び表示と元のChatGPT画面を切り替えます。','閉じた列を元に戻す：直近1列を、閉じてから30秒以内なら入力・添付ごと戻します。','設定：列幅・余白・タブ追加の警告を変更します。','⠿：操作ボタンのまとまりを移動します。'])help.appendChild(create('p','overlay-note',text));overlayMenu.appendChild(help);
     const mainEntry=button('メイン（元画面）を表示','横並び表示から、元のChatGPT画面に戻る',()=>{setEnabled(false);viewToggle.focus();},'menu-main');mainEntry.setAttribute('aria-label','メインチャット（元画面）を表示');overlayMenu.appendChild(mainEntry);
     const displaySettings=create('details','display-settings'),settingsSummary=create('summary','','表示設定');displaySettings.appendChild(settingsSummary);
@@ -1541,6 +1550,7 @@
 
   function buildFrame(p, main, foot) {
     const frame = create('iframe');frame._cgwwPane=p;
+    window.CGWWMemoryDebug?.registerFrame(frame);
     frame.setAttribute('data-cgww-frame', 'true');
     frame.src = p.url;
     frame.title = `ChatGPT: ${p.title}`;
@@ -2053,6 +2063,7 @@
     try{
       switch(message.action){
         case 'status':break;
+        case 'memory':openMemoryPanel();break;
         case 'enable':setEnabled(true);break;
         case 'disable':setEnabled(false);break;
         case 'add':if(!state.enabled)throw Error('横並びを開始してください。');addNewChat();break;
@@ -2112,6 +2123,7 @@
   function stopInvalidatedExtension() {
     if(extensionStopped)return;
     extensionStopped=true;state.enabled=false;
+    memoryPanel?.dialog.close();memoryPanel?.dialog.remove();memoryPanel=null;
     clearInterval(titleSyncTimer);clearTimeout(contentLayoutTimer);contentLayoutTimer=null;
     returnObserver?.disconnect();returnObserver=null;geometryObserver?.disconnect();contentLayoutObserver?.disconnect();
     hideControlTooltip();stopNativeMenuWatch();stopMasterWatch();restoreSidebarBeforeSplit();
@@ -2189,6 +2201,16 @@
     });
     chrome.storage?.onChanged?.addListener((changes,area)=>{if(area==='local'&&changes[PREF_KEY])applyPreferences(changes[PREF_KEY].newValue);});
   }
+
+  // Accessible in the extension's isolated DevTools context only.
+  if(window.CGWWMemoryDebug)window.CGWWDebug=window.CGWWMemoryDebug.create(()=>({
+    document,host,dialog:memoryPanel?.dialog,enabled:state.enabled,performance:window.performance,
+    panes:state.panes,entries:paneNodes,undo:lastClosed,
+    resources:{saveInFlight,savePending:!!pendingSnapshot,saveProblem,
+      masterObserver:!!masterObserver,contentLayoutObserver:!!contentLayoutObserver,
+      nativeMenuMarks:nativeMenuMarks.size,closeLocks:nativeCloseLocks.size,
+      titleTimer:titleSyncTimer!==null,undoTimer:undoTimer!==null}
+  }),window);
 
   void initialize();
 })();

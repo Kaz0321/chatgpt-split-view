@@ -39,6 +39,7 @@
     const restore = node('restore-pane');
     const retry = node('retry-status');
     const options = node('open-options');
+    const memory = node('open-memory');
     const status = node('status');
     let state = null;
     let pending = false;
@@ -63,6 +64,7 @@
       restore.disabled = hidden.disabled;
       retry.disabled = pending;
       options.disabled = pending;
+      memory.disabled = pending || !state;
     }
 
     function render() {
@@ -174,6 +176,9 @@
       return command('restore', { paneId: hidden.value }, '隠した列を戻しました。');
     });
     retry.addEventListener('click', () => command('status'));
+    memory.addEventListener('click', async () => {
+      if (state && await command('memory', {}, 'メモリ診断を開きました。')) root.close?.();
+    });
     options.addEventListener('click', async () => {
       if (pending) return;
       pending = true;

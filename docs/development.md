@@ -30,6 +30,34 @@ npm run qa:ci
 
 テストは機能を表す名前にします。版番号や作業日を付けたソースのコピーを残しません。履歴はGitと [更新履歴](changelog.md) で管理します。
 
+## メモリの切り分け
+
+[メモリ診断](usage.md#メモリ診断)の詳細は、DevTools の Console で対象ページの実行コンテキストをこの拡張に切り替えて確認できます。
+
+```js
+CGWWDebug.memorySnapshot()
+await CGWWDebug.memoryDetails()
+CGWWDebug.inspectElement($0, {maxNodes: 10000})
+```
+
+メイン画面の集計から拡張のホストを、操作部分から診断ダイアログを除外しています。iframe の中身は別に集計します。1範囲の既定は10万ノード、診断全体は50万ノードです。対象の要素を選んで調べる場合は上限を100万まで指定できます。DOM の参照を Console で保持し続けると診断値に影響します。
+
+`performance.memory` は環境依存の概算です。詳細は `crossOriginIsolated` かつ `performance.measureUserAgentSpecificMemory` を利用できるページでのみ取得します。分離設定は変更しません。`ua.byPane` は `panes[].key` に対応します。タブの番号や URL で割り振らず、各 iframe の識別子と計測前後の文書の同一性を確認します。帰属不明分、複数対象、ワーカー等は `unattributedBytes` に残します。非対応なら `unsupported`、失敗時は `failed` として通常の集計を返します。
+
+### OS のプロセスを時系列で確認する
+
+Node.js 24 以上で、別添の [process-memory.mjs](../scripts/process-memory.mjs) をローカルで実行できます。Chrome のタスク マネージャーで確認したブラウザー本体、ChatGPT のレンダラー、GPU のプロセス ID を指定してください。以下は5秒間隔で12回計測する例です。
+
+```sh
+node scripts/process-memory.mjs --browser 1234 --renderer 5678 --gpu 9012 --interval 5 --count 12
+```
+
+対象は1つから指定できます。複数のレンダラーは `--renderer` を繰り返します。役割は指定したラベルで、プロセスの自動識別は行いません。標準出力はCSV形式です。必要に応じてリポジトリ外の非公開ファイルに保存してください。計測時刻はUTCです。PIDの変更、取得失敗時には再度 ID を確認します。
+
+- `rssMiB` は常駐メモリ、`rssDeltaMiB` は初回からの増減です。Windows ではワーキングセットを使用します。
+- Linux の `pssMiB` は共有ページを按分した値です。読み取り権限がなければ空欄です。Windows の `privateCommitMiB` はプライベートコミット量で、RAM の常駐量とは異なります。
+- 同一 PID 内のタブ別の常駐量は取得できません。異なる PID 間でも RSS に共有ページが重複し得ます。タブを増やす前後でどの PID が増えたかを見て、同時刻の診断JSONと照合します。
+
 ## 配布物
 
 ```sh

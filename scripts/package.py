@@ -10,11 +10,12 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 EXTENSION = ROOT / 'extension'
 RUNTIME_FILES = (
-    'manifest.json', 'background.js', 'windows.js', 'detached.js', 'persistence.js', 'core.js', 'content-layout.js', 'drafts.js', 'title-rename.js', 'workspace.js',
+    'manifest.json', 'background.js', 'windows.js', 'detached.js', 'persistence.js', 'core.js', 'content-layout.js', 'drafts.js', 'title-rename.js', 'memory-debug.js', 'memory-panel.js', 'workspace.js',
     'options.html', 'options.css', 'options.js',
     'popup.html', 'popup.css', 'popup.js',
 )
 REPO_FILES = (
+    'scripts/process-memory.mjs',
     'README.md', 'LICENSE', 'SECURITY.md',
     'docs/README.md', 'docs/privacy.md', 'docs/changelog.md', 'docs/development.md', 'docs/usage.md',
     'tests/README.md', 'tests/docs/README.md', 'tests/docs/qa-runbook.md', 'tests/docs/coverage.md',

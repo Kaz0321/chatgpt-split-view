@@ -21,7 +21,7 @@ class Element {
 function harness(initial = {}) {
   const ids = ['popup', 'toggle-workspace', 'workspace-controls', 'pane-count', 'add-pane', 'equal-columns', 'width-form',
     'pane-width', 'apply-width', 'width-help', 'url-form', 'chat-url', 'add-url', 'restore-form', 'hidden-panes', 'restore-pane',
-    'status', 'retry-status', 'open-options'];
+    'status', 'retry-status', 'open-options', 'open-memory'];
   const nodes = Object.fromEntries(ids.map(id => [id, new Element()]));
   const data = { state: validState(initial), queries: [], calls: [], tabId: 14, optionsCalls: 0 };
   const document = { getElementById: id => nodes[id], createElement: tag => { assert.equal(tag, 'option'); return new Element(); } };
@@ -239,4 +239,11 @@ test('static popup is CSP-compatible, accessible, and uses native forms rather t
   assert.match(html, /role="status"/);
   assert.match(html, /候補版/);
   assert.match(html, /別端末との同期を保証するものではありません/);
+});
+
+test('memory diagnostic targets the active tab without requiring split view',async()=>{
+ const {nodes,data}=harness({enabled:false});await settle();
+ assert.equal(nodes['open-memory'].disabled,false);
+ await nodes['open-memory'].emit('click');
+ assert.deepEqual(data.calls.at(-1),{tabId:14,message:{type:'CGWW_ACTION',action:'memory'}});
 });
