@@ -3,8 +3,8 @@
   "name": "ChatGPT Split View — 通常版",
   "short_name": "Split View",
   "description": "ChatGPTの左サイドバーを残して、複数の会話を横一列に表示するローカルUI試作版です。",
-  "version": "1.0.22",
-  "version_name": "1.0.22 通常版 (main)",
+  "version": "1.0.23",
+  "version_name": "1.0.23 通常版 (main)",
   "minimum_chrome_version": "114",
   "permissions": [
     "storage"

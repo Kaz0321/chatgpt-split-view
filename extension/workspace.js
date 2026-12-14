@@ -30,8 +30,11 @@
   let masterObserver=null,masterFrame=null,masterStyle=null,pinnedMaster=null,pendingOpener=null,masterSidebarHidden=false;
   const masterContentShells=new Set();
   let retainedSidebarForSplit=false;
+  let sidebarSizer=null,measuredSidebarWidth=null,lockedNativeWidth=null;
   let nativeMenuObserver=null,nativeMenuFrame=null,nativeMenuStyle=null;
   const nativeMenuMarks=new Map();
+  let menuFitStyle=null,menuSizer=null;
+  const watchedMenus=new Set();
   const nativeCloseLocks=new Map();
   let sidebarOpenedForSplit=null,sidebarInitiallyClosed=false;
   let extensionStopped=false,titleSyncTimer=null;
@@ -300,11 +303,33 @@
     if(!state.enabled&&!settings.sidebarVisible)return 0;
     return sidebarDisplayWidth();
   }
+  function followsNativeWidth() {
+    return settings.nativeSidebarWidth&&(!settings.sidebarLocked||lockedNativeWidth===null);
+  }
+  function sidebarLimit() {
+    return Math.min(520,Math.max(120,(window.innerWidth||1024)-40-320));
+  }
   function sidebarDisplayWidth() {
-    return Math.min(settings.sidebarWidth,Math.max(120,(window.innerWidth||1024)-40-320));
+    const width=settings.nativeSidebarWidth?(lockedNativeWidth??measuredSidebarWidth):null;
+    return Math.min(width??settings.sidebarWidth,sidebarLimit());
+  }
+  function readSidebarWidth() {
+    if(!pinnedMaster||!followsNativeWidth())return;
+    const width=pinnedMaster.getBoundingClientRect?.()?.width;
+    if(!width)return;
+    if(settings.sidebarLocked){
+      lockedNativeWidth=Math.max(180,width);
+      scheduleMasterSidebar();
+    }
+    if(width===measuredSidebarWidth)return;
+    measuredSidebarWidth=width;
+    updateGeometry();placeOverlay();
+    if(menuControls&&shadow.activeElement!==menuControls.sidebar)
+      menuControls.sidebar.value=String(Math.round(sidebarDisplayWidth()));
   }
 
   function releaseMasterSidebar(resetPending=true) {
+    sidebarSizer?.disconnect();sidebarSizer=null;measuredSidebarWidth=null;
     for(const node of masterContentShells)node.removeAttribute('data-cgww-sidebar-shell');
     masterContentShells.clear();
     if(pinnedMaster){pinnedMaster.removeAttribute('data-cgww-master-sidebar');pinnedMaster=null;}
@@ -318,7 +343,15 @@
     const candidates=Array.from(document.querySelectorAll('.app-shell-left-panel, #app-shell-sidebar, #ds-sidebar, #stage-slideover-sidebar, [data-testid="sidebar"], [data-testid="sidebar-navigation"]'));
     const native=candidates.find(el=>el.childElementCount>0);
     if(!native){if(pinnedMaster&&!pinnedMaster.isConnected)releaseMasterSidebar(false);return;}
-    if(pinnedMaster!==native){pinnedMaster?.removeAttribute('data-cgww-master-sidebar');pinnedMaster=native;native.setAttribute('data-cgww-master-sidebar','true');}
+    if(pinnedMaster!==native){
+      sidebarSizer?.disconnect();measuredSidebarWidth=null;
+      pinnedMaster?.removeAttribute('data-cgww-master-sidebar');
+      pinnedMaster=native;native.setAttribute('data-cgww-master-sidebar','true');
+      if(typeof ResizeObserver==='function'){
+        sidebarSizer=new ResizeObserver(readSidebarWidth);
+        sidebarSizer.observe(native,{box:'border-box'});
+      }
+    }
     // A collapsed native sidebar can retain its list inside translated/clipped
     // shells. Scope overrides to that known list's ancestors, not all children.
     const shells=new Set();
@@ -332,7 +365,15 @@
     if(!masterStyle){masterStyle=document.createElement('style');masterStyle.id='cgww-master-pin';document.documentElement.appendChild(masterStyle);}
     // The app-shell sidebar relies on flex stretch to size its overflow wrapper.
     // Forcing it to block collapses the height of its contained/absolute content.
-    const css=`[data-cgww-master-sidebar="true"]{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0 auto 0 40px!important;transform:none!important;translate:none!important;width:${sidebarDisplayWidth()}px!important;min-width:0!important;max-width:${sidebarDisplayWidth()}px!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;z-index:2147483644!important;pointer-events:auto!important}.app-shell-left-panel[data-cgww-master-sidebar="true"]{display:flex!important}[data-cgww-master-sidebar="true"]>:only-child{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important}`;
+    // In automatic mode the site still owns width. Only constrain it to keep
+    // the conversation usable and expand a collapsed rail into a readable list.
+    const limit=sidebarLimit(),rail=native.querySelector?.('[data-app-navigation-rail]');
+    const collapsed=native.querySelector?.('[data-sidebar-collapsed]')||native.getAttribute?.('data-app-shell-sidebar-open')==='false';
+    const floor=collapsed?260+(rail?.getBoundingClientRect().width||0):180;
+    const sizing=followsNativeWidth()
+      ?`min-width:${Math.min(floor,limit)}px!important;max-width:${limit}px!important`
+      :`width:${sidebarDisplayWidth()}px!important;min-width:0!important;max-width:${sidebarDisplayWidth()}px!important`;
+    const css=`[data-cgww-master-sidebar="true"]{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;inset:0 auto 0 40px!important;transform:none!important;translate:none!important;${sizing};height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;z-index:2147483644!important;pointer-events:auto!important}.app-shell-left-panel[data-cgww-master-sidebar="true"]{display:flex!important}[data-cgww-master-sidebar="true"]>:only-child{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important}`;
     // Hide only the allocated display region. Keep the native DOM and its
     // expanded state, without clicking ChatGPT's collapse control.
     const regionCss=sidebarRegionHidden?'[data-cgww-master-sidebar="true"]{visibility:hidden!important;clip-path:inset(0 100% 0 0)!important;pointer-events:none!important}':'';
@@ -342,6 +383,7 @@
     const hiddenContentCss=sidebarRegionHidden?'[data-cgww-master-sidebar="true"] [data-cgww-sidebar-shell],[data-cgww-master-sidebar="true"] [data-slate-sidebar-content]{visibility:hidden!important;pointer-events:none!important}':'';
     const displayCss=css+contentCss+regionCss+hiddenContentCss;
     if(masterStyle.textContent!==displayCss)masterStyle.textContent=displayCss;
+    readSidebarWidth();
   }
 
   function tryExpandNativeSidebar(userInitiated = false) {
@@ -439,11 +481,56 @@
     setEnabled(false);
   }
 
+  // Measure the site's unadjusted placement each time. A separate stylesheet
+  // avoids accumulating offsets, touching inline styles or moving React nodes.
+  function fitNativeMenus(menus) {
+    for(const node of watchedMenus)if(!menus.has(node)){
+      menuSizer?.unobserve(node);node.removeAttribute('data-cgww-native-menu-fit');watchedMenus.delete(node);
+    }
+    if(!menus.size){
+      menuFitStyle?.remove();menuFitStyle=null;return;
+    }
+    if(!menuFitStyle){
+      menuFitStyle=document.createElement('style');menuFitStyle.id='cgww-menu-fit';
+      document.documentElement.appendChild(menuFitStyle);
+    }
+    const width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
+    const gap=4,sizes=[],targets=[],sheet=menuFitStyle.sheet;
+    if(!sheet)return;
+    while(sheet.cssRules.length)sheet.deleteRule(0);
+    // Size first. Changing the height also moves a bottom-anchored popup.
+    for(const menu of menus){
+      const id=String(targets.length),selector=`[data-cgww-native-menu-fit="${id}"]`;
+      if(menu.getAttribute('data-cgww-native-menu-fit')!==id)menu.setAttribute('data-cgww-native-menu-fit',id);
+      if(!watchedMenus.has(menu)){watchedMenus.add(menu);menuSizer?.observe(menu);}
+      const r=menu.getBoundingClientRect(),css=[];
+      if(r.width>width-2*gap)css.push(`min-width:0!important;max-width:${width-2*gap}px!important;overflow-x:auto!important`);
+      if(r.height>height-2*gap)css.push(`min-height:0!important;max-height:${height-2*gap}px!important;overflow-y:auto!important`);
+      if(css.length)sizes.push(`${selector}{${css.join(';')};box-sizing:border-box!important;overscroll-behavior:contain!important}`);
+      targets.push({menu,selector});
+    }
+    for(const rule of sizes)sheet.insertRule(rule,sheet.cssRules.length);
+    // querySelectorAll gives us parent first. Apply each move before
+    // measuring its descendants so a submenu never moves twice.
+    for(const {menu,selector} of targets){
+      const r=menu.getBoundingClientRect();
+      const x=Math.max(gap-r.left,Math.min(0,width-gap-r.right));
+      const y=Math.max(gap-r.top,Math.min(0,height-gap-r.bottom));
+      if(!x&&!y)continue;
+      const style=getComputedStyle(menu);
+      // Preserve individual translate (often used for centering) and
+      // the positioning transform on the portal wrapper.
+      const shift=style.translate==='none'?`translate:${x}px ${y}px`:
+        `transform:translate(${x}px,${y}px) ${style.transform==='none'?'':style.transform}`;
+      sheet.insertRule(`${selector}{${shift}!important}`,sheet.cssRules.length);
+    }
+  }
+
   function syncNativeMenus() {
     if(!state.enabled)return;
     syncNativeModal();
     syncNativePageRoute();if(!state.enabled)return;
-    const desired=new Map();
+    const desired=new Map(),menus=new Set();
     const mark=(node,attr)=>{if(!node)return;let attrs=desired.get(node);if(!attrs)desired.set(node,attrs=new Set());attrs.add(attr);};
     const layer=node=>{
       mark(node,'data-cgww-native-menu-layer');
@@ -456,9 +543,17 @@
       // Do not raise arbitrary app roots or rewrite site inline styles.
       const wrapper=menu.closest('[data-radix-popper-content-wrapper]');
       layer(menu);if(wrapper)layer(wrapper);
+      if(!nativeModalOpen&&menu.getBoundingClientRect&&!menu.matches('[role="tooltip"]'))menus.add(menu);
       let sidebar=null;
       for(let node=menu.parentElement;node&&node!==document.body&&node!==document.documentElement;node=node.parentElement)if(node.matches(SIDE_NAV))sidebar=node;
       if(sidebar) {
+        // A positioned, isolated app shell traps even a maximum-z menu
+        // below the board. Let the menu escape without raising the whole app.
+        for(let node=sidebar.parentElement;node&&node!==document.body&&node!==document.documentElement;node=node.parentElement){
+          const style=getComputedStyle(node);
+          if(nativeMenuMarks.get(node)?.has('data-cgww-menu-shell')||style.isolation==='isolate'||style.zIndex!=='auto')
+            mark(node,'data-cgww-menu-shell');
+        }
         // A non-portaled submenu must escape the pinned sidebar's scroll clip.
         // Only its ancestor chain is relaxed, only while a menu is open.
         for(let node=menu.parentElement;node&&node!==document.body&&node!==document.documentElement;node=node.parentElement) {
@@ -470,6 +565,7 @@
     for(const [node,attrs] of nativeMenuMarks)for(const attr of attrs)if(!desired.get(node)?.has(attr))node.removeAttribute(attr);
     for(const [node,attrs] of desired)for(const attr of attrs)if(!nativeMenuMarks.get(node)?.has(attr))node.setAttribute(attr,'');
     nativeMenuMarks.clear();for(const [node,attrs] of desired)nativeMenuMarks.set(node,attrs);
+    fitNativeMenus(menus);
   }
 
   function scheduleNativeMenus() {
@@ -481,10 +577,11 @@
     if(nativeMenuObserver||typeof MutationObserver!=='function')return;
     nativePageRoute=location.href;
     nativeMenuStyle=document.createElement('style');nativeMenuStyle.id='cgww-native-menu-layers';
-    nativeMenuStyle.textContent='#cgww-host[data-cgww-native-modal]{display:none!important}[data-cgww-native-menu-layer][data-cgww-native-menu-layer]{z-index:2147483647!important}[data-cgww-native-menu-position]{position:relative!important}[data-cgww-native-menu-overflow][data-cgww-native-menu-overflow]{overflow:visible!important;contain:none!important}';
+    nativeMenuStyle.textContent='[data-cgww-menu-shell]{isolation:auto!important;z-index:auto!important}#cgww-host[data-cgww-native-modal]{display:none!important}[data-cgww-native-menu-layer][data-cgww-native-menu-layer]{z-index:2147483647!important}[data-cgww-native-menu-position]{position:relative!important}[data-cgww-native-menu-overflow][data-cgww-native-menu-overflow]{overflow:visible!important;contain:none!important}';
     document.documentElement.appendChild(nativeMenuStyle);
     // Run in the mutation microtask: newly mounted submenus must be raised
     // before their first paint, not after a deferred animation frame.
+    if(typeof ResizeObserver==='function')menuSizer=new ResizeObserver(scheduleNativeMenus);
     nativeMenuObserver=new MutationObserver(syncNativeMenus);
     nativeMenuObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','role','data-state','aria-expanded','aria-hidden','aria-modal','open']});
     window.addEventListener('resize',scheduleNativeMenus);window.addEventListener('popstate',scheduleNativeMenus);window.addEventListener('hashchange',scheduleNativeMenus);document.addEventListener('transitionend',scheduleNativeMenus,true);
@@ -495,6 +592,7 @@
     nativeMenuObserver?.disconnect();nativeMenuObserver=null;
     if(nativeMenuFrame!==null){cancelAnimationFrame(nativeMenuFrame);nativeMenuFrame=null;}
     window.removeEventListener('resize',scheduleNativeMenus);window.removeEventListener('popstate',scheduleNativeMenus);window.removeEventListener('hashchange',scheduleNativeMenus);document.removeEventListener('transitionend',scheduleNativeMenus,true);
+    menuSizer?.disconnect();menuSizer=null;fitNativeMenus(new Set());
     clearNativeMenuMarks();nativeMenuStyle?.remove();nativeMenuStyle=null;
     nativeModalOpen=false;nativePageRoute=null;host?.removeAttribute('data-cgww-native-modal');
   }
@@ -987,7 +1085,7 @@
     menuControls.add.disabled=false;menuControls.sidebarVisible.disabled=!state.enabled;menuControls.url.disabled=!state.enabled;menuControls.width.disabled=!state.enabled||settings.equalizeColumns;menuControls.apply.disabled=menuControls.width.disabled;
     menuControls.width.value=String(settings.nativePaneWidth?(contentWidthDetected?originalMaxWidth:Core.DEFAULTS.paneWidth):Math.min(settings.paneWidth,originalMaxWidth));menuControls.width.max=String(originalMaxWidth);menuControls.equal.checked=settings.equalizeColumns;menuControls.equal.disabled=!state.enabled;
     menuControls.sidebarVisible.textContent=sidebarRegionHidden?'左ペインを表示':'左ペインを隠す';menuControls.sidebarVisible.setAttribute('aria-pressed',String(!sidebarRegionHidden));menuControls.sidebarVisible.setAttribute('aria-label',menuControls.sidebarVisible.textContent);
-    menuControls.sidebar.value=String(settings.sidebarWidth);menuControls.sidebar.disabled=settings.sidebarLocked;menuControls.sidebarApply.disabled=settings.sidebarLocked;menuControls.sidebarReset.disabled=settings.sidebarLocked;
+    menuControls.sidebar.value=String(Math.round(sidebarDisplayWidth()));menuControls.sidebar.disabled=settings.sidebarLocked;menuControls.sidebarApply.disabled=settings.sidebarLocked;menuControls.sidebarReset.disabled=settings.sidebarLocked;
     menuControls.sidebarLock.textContent=settings.sidebarLocked?'ロック解除':'ロック';menuControls.sidebarLock.setAttribute('aria-pressed',String(settings.sidebarLocked));
     menuControls.parkedList.replaceChildren();
     const parked=state.panes;
@@ -1039,8 +1137,10 @@
     setStatus(sidebarRegionHidden?'左ペインの表示領域を隠しました。':'左ペインを表示しました。');
   }
 
-  function setSidebarWidth(value,persist=true) {
+  function setSidebarWidth(value,persist=true,automatic=false) {
     if(settings.sidebarLocked)return;
+    lockedNativeWidth=null;
+    settings.nativeSidebarWidth=automatic;
     settings.sidebarWidth=Core.boundedNumber(value,settings.sidebarWidth,180,520);
     updateGeometry();pinMasterSidebar();syncOverlay();
     if(persist){savePrefs();safeSave();}
@@ -1049,10 +1149,10 @@
   function makeSidebarResize() {
     sidebarHandle=create('div','sidebar-resize');sidebarHandle.setAttribute('role','separator');sidebarHandle.setAttribute('aria-label','左一覧の幅');sidebarHandle.setAttribute('aria-orientation','vertical');sidebarHandle.tabIndex=0;
     let drag=null;
-    sidebarHandle.addEventListener('pointerdown',e=>{if(e.button!==0||settings.sidebarLocked)return;e.preventDefault();drag={x:e.clientX,width:settings.sidebarWidth};sidebarHandle.setPointerCapture(e.pointerId);});
+    sidebarHandle.addEventListener('pointerdown',e=>{if(e.button!==0||settings.sidebarLocked)return;e.preventDefault();drag={x:e.clientX,width:sidebarDisplayWidth()};sidebarHandle.setPointerCapture(e.pointerId);});
     sidebarHandle.addEventListener('pointermove',e=>{if(drag&&!settings.sidebarLocked)setSidebarWidth(drag.width+e.clientX-drag.x,false);});
     const end=()=>{if(!drag)return;drag=null;savePrefs();safeSave();};sidebarHandle.addEventListener('pointerup',end);sidebarHandle.addEventListener('pointercancel',end);
-    sidebarHandle.addEventListener('keydown',e=>{if(settings.sidebarLocked||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();setSidebarWidth(settings.sidebarWidth+(e.key==='ArrowRight'?10:-10));});
+    sidebarHandle.addEventListener('keydown',e=>{if(settings.sidebarLocked||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();setSidebarWidth(sidebarDisplayWidth()+(e.key==='ArrowRight'?10:-10));});
     shadow.appendChild(sidebarHandle);
   }
 
@@ -1212,14 +1312,14 @@
     undoButton=button('閉じた列を元に戻す','直近1列を30秒間保持。入力・添付を含む同じページに戻る',undoClose);
     restoreBadge=create('div','overlay-note');const restoredText=create('p','','前回の作業を復元しました。');restoredText.setAttribute('role','status');restoreBadge.append(restoredText,button('通知を閉じる','復元の通知だけを閉じる。作業はそのまま保持',()=>{autoRestored=false;updateRecoveryUI();menuControls.close.focus();}));
     const grip=button('⠿','操作ボタンをドラッグで移動。矢印キーでも移動できます。',()=>{},'overlay-grip');grip.setAttribute('aria-label','操作ボタンの位置を移動');overlay.appendChild(grip);
-    launcher=button('▥ メニュー','タブ一覧・保存したグループ・表示設定を開く',()=>{const open=overlayMenu.hidden;overlayMenu.hidden=!open;launcher.setAttribute('aria-expanded',String(open));if(open){syncOverlay();void showSavedWorkspaces();menuControls.close.focus();}},'overlay-launcher');launcher.setAttribute('aria-label','タブ管理');launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','cgww-overlay-menu');overlay.appendChild(launcher);
+    launcher=button('▥ メニュー','タブ一覧・保存したグループを開く',()=>{const open=overlayMenu.hidden;overlayMenu.hidden=!open;launcher.setAttribute('aria-expanded',String(open));if(open){syncOverlay();void showSavedWorkspaces();menuControls.close.focus();}},'overlay-launcher');launcher.setAttribute('aria-label','タブ管理');launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-controls','cgww-overlay-menu');overlay.appendChild(launcher);
     const add=button('＋ 新しいチャット','独立した新しいチャットを右端に追加',event=>{if(event.detail>1)return;if(!state.enabled)setEnabled(true,true);addNewChat();syncOverlay();},'overlay-add');add.setAttribute('aria-label','新しいチャット');overlay.appendChild(add);
     const foldAll=button('全部縮小','全部縮小：表示中のタブを折りたたむ（ページと入力を保持）',foldAllPanes,'overlay-fold-all');foldAll.setAttribute('aria-label','全部縮小');overlay.appendChild(foldAll);
     const sidebarVisible=button('左ペインを隠す','左ペインの表示領域を切り替えます。本体の履歴は開いたまま保持します',toggleSidebar,'overlay-sidebar');overlay.insertBefore(sidebarVisible,add);
     viewToggle=button('分割を開始','分割表示を開始',()=>{setEnabled(!state.enabled);viewToggle.focus();},'overlay-view');overlay.appendChild(viewToggle);undoButton.className='overlay-undo';undoButton.setAttribute('aria-label','閉じた列を元に戻す');overlay.append(saveBadge,undoButton);const optionsButton=button('設定','列幅・余白・タブ数の警告を変更する',openOptions,'overlay-options');optionsButton.setAttribute('aria-label','オプションを開く');overlay.appendChild(optionsButton);updateRecoveryUI();shadow.appendChild(overlay);
     overlayMenu=create('section','overlay-menu');overlayMenu.id='cgww-overlay-menu';overlayMenu.hidden=true;overlayMenu.setAttribute('role','dialog');overlayMenu.setAttribute('aria-label','タブ管理');
     const heading=create('div','menu-heading');heading.appendChild(create('h3','','タブ管理'));const close=button('×','メニューを閉じる',()=>closeOverlay());close.setAttribute('aria-label','メニューを閉じる');heading.appendChild(close);overlayMenu.appendChild(heading);
-    const help=create('details','operation-help');help.appendChild(create('summary','','左側の操作ボタンの使い方'));for(const text of ['メニュー：タブ一覧・グループの保存と切替・表示設定を開きます。','左ペインを隠す／表示：本体の履歴を開いたまま、左の表示領域だけを切り替えます。','新しいチャット：右端に空のチャットを追加します。','全部縮小：すべての列を折りたたみます。ページ・入力・添付は保持します。','メイン（元画面）／分割へ：横並び表示と元のChatGPT画面を切り替えます。','閉じた列を元に戻す：直近1列を、閉じてから30秒以内なら入力・添付ごと戻します。','設定：列幅・余白・タブ追加の警告を変更します。','⠿：操作ボタンのまとまりを移動します。'])help.appendChild(create('p','overlay-note',text));overlayMenu.appendChild(help);
+    const help=create('details','operation-help');help.appendChild(create('summary','','左側の操作ボタンの使い方'));for(const text of ['メニュー：タブ一覧・グループの保存と切替を開きます。','左ペインを隠す／表示：本体の履歴を開いたまま、左の表示領域だけを切り替えます。','新しいチャット：右端に空のチャットを追加します。','全部縮小：すべての列を折りたたみます。ページ・入力・添付は保持します。','メイン（元画面）／分割へ：横並び表示と元のChatGPT画面を切り替えます。','閉じた列を元に戻す：直近1列を、閉じてから30秒以内なら入力・添付ごと戻します。','設定：列幅・余白・タブ追加の警告を変更します。','⠿：操作ボタンのまとまりを移動します。'])help.appendChild(create('p','overlay-note',text));overlayMenu.appendChild(help);
     const mainEntry=button('メイン（元画面）を表示','横並び表示から、元のChatGPT画面に戻る',()=>{setEnabled(false);viewToggle.focus();},'menu-main');mainEntry.setAttribute('aria-label','メインチャット（元画面）を表示');overlayMenu.appendChild(mainEntry);
     const displaySettings=create('details','display-settings'),settingsSummary=create('summary','','表示設定');displaySettings.appendChild(settingsSummary);
     const tabsSection=create('section','menu-section tab-section'),groupsSection=create('section','menu-section group-section');tabsSection.setAttribute('aria-label','タブ一覧');groupsSection.setAttribute('aria-label','タブグループ');
@@ -1229,8 +1329,11 @@
     const widthRow=row(),widthLabel=create('label','','全列幅 (px)'),width=create('input');width.id='cgww-menu-width';width.type='number';width.min='320';width.max=String(originalMaxWidth);widthLabel.htmlFor=width.id;const apply=button('適用','全列の幅を変更',()=>{if(!width.checkValidity())return;settings.nativePaneWidth=false;settings.paneWidth=Core.boundedNumber(width.value,settings.paneWidth,320,originalMaxWidth);for(const p of state.panes){p.width=settings.paneWidth;p.autoWidth=false;}applyColumnWidths();savePrefs();safeSave();syncOverlay();});const widthReset=button('リセット','全列をChatGPT標準幅に戻す',resetPaneWidths);widthReset.setAttribute('aria-label','全列幅をリセット');widthRow.append(widthLabel,width,apply,widthReset);
     const sideRow=row(),sidebar=create('input');sidebar.type='number';sidebar.min='180';sidebar.max='520';sidebar.setAttribute('aria-label','左一覧幅 (px)');
     const sidebarApply=button('適用','左一覧幅を適用',()=>{if(sidebar.checkValidity())setSidebarWidth(sidebar.value);});
-    const sidebarReset=button('リセット','左一覧幅をリセット',()=>setSidebarWidth(Core.DEFAULTS.sidebarWidth));sidebarReset.setAttribute('aria-label','左一覧幅をリセット');
-    const sidebarLock=button('ロック','左一覧の幅変更をロック・解除',()=>{settings.sidebarLocked=!settings.sidebarLocked;updateGeometry();savePrefs();safeSave();syncOverlay();});sidebarLock.setAttribute('aria-label','左一覧幅のロック');
+    const sidebarReset=button('リセット','左一覧幅をリセット',()=>setSidebarWidth(Core.DEFAULTS.sidebarWidth,true,true));sidebarReset.setAttribute('aria-label','左一覧幅をリセット');
+    const sidebarLock=button('ロック','左一覧の幅変更をロック・解除',()=>{
+      lockedNativeWidth=followsNativeWidth()?Math.max(180,sidebarDisplayWidth()):null;
+      settings.sidebarLocked=!settings.sidebarLocked;pinMasterSidebar();updateGeometry();savePrefs();safeSave();syncOverlay();
+    });sidebarLock.setAttribute('aria-label','左一覧幅のロック');
     sideRow.append(create('label','','左一覧幅 (px)'),sidebar,sidebarApply);row().append(sidebarReset,sidebarLock);
     const parkedHeading=create('h3','','タブ一覧 (0)'),parkedList=create('div');tabsSection.replaceChildren(parkedHeading,parkedList,url);overlayMenu.append(tabsSection,restoreBadge,groupsSection);groupsSection.appendChild(create('h3','','タブグループ'));rowTarget=tabsSection;
     const historyEntry=button('閉じた履歴 (0)','このワークスペースで閉じた列を検索',()=>{historyPanel.hidden=!historyPanel.hidden;historyEntry.setAttribute('aria-expanded',String(!historyPanel.hidden));});historyEntry.setAttribute('aria-expanded','false');row().appendChild(historyEntry);
@@ -1261,6 +1364,7 @@
 
   function applyPreferences(raw) {
     const previous=settings;settings=Core.normalizeSettings(raw);
+    if(!settings.nativeSidebarWidth||!settings.sidebarLocked)lockedNativeWidth=null;
     if(previous.paneWidth!==settings.paneWidth||previous.nativePaneWidth!==settings.nativePaneWidth)for(const p of state.panes){p.width=settings.paneWidth;p.autoWidth=settings.nativePaneWidth;}
     if(previous.hideFrameSidebar!==settings.hideFrameSidebar)paneNodes.forEach(entry=>{if(entry.iframe)applyIframeSidebarRule(entry.iframe);});
     scheduleContentLayout();updateGeometry();ensureMasterSidebar();syncOverlay();safeSave();
@@ -1293,7 +1397,7 @@
 
   function updateGeometry() {
     if (panel){panel.style.left = `${40+sidebarWidth()}px`;panel.style.top='0px';}
-    if(sidebarHandle){sidebarHandle.hidden=!state.enabled||sidebarRegionHidden;sidebarHandle.style.left=`${40+sidebarWidth()-3}px`;sidebarHandle.setAttribute('aria-disabled',String(settings.sidebarLocked));sidebarHandle.setAttribute('aria-valuenow',String(settings.sidebarWidth));sidebarHandle.setAttribute('aria-valuemin','180');sidebarHandle.setAttribute('aria-valuemax','520');}
+    if(sidebarHandle){sidebarHandle.hidden=!state.enabled||sidebarRegionHidden;sidebarHandle.style.left=`${40+sidebarWidth()-3}px`;sidebarHandle.setAttribute('aria-disabled',String(settings.sidebarLocked));sidebarHandle.setAttribute('aria-valuenow',String(sidebarDisplayWidth()));sidebarHandle.setAttribute('aria-valuemin',String(Math.min(180,sidebarLimit())));sidebarHandle.setAttribute('aria-valuemax',String(sidebarLimit()));}
     applyColumnWidths();
   }
 

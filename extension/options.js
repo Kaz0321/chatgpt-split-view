@@ -4,8 +4,8 @@
   const Core = root.CGWWCore || (typeof module !== 'undefined' && module.exports ? require('./core.js') : null);
   const PREF_KEY = 'cgww.v1.preferences';
   const MAX_IMPORT_BYTES = 64 * 1024;
-  const SETTINGS_KEYS = Object.freeze(['paneWarningEnabled', 'paneWarningThreshold', 'sidebarVisible', 'sidebarLocked', 'nativePaneWidth', 'contentPadding', 'sidebarWidth', 'paneWidth', 'keepMasterSidebar', 'interceptSidebar', 'hideFrameSidebar', 'equalizeColumns']);
-  const FIELD_IDS = Object.freeze({ paneWarningEnabled:'pane-warning-enabled', paneWarningThreshold:'pane-warning-threshold', paneWidth:'pane-width', nativePaneWidth:'native-pane-width', equalizeColumns:'equalize-columns', sidebarLocked:'sidebar-locked', contentPadding: 'content-padding', sidebarWidth: 'sidebar-width', keepMasterSidebar: 'keep-master-sidebar', interceptSidebar: 'intercept-sidebar', hideFrameSidebar: 'hide-frame-sidebar' });
+  const SETTINGS_KEYS = Object.freeze(['paneWarningEnabled', 'paneWarningThreshold', 'sidebarVisible', 'sidebarLocked', 'nativeSidebarWidth', 'nativePaneWidth', 'contentPadding', 'sidebarWidth', 'paneWidth', 'keepMasterSidebar', 'interceptSidebar', 'hideFrameSidebar', 'equalizeColumns']);
+  const FIELD_IDS = Object.freeze({ paneWarningEnabled:'pane-warning-enabled', paneWarningThreshold:'pane-warning-threshold', paneWidth:'pane-width', nativePaneWidth:'native-pane-width', equalizeColumns:'equalize-columns', sidebarLocked:'sidebar-locked', nativeSidebarWidth:'native-sidebar-width', contentPadding: 'content-padding', sidebarWidth: 'sidebar-width', keepMasterSidebar: 'keep-master-sidebar', interceptSidebar: 'intercept-sidebar', hideFrameSidebar: 'hide-frame-sidebar' });
 
   function makeExport(settings) {
     return { kind: 'ChatGPTWideWorkspaceSettings', schemaVersion: Core.SCHEMA_VERSION, settings: Core.normalizeSettings(settings) };
@@ -173,6 +173,7 @@
     async function writePatch(patch, message) {
       // A fresh read preserves frequent toolbar settings changed in another tab.
       const latest = await readPreferences();
+      if ('sidebarWidth' in patch && !('nativeSidebarWidth' in patch)) patch.nativeSidebarWidth=false;
       const next = Core.normalizeSettings({ ...latest, ...patch });
       await chromeCall(chromeApi, 'set', { [PREF_KEY]: next });
       preferences = next;
@@ -186,6 +187,10 @@
         const current = typeof Core.DEFAULTS[key] === 'number' ? Number(field.value) : field.checked;
         if ((typeof Core.DEFAULTS[key] !== 'number' || field.value.trim() !== '') && current === preferences[key]) dirty.delete(key);
         else dirty.add(key);
+        if(key==='sidebarWidth'&&dirty.has(key)){
+          fields.nativeSidebarWidth.checked=false;
+          dirty.add('nativeSidebarWidth');
+        }
         setStatus(dirty.size ? '未保存の変更があります。' : '保存済みの設定と同じです。');
         updateButtons();
       });
@@ -210,6 +215,7 @@
       if(fields.paneWarningEnabled.checked&&(!fields.paneWarningThreshold.value.trim()||!Number.isInteger(threshold)||threshold<1||threshold>200)){setStatus('警告を表示するタブ数は1〜200の整数で入力してください。',true);fields.paneWarningThreshold.focus();return;}
       const patch = {};
       for (const key of dirty) patch[key] = typeof Core.DEFAULTS[key] === 'number' ? Number(fields[key].value) : fields[key].checked;
+      if('sidebarWidth' in patch)patch.nativeSidebarWidth=fields.nativeSidebarWidth.checked;
       if(!fields.paneWarningEnabled.checked)delete patch.paneWarningThreshold;
       busy = true;
       updateButtons();

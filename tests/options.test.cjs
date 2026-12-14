@@ -25,7 +25,7 @@ function harness(initial = {}) {
   let stored = Core.normalizeSettings(initial);
   const nodes = Object.fromEntries(['settings-form', 'settings-fields', 'status', 'save-settings', 'discard-settings',
     'export-settings', 'import-settings', 'import-file', 'retry-load', 'content-padding', 'reset-content-padding', 'sidebar-width', 'keep-master-sidebar',
-    'pane-warning-enabled','pane-warning-threshold','pane-width','native-pane-width','equalize-columns','sidebar-locked','reset-pane-width','intercept-sidebar', 'hide-frame-sidebar'].map(id => [id, new Element()]));
+    'pane-warning-enabled','pane-warning-threshold','pane-width','native-pane-width','equalize-columns','sidebar-locked','native-sidebar-width','reset-pane-width','intercept-sidebar', 'hide-frame-sidebar'].map(id => [id, new Element()]));
   const listeners = new Set();
   const state = { writes: [], failGet: false, failSet: false, confirmations: [], confirmResult: true, downloads: [], created: [] };
   const chrome = {
@@ -288,7 +288,7 @@ test('browser script initializes through CGWWCore without CommonJS or inline han
   const vm = require('node:vm');
   const nodes = Object.fromEntries(['settings-form', 'settings-fields', 'status', 'save-settings', 'discard-settings',
     'export-settings', 'import-settings', 'import-file', 'retry-load', 'content-padding', 'reset-content-padding', 'sidebar-width', 'keep-master-sidebar',
-    'pane-warning-enabled','pane-warning-threshold','pane-width','native-pane-width','equalize-columns','sidebar-locked','reset-pane-width','intercept-sidebar', 'hide-frame-sidebar'].map(id => [id, new Element()]));
+    'pane-warning-enabled','pane-warning-threshold','pane-width','native-pane-width','equalize-columns','sidebar-locked','native-sidebar-width','reset-pane-width','intercept-sidebar', 'hide-frame-sidebar'].map(id => [id, new Element()]));
   const context = vm.createContext({
     CGWWCore: Core, TextEncoder,
     document: { getElementById: id => nodes[id] },
@@ -329,4 +329,28 @@ test('pane warning preferences persist custom thresholds, reject invalid values 
  assert.deepEqual(Options.parseImport(JSON.stringify(Options.makeExport(h.stored))),h.stored);
  await h.change('pane-warning-enabled',true);assert.equal(h.nodes['pane-warning-threshold'].disabled,false);
  await h.nodes['settings-form'].emit('submit');assert.equal(h.stored.paneWarningEnabled,true);assert.equal(h.stored.paneWarningThreshold,3);
+});
+
+test('sidebar follows the site by default, manual edits and legacy widths survive import',async()=>{
+ const h=harness();await settle();
+ assert.equal(h.nodes['native-sidebar-width'].checked,true);
+ await h.change('sidebar-width',298,'input');
+ assert.equal(h.nodes['native-sidebar-width'].checked,false);
+ await h.nodes['settings-form'].emit('submit');
+ assert.equal(h.stored.nativeSidebarWidth,false);
+ await h.change('native-sidebar-width',true);await h.nodes['settings-form'].emit('submit');
+ assert.equal(h.stored.nativeSidebarWidth,true);
+ assert.equal(h.stored.sidebarWidth,298);
+ assert.deepEqual(Options.parseImport(JSON.stringify(Options.makeExport(h.stored))),h.stored);
+ await h.import(config({sidebarWidth:315}));
+ assert.equal(h.stored.nativeSidebarWidth,false);
+ assert.equal(h.stored.sidebarWidth,315);
+});
+
+test('reselecting automatic width before saving a numeric change keeps sync enabled',async()=>{
+ const h=harness();await settle();
+ await h.change('sidebar-width',298,'input');await h.change('native-sidebar-width',true);
+ await h.nodes['settings-form'].emit('submit');
+ assert.equal(h.stored.nativeSidebarWidth,true);
+ assert.equal(h.stored.sidebarWidth,298);
 });

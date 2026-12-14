@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const ORIGIN = 'https://chatgpt.com';
-  const DEFAULTS = Object.freeze({ paneWarningEnabled: true, paneWarningThreshold: 9, contentPadding: 12, sidebarWidth: 348, sidebarVisible: true, sidebarLocked: false, nativePaneWidth: true, paneWidth: 794, interceptSidebar: true, hideFrameSidebar: true, equalizeColumns: false, keepMasterSidebar: true });
+  const DEFAULTS = Object.freeze({ paneWarningEnabled: true, paneWarningThreshold: 9, contentPadding: 12, sidebarWidth: 348, sidebarVisible: true, sidebarLocked: false, nativeSidebarWidth: true, nativePaneWidth: true, paneWidth: 794, interceptSidebar: true, hideFrameSidebar: true, equalizeColumns: false, keepMasterSidebar: true });
   const SCHEMA_VERSION = 1;
 
   function boundedNumber(value, fallback, min, max) {
@@ -17,6 +17,8 @@
       paneWarningThreshold: boundedNumber(settings.paneWarningThreshold, DEFAULTS.paneWarningThreshold, 1, 200),
       sidebarVisible: typeof settings.sidebarVisible==='boolean'?settings.sidebarVisible:true,
       sidebarLocked: typeof settings.sidebarLocked==='boolean'?settings.sidebarLocked:false,
+      nativeSidebarWidth: typeof settings.nativeSidebarWidth==='boolean'?settings.nativeSidebarWidth:
+        (settings.sidebarWidth==null||settings.sidebarWidth===DEFAULTS.sidebarWidth),
       nativePaneWidth: typeof settings.nativePaneWidth==='boolean'?settings.nativePaneWidth:(settings.paneWidth==null||settings.paneWidth===620),
       contentPadding: boundedNumber(settings.contentPadding, DEFAULTS.contentPadding, 0, 12),
       sidebarWidth: boundedNumber(settings.sidebarWidth, DEFAULTS.sidebarWidth, 180, 520),
