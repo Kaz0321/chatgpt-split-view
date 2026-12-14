@@ -2,7 +2,8 @@
 * { box-sizing: border-box; }
 body { width: 368px; margin: 0; }
 main { padding: 15px; }
-header { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }
+header { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; }
+#build-version { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 13px; overflow-wrap: anywhere; }
 h1 { font-size: 16px; line-height: 1.35; margin: 0; letter-spacing: -.025em; }
 p { margin: 0; }
 .badge { border: 1px solid var(--border); border-radius: 4px; font-size: 10px; padding: 1px 5px; white-space: nowrap; color: var(--muted); }

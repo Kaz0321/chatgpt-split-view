@@ -81,6 +81,21 @@ QA用ZIPは `python scripts/package-qa.py` で生成します。事前に現在�
 
 元ページ・列のDOMと未送信入力を保持し、DOM再描画や復元が入力を上書きしないことを検査します。SPAの現在URLとiframeの読み込み時URLを区別し、分岐確定のためにiframeを作り直しません。本体操作は公開画面の対象を照合し、非公開API・資格情報を利用しません。
 
+## 系列とバージョンの確認
+
+| Git ブランチ | Chrome 上の版名 | バージョン | ZIP の識別名 |
+| --- | --- | --- | --- |
+| `main` | 通常版 | `1.0.x` | `main` |
+| `feat/pane-memory-diagnostics` | メモリ診断版 | `1.1.x` | `memory-diagnostics` |
+
+通常版とメモリ診断版は別々に採番します。Chrome の拡張一覧とポップアップで、インストール中の版名を確認できます。ポップアップは manifest の `version_name` を使用します。
+
+1. リリースごとに対象系列の末尾の番号を上げます。`extension/manifest.json` の `version` と `version_name`、`package.json`、`package-lock.json` の先頭とルートパッケージ、README、使い方、更新履歴の先頭を更新します。
+2. `npm run verify` と `python3 scripts/package.py` で整合性を検査します。系列名入りの ZIP を配布候補として使います。QA ツール用に同一内容の従来名の ZIP も生成します。
+3. タグ作成前に全履歴とタグを取得し、コミット済みの対象ブランチで `python3 scripts/check-version.py --tag vX.Y.Z` を実行します。`vX.Y.Z` を予定のタグに置き換えます。成功した場合のみ同じコミットにそのタグを付けます。このコマンドはタグを作成しません。
+
+`scripts/check-version.py` の `SERIES` に版名と系列の対応があります。Git 履歴がないソースではファイル間の検査だけが可能です。タグの検査には完全な Git チェックアウトが必要です。既存タグは移動せず、公開後の修正には新しい番号を使います。
+
 ## CIと公開
 
 mainへのコミット・pushはソースへの反映です。使用中のChromeへの反映には、同じ読み込み先の更新、拡張の再読み込み、ChatGPTページの再読み込みが必要です。版番号変更やGitHub Releaseの公開は別の操作であり、mainへ反映しただけでは公開済みになりません。更新履歴の「main反映済み」はこのソース反映を示します。
