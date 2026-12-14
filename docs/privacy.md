@@ -13,7 +13,7 @@
 | 保存先 | 内容 |
 | --- | --- |
 | `chrome.storage.local` | `cgww.workspace.*` の作業状態、`cgww.group.*` の名前付きグループ、`cgww.v1.preferences` の設定、`cgww.detachedWindows` のウィンドウ分離記録 |
-| `chrome.storage.session` | 作業の書込み所有者・世代トークン、分離ウィンドウの現在のタブIDなど |
+| `chrome.storage.session` | 作業の書込み所有者・世代トークン、分離ウィンドウの現在のタブID、ウィンドウIDごとのメイン画面の左ペイン表示指定など |
 | ChatGPTページの `sessionStorage` | `cgww.v1.workspace` の作業状態の補助保存、分離ウィンドウとの関連付けなど |
 | ページ内メモリ | 生きている分割列、折りたたみ列、閉じた直近1列の取り消し用ページ |
 

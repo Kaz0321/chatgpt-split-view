@@ -42,3 +42,7 @@ footer { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 14p
   :root { --bg: #171b20; --surface: #222830; --text: #f0f2f5; --muted: #adb8c3; --border: #3b4652; --accent: #9bd4c9; --error: #ffaaa0; }
   button.primary { background: #23695d; border-color: #3b8577; }
 }
+
+.main-sidebar-setting { display:grid; grid-template-columns:1fr 150px; align-items:center; gap:3px 8px; margin-bottom:14px; }
+.main-sidebar-setting label { font-weight:600; }
+.main-sidebar-setting .help { grid-column:1 / -1; }

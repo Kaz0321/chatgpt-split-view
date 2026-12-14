@@ -17,6 +17,15 @@
       <span id="pane-count" class="muted">状態を確認中</span>
     </div>
 
+    <div class="main-sidebar-setting">
+      <label for="main-sidebar-mode">メイン画面の左ペイン</label>
+      <select id="main-sidebar-mode" aria-describedby="main-sidebar-note" disabled>
+        <option value="default">ChatGPTに従う</option>
+        <option value="show">表示</option>
+        <option value="hide">非表示</option>
+      </select>
+      <p id="main-sidebar-note" class="help" role="status">このウィンドウのみ。分割表示には影響しません。</p>
+    </div>
     <fieldset id="workspace-controls" disabled>
       <legend class="sr-only">列の操作</legend>
       <div class="layout-row">
