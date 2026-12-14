@@ -19,7 +19,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if(!['CGWW_OPEN_IN_TAB','CGWW_OPEN_OPTIONS'].includes(message?.type))return;
   if(message.type==='CGWW_OPEN_OPTIONS'){
     if(!sender?.tab?.id||sender.frameId!==0||!sender.url?.startsWith('https://chatgpt.com/')){sendResponse({ok:false});return;}
-    chrome.runtime.openOptionsPage().then(()=>sendResponse({ok:true})).catch(()=>sendResponse({ok:false}));return true;
+    // openOptionsPage can reuse a settings tab in another Chrome window.
+    chrome.tabs.create({url:chrome.runtime.getURL('options.html'),windowId:sender.tab.windowId,active:true}).then(()=>sendResponse({ok:true})).catch(()=>sendResponse({ok:false}));return true;
   }
   const url = globalThis.CGWWCore.paneUrl(message.url);
   if (!url || !sender?.tab?.id || sender.frameId !== 0 ||

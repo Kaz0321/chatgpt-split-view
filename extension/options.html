@@ -17,9 +17,22 @@
       <p class="intro">タブとグループはチャット画面で管理し、表示や動作はこちらで設定します。</p>
     </header>
 
+    <fieldset class="window-settings">
+      <legend>このウィンドウのみ</legend>
+      <div class="field width-field">
+        <label for="main-sidebar-mode">メイン画面の左ペイン</label>
+        <select id="main-sidebar-mode" aria-describedby="main-sidebar-note" disabled>
+          <option value="default">ChatGPTに従う</option>
+          <option value="show">表示</option>
+          <option value="hide">非表示</option>
+        </select>
+        <p id="main-sidebar-note" class="help" aria-live="polite">選択するとすぐに反映されます。ウィンドウのサイズを変えても維持され、分割表示には影響しません。</p>
+      </div>
+    </fieldset>
+
     <form id="settings-form">
       <fieldset id="settings-fields" disabled>
-        <legend>表示と動作</legend>
+        <legend>表示と動作（全ウィンドウ共通）</legend>
         <div class="field check-field"><input id="pane-warning-enabled" type="checkbox"><label for="pane-warning-enabled">タブ追加の警告（OFFで警告なし）</label></div>
         <div class="field width-field"><label for="pane-warning-threshold">警告を表示し始めるタブ数</label><div class="number-field"><input id="pane-warning-threshold" type="number" min="1" max="200" step="1" required><span>個以上</span></div><p class="help">表示中のタブがこの数以上になる追加操作で確認します。初期値は9個。折りたたみ中のタブも数えます。</p></div>
         <div class="field check-field"><input id="native-pane-width" type="checkbox"><label for="native-pane-width">ChatGPTの標準幅を使う</label></div>

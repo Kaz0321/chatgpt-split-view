@@ -25,40 +25,7 @@
       visibleCount: response.visibleCount, totalCount: response.totalCount, hiddenPanes };
   }
 
-  async function mountMainSidebar(document, api) {
-    const select = document.getElementById('main-sidebar-mode');
-    if (!select) return;
-    const note = document.getElementById('main-sidebar-note');
-    try {
-      const {id} = await api.windows.getCurrent();
-      if (!Number.isInteger(id) || id < 0) throw Error('No window');
-      const key = 'cgww.mainSidebar.' + id;
-      const values = await api.storage.session.get(key);
-      let mode = ['show','hide'].includes(values[key]) ? values[key] : 'default';
-      select.value = mode;
-      select.disabled = false;
-      select.addEventListener('change', async () => {
-        const next = select.value;
-        select.disabled = true;
-        try {
-          if (next === 'default') await api.storage.session.remove(key);
-          else await api.storage.session.set({[key]: next});
-          mode = next;
-          note.textContent = 'このウィンドウのメイン画面に適用しました。';
-        } catch {
-          select.value = mode;
-          note.textContent = '設定を保存できませんでした。もう一度お試しください。';
-        } finally {
-          select.disabled = false;
-        }
-      });
-    } catch {
-      note.textContent = 'ウィンドウの設定を取得できませんでした。';
-    }
-  }
-
   function mount(document, chromeApi) {
-    void mountMainSidebar(document, chromeApi);
     const node = id => document.getElementById(id);
     const panel = node('popup');
     node('build-version').textContent = chromeApi.runtime.getManifest().version_name;
@@ -213,7 +180,8 @@
       pending = true;
       updateDisabled();
       try {
-        await chromeApi.runtime.openOptionsPage();
+        const {id: windowId} = await chromeApi.windows.getCurrent();
+        await chromeApi.tabs.create({windowId, active: true, url: chromeApi.runtime.getURL('options.html')});
         setStatus('その他の設定を開きました。');
       } catch { setStatus('設定画面を開けませんでした。拡張が有効か確認してください。', true); }
       finally { pending = false; updateDisabled(); }

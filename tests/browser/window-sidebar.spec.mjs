@@ -5,7 +5,7 @@ test('SIDEBAR-REGION-004 main sidebar choices follow real Chrome windows through
  const f=await fixture(info);
  try{
   const worker=await f.worker(),wide=f.page;
-  const extension=await worker.evaluate(()=>chrome.runtime.getURL('popup.html'));
+  const extension=await worker.evaluate(()=>chrome.runtime.getURL('options.html'));
   const wideId=await worker.evaluate(async()=>(await chrome.windows.getLastFocused()).id);
   async function newPage(windowId,url){
     const event=f.context.waitForEvent('page');
@@ -23,14 +23,21 @@ test('SIDEBAR-REGION-004 main sidebar choices follow real Chrome windows through
   }
   const narrow=await newPage(null,f.origin+'/');
   expect(narrow.windowId).not.toBe(wideId);
-  const control=async id=>(await newPage(id,extension)).page.locator('#main-sidebar-mode');
-  const tallSetting=await control(narrow.windowId),wideSetting=await control(wideId);
+  const tallSetting=(await newPage(narrow.windowId,extension)).page.locator('#main-sidebar-mode');
+  const popup=(await newPage(wideId,await worker.evaluate(()=>chrome.runtime.getURL('popup.html')))).page;
+  await expect(popup.locator('#main-sidebar-mode')).toHaveCount(0);
+  const fromPopup=f.context.waitForEvent('page');
+  await popup.locator('#open-options').click();
+  const wideOptions=await fromPopup;await wideOptions.waitForURL(extension);
+  expect(await wideOptions.evaluate(async()=>(await chrome.tabs.getCurrent()).windowId)).toBe(wideId);
+  const wideSetting=wideOptions.locator('#main-sidebar-mode');
   await expect(tallSetting).toBeVisible();
   await expect(tallSetting).toHaveValue('default');await expect(wideSetting).toHaveValue('default');
   const tall=narrow.page,sidebar=p=>p.locator('#app-shell-sidebar');
   await tall.setViewportSize({width:600,height:960});
   await wide.setViewportSize({width:1280,height:740});
   await tallSetting.selectOption('hide');await wideSetting.selectOption('show');
+  await expect(tallSetting).toBeEnabled();await expect(wideSetting).toBeEnabled();
   await expect(sidebar(tall)).toBeHidden();await expect(sidebar(wide)).toBeVisible();
   await expect(tall.locator('body > main')).toHaveCSS('margin-left','0px');
   await tall.setViewportSize({width:1300,height:650});await wide.setViewportSize({width:610,height:950});
@@ -53,6 +60,12 @@ test('SIDEBAR-REGION-004 main sidebar choices follow real Chrome windows through
   await expect(wide.locator('body > main')).toHaveCSS('margin-left','306px');
   await tall.bringToFront();
   const frame=await split(tall);await expect(sidebar(tall)).toBeVisible();
+  const opened=f.context.waitForEvent('page');
+  await tall.getByRole('button',{name:'オプションを開く',exact:true}).click();
+  const settings=await opened;await settings.waitForURL(extension);
+  await expect(settings.locator('#main-sidebar-mode')).toHaveValue('hide');
+  expect(await settings.evaluate(async()=>(await chrome.tabs.getCurrent()).windowId)).toBe(narrow.windowId);
+  await settings.close();await tall.bringToFront();
   await frame.locator('#prompt-textarea').fill('keep this draft');
   await tall.getByRole('button',{name:'メインチャット（元画面）を表示',exact:true}).click();
   await expect(sidebar(tall)).toBeHidden();await expect(frame.locator('#prompt-textarea')).toHaveText('keep this draft');
